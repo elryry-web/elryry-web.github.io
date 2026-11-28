@@ -103,7 +103,7 @@ STORY.push({
       { id: 'seat4', name: 'seat 4', short: 'seat 4' }] },
     { id: 'dish', name: 'Dishes', who: 'the man who ate {x}', is: 'ate {x}', isnt: "didn't eat {x}", items: [
       { id: 'goose', name: 'the roast goose', short: 'goose' },
-      { id: 'giblet', name: 'the giblet pie', short: 'giblets' },
+      { id: 'giblet', name: 'the giblet pie', short: 'giblet' },
       { id: 'eelpie', name: 'the eel pie', short: 'eel pie' },
       { id: 'pottage', name: 'the pease pottage', short: 'pottage' }] },
     { id: 'paid', name: 'Paid', who: 'the man who paid {x}', is: 'paid {x}', isnt: "didn't pay {x}",

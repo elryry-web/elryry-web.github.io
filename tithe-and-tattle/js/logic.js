@@ -655,13 +655,16 @@
     return next;
   }
   var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-  function cellOrder(P) {
-    var L = layout(P), out = [];
-    L.blocks.forEach(function (bl) { for (var i = 0; i < P.n; i++) for (var j = 0; j < P.n; j++) out.push([bl.rowCat * P.n + i, bl.colCat * P.n + j]); });
+  // every cell, block by block. authored: walk the items in the order the puzzle file lists them (see
+  // scramble), so a saved string means the same cells whatever order the grid shows them in
+  function cellOrder(P, authored) {
+    var L = layout(P), out = [], A = authored ? P.puzzle.authored : null, at = [];
+    for (var c = 0; c < P.C; c++) { at[c] = []; for (var d = 0; d < P.n; d++) at[c][A ? A[c][d] : d] = d; }
+    L.blocks.forEach(function (bl) { for (var i = 0; i < P.n; i++) for (var j = 0; j < P.n; j++) out.push([bl.rowCat * P.n + at[bl.rowCat][i], bl.colCat * P.n + at[bl.colCat][j]]); });
     return out;
   }
   function serializeMarks(puzzle, marks) {
-    var P = compile(puzzle), ord = cellOrder(P), s = '';
+    var P = compile(puzzle), ord = cellOrder(P, true), s = '';
     for (var i = 0; i < ord.length; i += 3) {
       var x = 0;
       for (var k = 0; k < 3; k++) x = x * 4 + (i + k < ord.length ? marks.cells[ord[i + k][0] * P.N + ord[i + k][1]] : 0);
@@ -670,7 +673,7 @@
     return '1.' + s;
   }
   function deserializeMarks(puzzle, str) {
-    var P = compile(puzzle), ord = cellOrder(P), m = newMarks(puzzle);
+    var P = compile(puzzle), ord = cellOrder(P, true), m = newMarks(puzzle);
     if (!str || str.slice(0, 2) !== '1.' || str.length - 2 !== Math.ceil(ord.length / 3)) return m;
     for (var i = 0; i < ord.length; i += 3) {
       var x = B64.indexOf(str[2 + i / 3]);
@@ -807,8 +810,143 @@
     return out;
   }
 
+  // ---------------------------------------------------------------- exact-distance chains
+  // Clues that fix an exact gap on an ordered category ('=+' and 'adj') join items into runs.
+  // Nodes are items; items tied by a top-level 'is' clue are one node (one entity). Edges are
+  // exact-distance cmp atoms, kept per ordered category. Works on raw ids, no compile needed.
+  // Returns [{cat, size (nodes), items: [ids at the cmp ends], clues: [0-based]}], size >= 2, largest first.
+  var MAX_CHAIN = 3;
+  function distanceChains(puzzle) {
+    var par = {};
+    function find(x) { if (par[x] === undefined) par[x] = x; while (par[x] !== x) x = par[x]; return x; }
+    function join(a, b) { par[find(a)] = find(b); }
+    function atomsOf(cl) { var lg = cl && cl.logic; if (!lg || !lg.length) return []; return typeof lg[0] === 'string' ? [lg] : lg; }
+    var clues = puzzle.clues || [], edges = [];
+    clues.forEach(function (cl, ci) {
+      atomsOf(cl).forEach(function (a) {
+        if (a[0] === 'is') join(a[1], a[2]);
+        else if (a[0] === 'cmp' && (a[4] === '=+' || a[4] === 'adj')) edges.push({ a: a[1], b: a[2], cat: a[3], ci: ci });
+      });
+    });
+    var out = [], cats = {};
+    edges.forEach(function (e) { (cats[e.cat] = cats[e.cat] || []).push(e); });
+    Object.keys(cats).forEach(function (cat) {
+      var cp = {};
+      function cf(x) { if (cp[x] === undefined) cp[x] = x; while (cp[x] !== x) x = cp[x]; return x; }
+      cats[cat].forEach(function (e) { var x = cf(find(e.a)), y = cf(find(e.b)); if (x !== y) cp[x] = y; });
+      var groups = {};
+      cats[cat].forEach(function (e) {
+        var g = groups[cf(find(e.a))] = groups[cf(find(e.a))] || { cat: cat, nodes: {}, items: [], clues: [] };
+        [e.a, e.b].forEach(function (id) { g.nodes[find(id)] = 1; if (g.items.indexOf(id) < 0) g.items.push(id); });
+        if (g.clues.indexOf(e.ci) < 0) g.clues.push(e.ci);
+      });
+      Object.keys(groups).forEach(function (k) { var g = groups[k]; g.size = Object.keys(g.nodes).length; delete g.nodes; out.push(g); });
+    });
+    return out.sort(function (p, q) { return q.size - p.size; });
+  }
+
+  // ---------------------------------------------------------------- display order
+  // Authors list each category's items in solution order, which would put every block's solution on its
+  // diagonal. scramble(puzzle) reorders, in place, the first category and every category without
+  // `ordered` (ordered ones keep their natural order) so that no block, or as few as the ordered
+  // categories allow, has its solution on the main diagonal. It is seeded by the puzzle id, so the order
+  // is the same on every load. puzzle.authored[c][d] is the file index of the item shown at d; saved
+  // marks are written in file order (cellOrder), so saves don't depend on the shown order.
+  function seededRandom(str) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return function () {
+      h = (h + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(h ^ (h >>> 15), h | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  // blocks whose solution lies on the main diagonal when category c shows file item perm[c][d] at d
+  function diagonals(P, perm) {
+    var out = [];
+    layout(P).blocks.forEach(function (b) {
+      for (var d = 0; d < P.n; d++) if (P.sol[b.rowCat * P.n + perm[b.rowCat][d]] !== P.sol[b.colCat * P.n + perm[b.colCat][d]]) return;
+      out.push(b);
+    });
+    return out;
+  }
+  function scramble(puzzle) {
+    if (!puzzle || puzzle.authored || !puzzle.solution || !puzzle.categories) return puzzle;
+    var P = compile({ categories: puzzle.categories, solution: puzzle.solution }), n = P.n, best = null, bestD = Infinity;
+    for (var k = 0; k < 100 && bestD > 0; k++) {
+      var R = seededRandom(String(puzzle.id || '') + '#' + k), perm = [];
+      for (var c = 0; c < P.C; c++) {
+        var a = [];
+        for (var i = 0; i < n; i++) a.push(i);
+        if (c === 0 || !P.vals[c]) for (i = n - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+        perm.push(a);
+      }
+      var d = diagonals(P, perm).length;
+      if (d < bestD) { best = perm; bestD = d; }
+    }
+    if (cache) cache.delete(puzzle);
+    puzzle.categories.forEach(function (cat, c) { var was = cat.items; cat.items = best[c].map(function (i) { return was[i]; }); });
+    puzzle.authored = best;
+    return puzzle;
+  }
+  // the blocks of the grid, as shown, whose solution lies on the main diagonal: [{rowCat, colCat}] (ids)
+  function diagonalBlocks(puzzle) {
+    var P = compile(puzzle), id = [];
+    for (var c = 0; c < P.C; c++) { id.push([]); for (var i = 0; i < P.n; i++) id[c].push(i); }
+    if (!P.sol) return [];
+    return diagonals(P, id).map(function (b) { return { rowCat: P.cats[b.rowCat].id, colCat: P.cats[b.colCat].id }; });
+  }
+
+  // ---------------------------------------------------------------- grid short labels (≤ 8 characters): an item's `short`, else one derived from its name
+  var NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, twenty: 20 };
+  var TITLE = { brother: 'Br', father: 'Fr', sir: 'Sir', dame: 'Dame', widow: 'Wid', abbot: 'Abbot', prior: 'Prior', master: 'Mr', mother: 'Mo', sister: 'Sr', saint: 'St', st: 'St' };
+  var STOP = { the: 1, a: 1, an: 1, to: 1, of: 1, about: 1, at: 1, 'for': 1, 'with': 1, by: 1, 'in': 1, on: 1, from: 1, some: 1, his: 1, her: 1 };
+  var DAYS = { monday: 'Mon', tuesday: 'Tue', wednesday: 'Wed', thursday: 'Thurs', friday: 'Fri', saturday: 'Sat', sunday: 'Sun' };
+  function trunc(s) { return s.length <= 8 ? s : s.slice(0, 7) + '.'; }
+  function shortOptions(name) {
+    var s = String(name).trim(), w = s.split(/\s+/), lw = w.map(function (x) { return x.toLowerCase().replace(/[^a-z']/g, ''); });
+    var out = [];
+    if (s.length <= 8) out.push(s);
+    if (DAYS[lw[0]] && w.length === 1) out.push(DAYS[lw[0]]);
+    if (NUM[lw[0]] !== undefined) {
+      var rest = w.slice(1).join(' ');
+      out.push(NUM[lw[0]] + ' ' + rest, NUM[lw[0]] + ' ' + (w[1] || ''), String(NUM[lw[0]]));
+    }
+    if (/^[A-Z]/.test(s)) {
+      if (TITLE[lw[0]] && w[1]) out.push(TITLE[lw[0]] + ' ' + w[1], w[1]);
+      out.push(w[0]);
+      if (w.length > 1) { out.push(w[w.length - 1], w[0].charAt(0) + ' ' + w[w.length - 1]); }
+    } else {
+      var core = w.filter(function (x, i) { return !STOP[lw[i]]; });
+      if (core.length) { out.push(core.join(' '), core[core.length - 1], core[0]); }
+    }
+    out.push(s);
+    return out.map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  function makeShorts(items) {
+    var opts = items.map(function (it) { return it.short ? [it.short] : shortOptions(it.name); });
+    var res = opts.map(function (o) { return o.filter(function (x) { return x.length <= 8; })[0] || trunc(o[0]); });
+    // resolve clashes by walking further down each clashing item's options
+    for (var pass = 0; pass < 4; pass++) {
+      var seen = {}, clash = false;
+      res.forEach(function (r, i) { (seen[r] = seen[r] || []).push(i); });
+      Object.keys(seen).forEach(function (k) {
+        if (seen[k].length < 2) return;
+        clash = true;
+        seen[k].forEach(function (i) {
+          var o = opts[i], at = o.indexOf(res[i]);
+          var next = o.slice(at + 1).filter(function (x) { return x.length <= 8 && x !== k; })[0];
+          res[i] = next || trunc(o[o.length - 1]).slice(0, 6) + (i + 1);
+        });
+      });
+      if (!clash) break;
+    }
+    return res;
+  }
   return {
     BLANK: BLANK, NO: NO, YES: YES, AUTO: AUTO,
+    MAX_CHAIN: MAX_CHAIN, distanceChains: distanceChains,
     TRIAL_BUDGET: TRIAL_BUDGET, MASTER_T3: MASTER_T3,
     compile: compile, gridLayout: gridLayout,
     solve: solve, nextHint: nextHint, validate: validate,
@@ -816,7 +954,7 @@
     newMarks: newMarks, getMark: getMark, setMark: setMark, cycleMark: cycleMark,
     serializeMarks: serializeMarks, deserializeMarks: deserializeMarks,
     checkMarks: checkMarks, isSolved: isSolved, impliedTally: impliedTally,
-    gradeOf: gradeOf,
+    gradeOf: gradeOf, shortLabels: makeShorts, scramble: scramble, diagonalBlocks: diagonalBlocks,
     _internal: { countSolutions: countSolutions, testAtom: testAtom, solutionWorld: solutionWorld, staticFacts: staticFacts, sent: sent, noun: noun, pred: pred }
   };
 });

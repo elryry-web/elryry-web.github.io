@@ -15,53 +15,6 @@
   var LABEL_FONT = '"EB Garamond", Garamond, Georgia, serif';
   var BAND_FONT = '"IM Fell English SC", "EB Garamond", Georgia, serif';
 
-  // ---------------------------------------------------------------- short labels (≤ 8 characters)
-  var NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, twenty: 20 };
-  var TITLE = { brother: 'Br', father: 'Fr', sir: 'Sir', dame: 'Dame', widow: 'Wid', abbot: 'Abbot', prior: 'Prior', master: 'Mr', mother: 'Mo', sister: 'Sr', saint: 'St', st: 'St' };
-  var STOP = { the: 1, a: 1, an: 1, to: 1, of: 1, about: 1, at: 1, 'for': 1, 'with': 1, by: 1, 'in': 1, on: 1, from: 1, some: 1, his: 1, her: 1 };
-  var DAYS = { monday: 'Mon', tuesday: 'Tue', wednesday: 'Wed', thursday: 'Thurs', friday: 'Fri', saturday: 'Sat', sunday: 'Sun' };
-  function trunc(s) { return s.length <= 8 ? s : s.slice(0, 7) + '.'; }
-  function shortOptions(name) {
-    var s = String(name).trim(), w = s.split(/\s+/), lw = w.map(function (x) { return x.toLowerCase().replace(/[^a-z']/g, ''); });
-    var out = [];
-    if (s.length <= 8) out.push(s);
-    if (DAYS[lw[0]] && w.length === 1) out.push(DAYS[lw[0]]);
-    if (NUM[lw[0]] !== undefined) {
-      var rest = w.slice(1).join(' ');
-      out.push(NUM[lw[0]] + ' ' + rest, NUM[lw[0]] + ' ' + (w[1] || ''), String(NUM[lw[0]]));
-    }
-    if (/^[A-Z]/.test(s)) {
-      if (TITLE[lw[0]] && w[1]) out.push(TITLE[lw[0]] + ' ' + w[1], w[1]);
-      out.push(w[0]);
-      if (w.length > 1) { out.push(w[w.length - 1], w[0].charAt(0) + ' ' + w[w.length - 1]); }
-    } else {
-      var core = w.filter(function (x, i) { return !STOP[lw[i]]; });
-      if (core.length) { out.push(core.join(' '), core[core.length - 1], core[0]); }
-    }
-    out.push(s);
-    return out.map(function (x) { return x.trim(); }).filter(Boolean);
-  }
-  function makeShorts(items) {
-    var opts = items.map(function (it) { return it.short ? [it.short] : shortOptions(it.name); });
-    var res = opts.map(function (o) { return o.filter(function (x) { return x.length <= 8; })[0] || trunc(o[0]); });
-    // resolve clashes by walking further down each clashing item's options
-    for (var pass = 0; pass < 4; pass++) {
-      var seen = {}, clash = false;
-      res.forEach(function (r, i) { (seen[r] = seen[r] || []).push(i); });
-      Object.keys(seen).forEach(function (k) {
-        if (seen[k].length < 2) return;
-        clash = true;
-        seen[k].forEach(function (i) {
-          var o = opts[i], at = o.indexOf(res[i]);
-          var next = o.slice(at + 1).filter(function (x) { return x.length <= 8 && x !== k; })[0];
-          res[i] = next || trunc(o[o.length - 1]).slice(0, 6) + (i + 1);
-        });
-      });
-      if (!clash) break;
-    }
-    return res;
-  }
-
   // ---------------------------------------------------------------- ink marks
   function hash(a, b) { var h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
   // a tapered pen stroke from (x0,y0) to (x1,y1), bent by `bend` (fraction of length)
@@ -117,7 +70,7 @@
     this.left = L.left.map(function (id) { return idx[id]; });
     var at = {}; L.blocks.forEach(function (b) { at[b.row + ',' + b.col] = b; });
     this.blocks = L.blocks; this.blockAt = at;
-    this.shorts = cats.map(function (c) { return makeShorts(c.items); });
+    this.shorts = cats.map(function (c) { return LOGIC.shortLabels(c.items); });
     this.zoom = 1; this.panX = this.panY = 0; this.hover = null; this.hint = null; this.wrong = null; this.gildT = 0;
   };
   Grid.prototype.setMarks = function (m) { this.marks = m; this.draw(); };
@@ -472,6 +425,6 @@
 
   window.GRID = {
     create: function (canvas, host) { return new Grid(canvas, host); },
-    makeShorts: makeShorts
+    makeShorts: LOGIC.shortLabels
   };
 })();

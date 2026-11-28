@@ -2,7 +2,7 @@
  * chapterIntro on the first puzzle of the chapter is Wystan's opening for the chapter leaf. */
 window.STORY = window.STORY || [];
 (function () {
-  function it(id, name) { return { id: id, name: name }; }
+  function it(id, name, short) { var o = { id: id, name: name }; if (short) o.short = short; return o; }  // short: the grid label
   var DAYS4 = { id: 'day', name: 'Days', who: 'the cellar that flooded on {x}', is: 'flooded on {x}', isnt: "didn't flood on {x}",
     ordered: { values: [1, 2, 3, 4] }, items: [it('mon', 'Monday'), it('tue', 'Tuesday'), it('wed', 'Wednesday'), it('thu', 'Thursday')] };
 
@@ -153,7 +153,7 @@ window.STORY = window.STORY || [];
       { id: 'day', name: 'Days', who: 'whoever cleared it on {x}', is: 'cleared it on {x}', isnt: "didn't clear it on {x}",
         ordered: { values: [1, 2, 3, 4, 5] }, items: [it('mon', 'Monday'), it('tue', 'Tuesday'), it('wed', 'Wednesday'), it('thu', 'Thursday'), it('fri', 'Friday')] },
       { id: 'jam', name: 'Caught', who: 'whoever pulled out {x}', is: 'pulled out {x}', isnt: "didn't pull out {x}", items: [
-        it('hurdle', 'a hurdle'), it('plank', 'a plank of the bridge'), it('sheep', 'a drowned sheep'), it('trap', 'an abbey eel trap'), it('door', 'a cellar door')] },
+        it('hurdle', 'a hurdle'), it('plank', 'a plank of the bridge', 'plank'), it('sheep', 'a drowned sheep'), it('trap', 'an abbey eel trap'), it('door', 'a cellar door')] },
       { id: 'blame', name: 'Hob blamed', who: 'the day Hob blamed {x}', is: 'was there when Hob blamed {x}', isnt: "wasn't there when Hob blamed {x}", items: [
         it('rain', 'the rain'), it('reeve', 'the reeve'), it('otters', 'the otters'), it('abbey', 'the abbey'), it('bkit', 'Kit')] }
     ],
@@ -161,7 +161,7 @@ window.STORY = window.STORY || [];
       { text: "The abbey's own eel trap came out of the wheel the day after the drowned sheep.", logic: ['cmp', 'trap', 'sheep', 'day', '=+', 1] },
       { text: 'Hob blamed the otters for the sheep.', logic: ['is', 'otters', 'sheep'] },
       { text: 'Hob cleared his own wheel the day before Kit did.', logic: ['cmp', 'hob', 'kit', 'day', '=+', -1] },
-      { text: 'Will Hayward cleared it the day before Hob did.', logic: ['cmp', 'will', 'hob', 'day', '=+', -1] },
+      { text: 'On the day Hob cleared the wheel himself, he blamed either the reeve or the abbey.', logic: ['either', 'hob', ['reeve', 'abbey']] },
       { text: 'Hob blamed the reeve either for the plank, which he says Walter Crane should have mended, or for the cellar door.', logic: ['either', 'reeve', ['plank', 'door']] },
       { text: 'Brother Anselm, whom the Prior sent down to watch, pulled out either the eel trap or the hurdle.', logic: ['either', 'anselm', ['trap', 'hurdle']] },
       { text: 'Hob blamed the rain on the Monday.', logic: ['is', 'rain', 'mon'] },
@@ -188,7 +188,7 @@ window.STORY = window.STORY || [];
     categories: [
       { id: 'who', name: 'Brought by', items: [it('will', 'Will Hayward'), it('walter', 'Walter Crane'), it('simon', 'Father Simon'), it('margery', 'Margery Baxter'), it('prior', 'the Prior')] },
       { id: 'case', name: 'Cases', who: 'whoever brought {x}', is: 'brought {x}', isnt: "didn't bring {x}", items: [
-        it('hedge', 'the broken hedge'), it('ale', 'the weak ale'), it('mule', 'the mule in the churchyard'), it('flour', 'the short flour'), it('weir', "Hob's weir")] },
+        it('hedge', 'the broken hedge'), it('ale', 'the weak ale'), it('mule', 'the mule in the churchyard'), it('flour', 'the short flour'), it('weir', "Hob's weir", 'weir')] },
       { id: 'heard', name: 'Heard', who: 'the case heard {x}', is: 'was heard {x}', isnt: "wasn't heard {x}",
         ordered: { values: [1, 2, 3, 4, 5] }, items: [it('h1', 'first'), it('h2', 'second'), it('h3', 'third'), it('h4', 'fourth'), it('h5', 'fifth')] },
       { id: 'fine', name: 'Fines', who: 'the case fined {x}', is: 'was fined {x}', isnt: "wasn't fined {x}",

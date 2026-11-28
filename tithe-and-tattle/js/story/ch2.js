@@ -123,7 +123,7 @@ STORY.push({
     { id: 'why', name: 'Reasons', who: 'whoever Piers met over {x}', is: 'was met over {x}', isnt: "wasn't met over {x}", items: [
       { id: 'ale', name: 'a cup of ale', short: 'ale' },
       { id: 'pin', name: 'a lost wheel pin', short: 'pin' },
-      { id: 'mule', name: 'Bishop lying down', short: 'mule' },
+      { id: 'mule', name: 'Bishop lying down', short: 'Bishop' },
       { id: 'mist', name: 'the mist', short: 'mist' }] }
   ],
   clues: [

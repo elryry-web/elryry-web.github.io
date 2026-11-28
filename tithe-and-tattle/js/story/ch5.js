@@ -2,7 +2,7 @@
  * chapterIntro on the first puzzle of the chapter is Wystan's opening for the chapter leaf. */
 window.STORY = window.STORY || [];
 (function () {
-  function it(id, name) { return { id: id, name: name }; }
+  function it(id, name, short) { var o = { id: id, name: name }; if (short) o.short = short; return o; }  // short: the grid label
 
   // 25 ------------------------------------------------------------------
   STORY.push({
@@ -21,7 +21,7 @@ window.STORY = window.STORY || [];
       { id: 'eggs', name: 'Eggs', who: 'whoever sent {x}', is: 'sent {x}', isnt: "didn't send {x}",
         ordered: { values: [4, 6, 8, 12] }, items: [it('e4', 'four eggs'), it('e6', 'six eggs'), it('e8', 'eight eggs'), it('e12', 'twelve eggs')] },
       { id: 'dye', name: 'Coloured with', who: 'whoever coloured them with {x}', is: 'coloured them with {x}', isnt: "didn't colour them with {x}", items: [
-        it('woad', 'woad'), it('onion', 'onion skins'), it('gorse', 'gorse flowers'), it('madder', 'madder')] }
+        it('woad', 'woad'), it('onion', 'onion skins', 'onion'), it('gorse', 'gorse flowers', 'gorse'), it('madder', 'madder')] }
     ],
     clues: [
       { text: "Emma Dyer's eggs came out of her woad vat, as blue as her arms.", logic: ['is', 'emma', 'woad'] },
@@ -82,7 +82,7 @@ window.STORY = window.STORY || [];
     categories: [
       { id: 'who', name: 'Monks', items: [it('odo', 'Brother Odo'), it('clement', 'Brother Clement'), it('anselm', 'Brother Anselm'), it('wystan', 'Brother Wystan')] },
       { id: 'job', name: 'Jobs', who: 'the monk given {x}', is: 'was given {x}', isnt: "wasn't given {x}", items: [
-        it('vats', 'scouring the brewhouse vats'), it('limewash', 'limewashing the guest house'), it('weeding', 'weeding the herb garden'), it('skeps', 'moving the bee skeps')] },
+        it('vats', 'scouring the brewhouse vats'), it('limewash', 'limewashing the guest house', 'limewash'), it('weeding', 'weeding the herb garden', 'weeding'), it('skeps', 'moving the bee skeps')] },
       { id: 'day', name: 'Days', who: 'the monk working on {x}', is: 'worked on {x}', isnt: "didn't work on {x}",
         ordered: { values: [1, 2, 3, 4] }, items: [it('mon', 'Monday'), it('tue', 'Tuesday'), it('wed', 'Wednesday'), it('thu', 'Thursday')] },
       { id: 'hush', name: 'Not to mention', who: 'the monk told not to mention {x}', is: 'was told not to mention {x}', isnt: "wasn't told not to mention {x}", items: [
@@ -117,7 +117,7 @@ window.STORY = window.STORY || [];
       { id: 'about', name: 'Spoke about', who: 'the monk who spoke about {x}', is: 'spoke about {x}', isnt: "didn't speak about {x}", items: [
         it('aOdo', 'Brother Odo'), it('aClement', 'Brother Clement'), it('aAnselm', 'Brother Anselm'), it('aWystan', 'Brother Wystan'), it('aPrior', 'the Prior')] },
       { id: 'fault', name: 'Faults', who: 'the monk who reported {x}', is: 'reported {x}', isnt: "didn't report {x}", items: [
-        it('humming', 'humming in choir'), it('standing', 'eating standing up'), it('sleeping', 'sleeping at Matins'), it('talking', 'talking in the cloister'), it('crossing', 'crossing out an entry in the book of faults')] },
+        it('humming', 'humming in choir', 'humming'), it('standing', 'eating standing up', 'eating'), it('sleeping', 'sleeping at Matins', 'sleeping'), it('talking', 'talking in the cloister', 'talking'), it('crossing', 'crossing out an entry in the book of faults', 'crossing')] },
       { id: 'turn', name: 'Questioned', who: 'the monk questioned {x}', is: 'was questioned {x}', isnt: "wasn't questioned {x}",
         ordered: { values: [1, 2, 3, 4, 5] }, items: [it('q1', 'first'), it('q2', 'second'), it('q3', 'third'), it('q4', 'fourth'), it('q5', 'fifth')] }
     ],
@@ -187,7 +187,7 @@ window.STORY = window.STORY || [];
     categories: [
       { id: 'who', name: 'Boys', items: [it('kit', 'Kit'), it('hal', 'Hal Sutor'), it('jack', 'Jack Thatcher'), it('davy', 'Davy Crane'), it('ned', 'Ned Smith')] },
       { id: 'mark', name: 'Marks', who: 'the boy bumped at {x}', is: 'was bumped at {x}', isnt: "wasn't bumped at {x}", items: [
-        it('bridge', 'the bridge-end stone'), it('oak', 'the oak on the common'), it('weir', 'the stone by the weir'), it('woodcross', 'the cross at the wood gate'), it('dyke', 'the dyke corner')] },
+        it('bridge', 'the bridge-end stone', 'bridge'), it('oak', 'the oak on the common'), it('weir', 'the stone by the weir'), it('woodcross', 'the cross at the wood gate'), it('dyke', 'the dyke corner')] },
       { id: 'stop', name: 'Order', who: 'the boy bumped at the {x}', is: 'was bumped at the {x}', isnt: "wasn't bumped at the {x}",
         ordered: { values: [1, 2, 3, 4, 5] }, items: [it('m1', 'first mark'), it('m2', 'second mark'), it('m3', 'third mark'), it('m4', 'fourth mark'), it('m5', 'fifth mark')] },
       { id: 'by', name: 'Bumped by', who: 'the boy bumped by {x}', is: 'was bumped by {x}', isnt: "wasn't bumped by {x}", items: [

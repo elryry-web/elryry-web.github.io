@@ -666,6 +666,9 @@
     var minClues = Math.max(2, Math.floor(n * (C - 1) / 2));
     for (var i = 0; i < pool.length; i++) {
       clues.push(pool[i]);
+      // no more than LOGIC.MAX_CHAIN items tied into a run by exact distances (pruning only shrinks runs)
+      if (pool[i].logic[0] === 'cmp' && (pool[i].logic[4] === '=+' || pool[i].logic[4] === 'adj') &&
+          LOGIC.distanceChains({ clues: clues }).some(function (g) { return g.size > LOGIC.MAX_CHAIN; })) { clues.pop(); continue; }
       if (clues.length < minClues) continue;
       res = trySolve(W, sol, clues, buildTier);
       if (res.finished) break;
@@ -728,17 +731,19 @@
     var specs = a.shell.specs.slice(1);
     var task = 'Can you work out ' + listAnd(specs.map(function (s) { return s.task; })) + '?';
     var epi = writeEpilogue(theme, W, R);
-    return {
+    // the random rows put a block's solution on its diagonal now and then (mostly at 3 items), so
+    // LOGIC.scramble shuffles the shown order to keep it off; the categories are copied so W keeps its order
+    return LOGIC.scramble({
       id: 'daybook-' + meta.seed + '-' + W.C + 'x' + n + '-' + grade.charAt(0),
       daybook: { seed: meta.seed, theme: theme.id, targetGrade: grade, gradeHit: a.grade === grade, attempts: meta.attempts, ms: meta.ms, epilogueFacts: epi.facts },
       title: theme.title, place: theme.place, size: W.C + '×' + n, grade: a.grade,
       intro: intro, task: task,
-      categories: W.cats,
+      categories: W.cats.map(function (c) { var o = {}; Object.keys(c).forEach(function (k) { o[k] = c[k]; }); return o; }),
       clues: a.clues.map(function (c) { return { text: c.text, logic: c.logic }; }),
       solution: a.sol,
       epilogue: epi.text,
       steps: a.steps
-    };
+    });
   }
 
   function now() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }

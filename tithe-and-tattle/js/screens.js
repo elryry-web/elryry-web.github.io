@@ -56,7 +56,8 @@
       list = list.filter(function (p) { if (seen[p.id]) return false; seen[p.id] = true; return true; });
       list.sort(function (a, b) { return (a.sample ? -1 : 0) - (b.sample ? -1 : 0) || (a.chapter || 0) - (b.chapter || 0) || (a.number || 0) - (b.number || 0); });
       STORYC.list = list; STORYC.byId = {};
-      list.forEach(function (p) { STORYC.byId[p.id] = p; });
+      // the files list items in solution order; show them shuffled (fixed per puzzle, saves unaffected)
+      list.forEach(function (p) { LOGIC.scramble(p); STORYC.byId[p.id] = p; });
     },
     chapters: function () {
       var groups = {}, order = [];

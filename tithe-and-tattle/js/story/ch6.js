@@ -2,7 +2,7 @@
  * chapterIntro on the first puzzle of the chapter is Wystan's opening for the chapter leaf. */
 window.STORY = window.STORY || [];
 (function () {
-  function it(id, name) { return { id: id, name: name }; }
+  function it(id, name, short) { var o = { id: id, name: name }; if (short) o.short = short; return o; }  // short: the grid label
   var ORD5 = [it('p1', 'first'), it('p2', 'second'), it('p3', 'third'), it('p4', 'fourth'), it('p5', 'fifth')];
 
   // 31 ------------------------------------------------------------------
@@ -20,7 +20,7 @@ window.STORY = window.STORY || [];
     categories: [
       { id: 'who', name: 'Builders', items: [it('tom', 'Tom Webbe'), it('ralph', 'Ralph Smith'), it('roger', 'Roger Thatcher'), it('will', 'Will Hayward')] },
       { id: 'where', name: 'Places', who: 'whoever built the fire {x}', is: 'built his fire {x}', isnt: "didn't build his fire {x}", items: [
-        it('butts', 'at the Butts'), it('common', 'on the common'), it('green', "on the green by St Mary's"), it('bridge', 'at the bridge end')] },
+        it('butts', 'at the Butts'), it('common', 'on the common'), it('green', "on the green by St Mary's", 'green'), it('bridge', 'at the bridge end', 'bridge')] },
       { id: 'height', name: 'Heights', who: 'whoever built the fire {x} high', is: 'built a fire {x} high', isnt: "didn't build a fire {x} high",
         ordered: { values: [5, 6, 8, 10] }, items: [it('f5', 'five feet'), it('f6', 'six feet'), it('f8', 'eight feet'), it('f10', 'ten feet')] }
     ],
@@ -53,7 +53,7 @@ window.STORY = window.STORY || [];
       { id: 'yards', name: 'Weir moved', who: 'whoever wanted the weir moved {x}', is: 'wanted the weir moved {x}', isnt: "didn't want the weir moved {x}",
         ordered: { values: [2, 3, 5, 8] }, items: [it('y2', 'two yards'), it('y3', 'three yards'), it('y5', 'five yards'), it('y8', 'eight yards')] },
       { id: 'ask', name: 'Asked for', who: 'whoever asked for {x}', is: 'asked for {x}', isnt: "didn't ask for {x}", items: [
-        it('sixpence', 'sixpence'), it('nothing', 'nothing'), it('twosticks', 'two sticks of eels'), it('stick', 'a stick of eels')] }
+        it('sixpence', 'sixpence'), it('nothing', 'nothing'), it('twosticks', 'two sticks of eels'), it('stick', 'a stick of eels', '1 stick')] }
     ],
     clues: [
       { text: 'Dame Isabel spoke last, and the Abbot, who agrees with whoever spoke last, agreed with her.', logic: ['is', 'isabel', 's4'] },
@@ -116,7 +116,7 @@ window.STORY = window.STORY || [];
     intro: "Somebody was at the Abbot's pear trees every day last week, Monday to Friday, a different tree each day, and the Abbot counts his pears, so he knew how many had gone from each tree. The Prior sent me to the orchard to ask him which tree had lost what, and on which day. He told me while he counted what was left on the trees, and each time I asked him something he lost his count and began again at the first tree.",
     task: 'Can you work out who took pears from which tree, on which day, and how many?',
     categories: [
-      { id: 'who', name: 'Takers', items: [it('kit', 'Kit'), it('mule', 'Bishop, the mule'), it('odo', 'Brother Odo'), it('anselm', 'Brother Anselm'), it('abbot', 'the Abbot')] },
+      { id: 'who', name: 'Takers', items: [it('kit', 'Kit'), it('mule', 'Bishop, the mule', 'Bishop'), it('odo', 'Brother Odo'), it('anselm', 'Brother Anselm'), it('abbot', 'the Abbot')] },
       { id: 'tree', name: 'Trees', who: 'whoever took from the tree {x}', is: 'took from the tree {x}', isnt: "didn't take from the tree {x}", items: [
         it('gate', 'by the gate'), it('wall', 'by the wall'), it('well', 'by the well'), it('skeps', 'by the bee skeps'), it('infirmary', 'by the infirmary')] },
       { id: 'day', name: 'Days', who: 'whoever took pears on {x}', is: 'took pears on {x}', isnt: "didn't take pears on {x}",
@@ -192,7 +192,7 @@ window.STORY = window.STORY || [];
       { id: 'day', name: 'Days', who: 'whoever came on {x}', is: 'came on {x}', isnt: "didn't come on {x}",
         ordered: { values: [1, 2, 3, 4, 5] }, items: [it('mon', 'Monday'), it('tue', 'Tuesday'), it('wed', 'Wednesday'), it('thu', 'Thursday'), it('fri', 'Friday')] },
       { id: 'fix', name: 'Wanted written', who: 'whoever wanted it written {x}', is: 'wanted it written {x}', isnt: "didn't want it written {x}", items: [
-        it('stone', 'that the stone had moved'), it('fire', 'that the fire on the green was highest'), it('cellar', "that the Sutors' cellar took least water"), it('peg', 'that the peg counted'), it('flour', 'that the flour had been wet')] }
+        it('stone', 'that the stone had moved', 'stone'), it('fire', 'that the fire on the green was highest', 'fire'), it('cellar', "that the Sutors' cellar took least water", 'cellar'), it('peg', 'that the peg counted', 'peg'), it('flour', 'that the flour had been wet', 'flour')] }
     ],
     clues: [
       { text: 'The paste came on the Friday.', logic: ['is', 'paste', 'fri'] },
