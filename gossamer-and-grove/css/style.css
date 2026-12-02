@@ -294,28 +294,23 @@ button { font: inherit; color: inherit; }
 .notice .btn { min-height: 44px; }
 
 /* ---- celebration ---- */
+/* The particles are drawn in one canvas by js/fx.js. Summer's light rays are elements: they fade in, sway
+   while the win dialog is open, and fade out (.out) when the celebration stops spawning. */
 #fx { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
-#fx i { position: absolute; top: -40px; display: block; animation: fall linear forwards; }
-@keyframes fall {
-  from { transform: translate3d(0, 0, 0) rotate(0deg); }
-  to { transform: translate3d(var(--dx), calc(100vh + 80px), 0) rotate(var(--rot)); }
-}
-#fx i.rise { top: auto; bottom: -30px; animation-name: rise; }
-@keyframes rise {
-  0% { transform: translate3d(0, 0, 0); opacity: 0; }
-  15% { opacity: 1; }
-  100% { transform: translate3d(var(--dx), calc(-100vh - 60px), 0); opacity: .2; }
-}
+#fx canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 #fx .ray {
-  position: absolute; top: -20vh; left: 50%; width: 22vw; height: 140vh; margin-left: -11vw;
-  background: linear-gradient(rgba(255, 236, 160, .45), rgba(255, 236, 160, 0));
-  transform-origin: 50% 0; animation: ray 6s ease-in-out forwards; opacity: 0;
+  position: absolute; top: -12vh; left: 12%; width: var(--w); height: 150vh; margin-left: calc(var(--w) / -2);
+  background: radial-gradient(ellipse 50% 100% at 50% 0, rgba(255, 238, 170, .62), rgba(255, 228, 140, .26) 55%, rgba(255, 228, 140, 0));
+  transform-origin: 50% 0; transform: rotate(var(--a)); opacity: 0; transition: opacity 2s ease-out;
+  animation: ray 9s ease-in-out infinite alternate;
 }
+#fx .ray.on { opacity: 1; }
+#fx .ray.out { opacity: 0; transition-duration: 3s; }
 @keyframes ray {
-  0% { opacity: 0; transform: rotate(var(--a)); }
-  30% { opacity: .9; }
-  100% { opacity: 0; transform: rotate(calc(var(--a) + 8deg)); }
+  from { transform: rotate(var(--a)); }
+  to { transform: rotate(calc(var(--a) + 8deg)); }
 }
+@media (prefers-reduced-motion: reduce) { #fx .ray { animation: none; } }
 
 /* ---- dialogs ----
    Every dialog, the notice and the Menu dropdown share the top bar's inlaid look: a cream gradient with a soft
@@ -328,6 +323,7 @@ button { font: inherit; color: inherit; }
   display: flex; align-items: center; justify-content: center; padding: 10px;
   background: rgba(22, 15, 10, .58);
 }
+.modal.light { background: rgba(22, 15, 10, .25); }   /* the win dialog: the celebration shows around it */
 .modal[hidden], .notice[hidden] { display: none; }
 .panel, .notice, .menu {
   background: linear-gradient(#fdf6e6, #f8eacd 60%, #f0dcb3); color: var(--ink);
@@ -340,8 +336,10 @@ button { font: inherit; color: inherit; }
   padding: 2px 8px 6px;
   font-size: 18px; line-height: 1.45;
 }
+/* the title's rule runs the panel's full width; padding-right keeps the text clear of the close button,
+   whose centre (26px down) sits on the title line */
 .panel h2 {
-  margin: 0 54px 12px 0; padding: 8px 0 10px; border-bottom: 1px solid rgba(185, 131, 42, .6);
+  margin: 0 0 12px; padding: 10px 48px 12px 0; border-bottom: 1px solid rgba(185, 131, 42, .6);
   font: 700 23px/1.2 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: #3e2716;
 }
 .panel h3 {
@@ -395,21 +393,38 @@ button { font: inherit; color: inherit; }
 .tabs button.on { padding-left: 40px; }
 .tabs button.on::after { top: calc(50% - 11px); right: auto; left: 13px; width: 22px; height: 22px; background-size: 22px 22px; }
 
-.choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 7px 7px 0 0; }
+/* New Game: the suit choices, the Deal button, the divider and the number row all span the content width, on
+   one rhythm (12px within a group, 18px between). A picked choice's badge overhangs by 7px: up into the 12px
+   gap above, and on the right into the panel's 8px padding, so the panel's overflow never clips it. */
+.choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
 .choice button {
   min-height: 70px; padding: 8px 6px;
   font: 700 18px/1.15 var(--sans); letter-spacing: .04em; text-transform: uppercase;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
 }
 .choice button small { font-weight: 400; font-size: 17px; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+.panel .btn.deal { display: flex; width: 100%; min-height: 56px; margin-top: 12px; font-size: 20px; }
+.divider {
+  display: flex; align-items: center; gap: 12px; margin: 18px 0 12px;
+  font: 700 15px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: #4a3220;
+  white-space: nowrap;
+}
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: rgba(185, 131, 42, .6); }
+.numrow { display: flex; gap: 10px; margin-bottom: 6px; }   /* with the panel's 6px, the foot matches the head */
+.numrow > * { height: 52px; }
+.numrow .btn { flex: none; }
 .panel input[type=number] {
-  width: 140px; min-height: 48px; padding: 4px 12px;
+  flex: 1; min-width: 0; width: 140px; padding: 4px 12px;
   font: 600 20px var(--sans); font-variant-numeric: tabular-nums; color: var(--ink);
   border: 2px solid #8a5f2c; border-radius: 7px; background: #fffdf7;
   box-shadow: inset 0 1px 3px rgba(40, 25, 10, .25), 0 0 0 2px #e9d3a6;
+  -moz-appearance: textfield; appearance: textfield;
 }
+.panel input[type=number]::-webkit-inner-spin-button,
+.panel input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .muted { color: var(--ink-soft); font-size: 17px; }
-.err { color: var(--red); font-size: 17px; min-height: 1.45em; }
+.err { color: var(--red); font-size: 17px; margin-top: 8px; }
+.err:empty { display: none; }
 
 /* stats */
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -430,8 +445,9 @@ table.recent th { font-size: 14px; letter-spacing: .05em; text-transform: upperc
 .won { color: #2f6b2f; font-weight: 700; }
 .lost { color: var(--ink-soft); }
 
-/* settings */
-.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 12px; padding: 7px 7px 0 0; }
+/* settings: like .choice, the tiles span the content width; a picked tile's badge overhangs 7px up into the
+   12px gap under the heading and right into the panel's 8px padding, so it is never clipped */
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 12px; margin-top: 12px; }
 .opt {
   padding: 10px 9px 9px; font: 600 17px/1.2 var(--sans); text-align: center;
   display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 48px;
@@ -442,6 +458,6 @@ table.recent th { font-size: 14px; letter-spacing: .05em; text-transform: upperc
 
 /* win */
 .win { text-align: center; }
-.win h2 { margin: 0 54px 12px; font-size: 28px; }
+.win h2 { padding-left: 48px; font-size: 28px; }   /* matches .panel h2's padding-right, so the title stays centred */
 .win .big-num { font: 700 44px/1.1 var(--sans); font-variant-numeric: tabular-nums; color: #3e2716; }
 .win .row { justify-content: center; margin-top: 14px; }

@@ -530,31 +530,3 @@ export class Board {
     if (col[at.index].up) this.shake(ids);
   }
 }
-
-// ---- win celebration, in the season's spirit ----
-export function celebrate(season) {
-  const fx = document.getElementById('fx');
-  fx.innerHTML = '';
-  const W = window.innerWidth;
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  let html = '';
-  if (season === 'summer') {
-    for (let k = 0; k < 5; k++) html += `<div class="ray" style="--a:${-40 + k * 20}deg;animation-delay:${k * 0.25}s"></div>`;
-    for (let k = 0; k < 30; k++) {
-      const s = rnd(6, 12);
-      html += `<i class="rise" style="left:${rnd(0, W)}px;width:${s}px;height:${s}px;border-radius:50%;background:#ffe27a;--dx:${rnd(-60, 60)}px;animation-duration:${rnd(4, 7)}s;animation-delay:${rnd(0, 2.5)}s"></i>`;
-    }
-  } else {
-    const n = season === 'winter' ? 60 : 40;
-    for (let k = 0; k < n; k++) {
-      let st;
-      if (season === 'winter') { const s = rnd(6, 15); st = `width:${s}px;height:${s}px;border-radius:50%;background:#fff;opacity:${rnd(0.7, 1)}`; }
-      else if (season === 'spring') { const s = rnd(11, 18); st = `width:${s}px;height:${s * 0.7}px;border-radius:50% 0 50% 0;background:${['#f7b6c8', '#fbd3df', '#f29ab3', '#fff'][k % 4]}`; }
-      else { const s = rnd(14, 24); st = `width:${s}px;height:${s * 0.75}px;border-radius:0 70% 0 70%;background:${['#d4672f', '#e8a23f', '#b8452b', '#c98a2e'][k % 4]}`; }
-      html += `<i style="left:${rnd(-20, W)}px;${st};--dx:${rnd(-120, 120)}px;--rot:${rnd(-300, 300)}deg;animation-duration:${rnd(4, 7.5)}s;animation-delay:${rnd(0, 3)}s"></i>`;
-    }
-  }
-  fx.innerHTML = html;
-  clearTimeout(celebrate.t);
-  celebrate.t = setTimeout(() => { fx.innerHTML = ''; }, 11000);
-}

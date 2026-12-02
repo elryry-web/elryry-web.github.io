@@ -2,7 +2,8 @@
 import * as E from './engine.js';
 import * as store from './store.js';
 import * as art from './art.js';
-import { Board, celebrate } from './ui.js';
+import { Board } from './ui.js';
+import { celebrate, endCelebration, stepCelebration, fxStats, BURST_MS } from './fx.js';
 import { installFaceSprite } from './faces.js';
 import { loadStats, recordGame, bestFor, resetStats, statsHTML } from './stats.js';
 
@@ -49,6 +50,7 @@ function pickDeal(mode) {
 // ---- game ----
 function startGame(mode, seed, dealNo) {
   game = { state: E.newGame(seed, mode), dealNo, won: false, time: 0 };
+  endCelebration();
   clock.since = 0;
   clearHintCycle();
   settings.mode = mode;
@@ -99,9 +101,10 @@ function afterChange() {
     board.render();
     updateBar();
     hideNotice();
-    celebrate(season);
-    // the dialog waits for the last run to reach its slot
-    setTimeout(showWin, Math.max(1500, board.busyUntil - performance.now() + 300));
+    // the slots' fountains start once the last run is in its slot; the dialog waits for them
+    const landed = Math.max(0, board.busyUntil - performance.now());
+    celebrate(season, landed);
+    setTimeout(showWin, Math.max(1500, landed + BURST_MS + 200));
     return;
   }
   syncClock();
@@ -252,9 +255,12 @@ $('notice').addEventListener('click', e => {
 let modalClose = null;
 const modalOpen = () => !$('modal').hidden;
 
-function openModal(html, { onClick, closable = true, cls = '' } = {}) {
+// light: a paler backdrop (the win dialog, so the celebration shows); any other dialog ends the celebration
+function openModal(html, { onClick, closable = true, cls = '', light = false } = {}) {
   const panel = $('panel');
   panel.className = 'panel ' + cls;
+  $('modal').classList.toggle('light', light);
+  if (!light) endCelebration();
   panel.innerHTML = (closable ? `<button class="close" data-act="close" aria-label="Close">×</button>` : '') + html;
   $('modal').hidden = false;
   panel.scrollTop = 0;   // after unhiding: a hidden box can't scroll, so setting it before kept the last dialog's scroll
@@ -291,9 +297,9 @@ async function newGameDialog(first = false) {
       `<p class="muted">How many suits? One is the gentlest, four the hardest.</p>` +
       `<div class="choice">${MODES.map(m => `<button data-act="mode" data-m="${m}" class="${m === mode ? 'on' : ''}">${SUITS_LABEL[m]}` +
         `<small>${m === 1 ? 'Gentle' : m === 2 ? 'Medium' : 'Hard'}</small></button>`).join('')}</div>` +
-      `<div class="row end"><button class="btn primary" data-act="deal" style="font-size:20px;min-height:54px;padding:0 26px">Deal a new game</button></div>` +
-      `<h3>Or play a deal by its number</h3>` +
-      `<div class="row"><input id="dealno" type="number" inputmode="numeric" min="1" max="${n}" placeholder="1–${n}">` +
+      `<button class="btn primary deal" data-act="deal">Deal a new game</button>` +
+      `<div class="divider">Or play a deal by its number</div>` +
+      `<div class="numrow"><input id="dealno" type="number" inputmode="numeric" min="1" max="${n}" placeholder="1–${n}">` +
       `<button class="btn" data-act="byno">Play this deal</button></div><div class="err" id="dealerr"></div>`;
   };
   const choice = await openModal(render(), {
@@ -379,7 +385,8 @@ function showWin() {
     `<div><p>Time</p><div class="big-num">${fmtTime(game.time)}</div></div></div>` +
     `<p>${isBest ? `That's your best for ${SUITS_LABEL[s.mode]}!` : `Your best for ${SUITS_LABEL[s.mode]}: <b>${best}</b>`}</p>` +
     `<div class="row"><button class="btn primary" data-act="new" style="font-size:20px;min-height:54px;padding:0 26px">New game</button></div></div>`,
-  { onClick: (act, b, done) => { if (act === 'new') { done(null); newGameDialog(); } } });
+  { light: true, onClick: (act, b, done) => { if (act === 'new') { done(null); newGameDialog(); } } })
+    .then(() => endCelebration());   // the shower runs while this dialog is open
 }
 
 // ---- wiring ----
@@ -426,8 +433,14 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 // testing handle
 window.__gg = {
-  E, board,
+  E, board, fx: fxStats,
   get game() { return game; },
+  // Preview the win effect without winning ('winter', 'spring', 'summer' or 'fall'; default the current season).
+  // stopCelebrate() stops spawning and lets it fall away; stopCelebrate(true) clears it at once.
+  celebrate(s) { celebrate(s || season); },
+  stopCelebrate(now) { endCelebration(now); },
+  // Run the effect by hand at 60fps for a preview pane that throttles requestAnimationFrame.
+  stepCelebrate(sec) { stepCelebration(sec); },
   get library() { return library; },
   // Six runs done and two each one card short: tap the ace in column 4 to finish a run (Undo can take it back),
   // then the ace in column 8 to win.
