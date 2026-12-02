@@ -1,4 +1,16 @@
 {
-  "seasons": {},
-  "backs": {}
+  "seasons": {
+    "spring": "season-spring.webp",
+    "summer": "season-summer.webp",
+    "fall": "season-fall.webp",
+    "winter": "season-winter.webp"
+  },
+  "backs": {
+    "blossom": { "file": "back-blossom.webp", "label": "Blossom" },
+    "oak": { "file": "back-oak.webp", "label": "Sunlit Oak" },
+    "harvest": { "file": "back-harvest.webp", "label": "Harvest Leaves" },
+    "frost": { "file": "back-frost.webp", "label": "Frost" },
+    "web": { "file": "back-web.webp", "label": "Moonlit Web" },
+    "tree": { "file": "back-tree.webp", "label": "Grove Tree" }
+  }
 }

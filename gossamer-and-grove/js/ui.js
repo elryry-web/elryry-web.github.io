@@ -4,6 +4,11 @@ import * as E from './engine.js';
 
 const RANK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 const SLOP = 9;        // px a finger may wander before a tap becomes a drag
+// Stacking. A settled card sits at 10 + its place in the column. A card that changes pile (a move, deal, undo or
+// run removal) or slides back from a drop flies at Z_FLY and up, above every settled card, and stays raised until
+// its own flight has ended. A dragged run sits at Z_DRAG, above everything.
+const Z_FLY = 1000, Z_DRAG = 100000;
+const FLY_MS = 850;    // longer than any transition in style.css (.22s; a run removal's .3s delay + .45s)
 
 export class Board {
   constructor(table, stockBtn, runsEl, h) {
@@ -13,7 +18,9 @@ export class Board {
     this.h = h;                 // { getState, onMove(from, index, to) -> bool, onDeal(), onTapFail() }
     this.cards = [];            // DOM element by card id
     this.pos = [];              // last placed "x,y" by id
+    this.where = [];            // pile of each card at the last render: 'c0'..'c9', 's' (stock) or 'd' (done)
     this.zTimer = 0;
+    this.seq = 0;               // order of flights still in the air; the latest is on top
     this.drag = null;
     this.slots = [];
     for (let c = 0; c < 10; c++) {
@@ -37,6 +44,7 @@ export class Board {
     for (const el of this.cards) if (el) el.remove();
     this.cards = [];
     this.pos = [];
+    this.where = [];
     const all = [...state.tableau.flat(), ...state.stock.flat(), ...state.done.flat()];
     const frag = document.createDocumentFragment();
     for (const c of all) {
@@ -95,53 +103,81 @@ export class Board {
   render(instant = false) {
     const s = this.h.getState();
     if (!s || !this.cards.length) return;
+    if (this.drag) this.dropDrag();   // the state changed under a finger (undo or deal mid-drag): put the run back
     const g = this.g = this.geometry();
     this.table.style.setProperty('--cw', g.cw + 'px');
     this.table.style.setProperty('--ch', g.ch + 'px');
     document.documentElement.style.setProperty('--cw', g.cw + 'px');
     if (instant) this.table.classList.add('noanim');
-    const moved = [];
+    const now = performance.now();
+    const fly = [];
     let dealt = 0;
-    const place = (c, x, y, z, cls) => {
+    const place = (c, x, y, z, cls, pile) => {
       const el = this.cards[c.id];
-      if (!instant && cls !== 'stocked' && el.classList.contains('stocked')) el.style.transitionDelay = dealt++ * 45 + 'ms';
+      const delay = !instant && cls !== 'stocked' && el.classList.contains('stocked') ? dealt++ * 45 : 0;
       el.classList.toggle('up', !!c.up);
       el.classList.toggle('stocked', cls === 'stocked');
       el.classList.toggle('gone', cls === 'gone');
       const key = Math.round(x) + ',' + Math.round(y);
+      // a card that changes pile, or was let go by a finger, crosses other columns: it flies above them
+      const crossing = this.where[c.id] !== pile || this.pos[c.id] === '';
+      this.where[c.id] = pile;
+      el._z = z;
       if (this.pos[c.id] !== key) {
         this.pos[c.id] = key;
         el.style.transform = `translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`;
-        if (!instant) moved.push([el, z]);
+        if (!instant) {
+          el.style.transitionDelay = delay ? delay + 'ms' : '';
+          if (crossing) fly.push([el, delay]);
+        }
       }
-      el.style.zIndex = instant ? z : (el.style.zIndex || z);
-      el._z = z;
+      if (instant) el._fly = 0;
+      // still in the air from an earlier move: keep it raised until it lands
+      if (!(el._fly > now)) el.style.zIndex = z;
     };
     s.tableau.forEach((col, ci) => {
       const x = g.left + ci * g.colW;
       const ys = this.fan(col, g);
       this.slots[ci].style.transform = `translate3d(${Math.round(x)}px,${g.top}px,0)`;
-      col.forEach((c, i) => place(c, x, ys[i], 10 + i, ''));
+      col.forEach((c, i) => place(c, x, ys[i], 10 + i, '', 'c' + ci));
     });
     const pile = this.anchor(this.stockBtn, g);
-    s.stock.forEach(row => row.forEach(c => place(c, pile.x, pile.y, 5, 'stocked')));
+    s.stock.forEach(row => row.forEach(c => place(c, pile.x, pile.y, 5, 'stocked', 's')));
     const runs = this.anchor(this.runsEl, g);
-    s.done.forEach(run => run.forEach((c, i) => place(c, runs.x, runs.y, 200 + i, 'gone')));
+    s.done.forEach(run => run.forEach((c, i) => place(c, runs.x, runs.y, 200 + i, 'gone', 'd')));
 
-    // cards in flight ride above the rest, in deal order, then settle to their column order
-    moved.forEach(([el], k) => { el.style.zIndex = 300 + k; });
-    clearTimeout(this.zTimer);
-    if (moved.length) {
-      this.zTimer = setTimeout(() => {
-        for (const el of this.cards) if (el) { el.style.zIndex = el._z; el.style.transitionDelay = ''; }
-      }, 900);
-    }
     if (instant) {
-      for (const el of this.cards) if (el) { el.style.zIndex = el._z; el.style.transitionDelay = ''; }
+      clearTimeout(this.zTimer);
+      this.seq = 0;
+      for (const el of this.cards) if (el) el.style.transitionDelay = '';
       void this.table.offsetWidth;
       this.table.classList.remove('noanim');
+    } else if (fly.length) {
+      // in deal order and run order (each card of a run over the one it lies on), above earlier flights
+      for (const [el, delay] of fly) {
+        el.style.zIndex = Z_FLY + this.seq++;
+        el._fly = now + FLY_MS + delay;
+      }
+      clearTimeout(this.zTimer);
+      this.zTimer = setTimeout(() => this.settle(), FLY_MS + (dealt ? dealt * 45 : 0) + 20);
     }
     this.renderPile(s);
+  }
+
+  // Lower each card that has landed to its place in its column; check again later for any still in the air.
+  settle() {
+    const now = performance.now();
+    let next = 0;
+    for (const el of this.cards) {
+      if (!el || !el._fly) continue;
+      if (el._fly > now) { next = Math.max(next, el._fly); continue; }
+      el._fly = 0;
+      el.style.transitionDelay = '';
+      if (!el.classList.contains('dragging')) el.style.zIndex = el._z;
+    }
+    clearTimeout(this.zTimer);
+    if (next) this.zTimer = setTimeout(() => this.settle(), next - now + 20);
+    else this.seq = 0;
   }
 
   renderPile(s) {
@@ -199,7 +235,7 @@ export class Board {
         const el = this.cards[c.id];
         const [x, y] = this.pos[c.id].split(',').map(Number);
         el.classList.add('dragging');
-        el.style.zIndex = 1000 + k;
+        el.style.zIndex = Z_DRAG + k;
         return { el, x, y };
       });
     }
@@ -260,12 +296,19 @@ export class Board {
   cancel(e) {
     const d = this.drag;
     if (!d || e.pointerId !== d.id) return;
+    if (this.dropDrag()) this.render();
+  }
+
+  // End a drag without a move; the next render slides the run back. True if a run was being dragged.
+  dropDrag() {
+    const d = this.drag;
     this.drag = null;
-    if (d.active) {
-      this.mark(d.target, false);
-      for (const p of d.els) { p.el.classList.remove('dragging'); this.pos[+p.el.dataset.id] = ''; }
-      this.render();
-    }
+    if (!d || !d.active) return false;
+    if (d.raf) cancelAnimationFrame(d.raf);
+    // the columns may have changed since the outline went on, so clear every outline
+    for (const el of this.table.querySelectorAll('.hint, .slot.target')) el.classList.remove('hint', 'target');
+    for (const p of d.els) { p.el.classList.remove('dragging'); this.pos[+p.el.dataset.id] = ''; }
+    return true;
   }
 
   tap(at) {

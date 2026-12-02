@@ -262,7 +262,7 @@ function statsDialog() {
 function settingsDialog() {
   const render = () => {
     const opts = ['auto', ...art.SEASONS].map(s => {
-      const img = s === 'auto' ? art.sceneImage(art.seasonFor()) : art.sceneImage(s);
+      const img = art.seasonImage(s === 'auto' ? art.seasonFor() : s);
       const label = s === 'auto' ? `Automatic <small>(${art.SEASON_LABEL[art.seasonFor()]})</small>` : art.SEASON_LABEL[s];
       return `<button class="opt ${settings.season === s ? 'on' : ''}" data-act="season" data-v="${s}"><span class="sw" style='background-image:${img}'></span><span>${label}</span></button>`;
     }).join('');

@@ -31,6 +31,9 @@ export async function loadManifest() {
 }
 
 const svgURL = svg => 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+// Painted files as absolute URLs. A relative url() inside the --back-img custom property would resolve against
+// css/style.css (css/art/...), so build it from the page's own address, which also holds in a subfolder.
+const artURL = file => 'url("' + new URL('art/' + file, document.baseURI).href + '")';
 const titleCase = s => s.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
 function rng(seed) {
@@ -271,7 +274,7 @@ export function listBacks() {
   for (const [name, v] of Object.entries(manifest.backs)) {
     const file = typeof v === 'string' ? v : v && v.file;
     if (!file) continue;
-    out.push({ name, label: (v && v.label) || titleCase(name), image: `url("art/${file}")`, painted: true });
+    out.push({ name, label: (v && v.label) || titleCase(name), image: artURL(file), painted: true });
   }
   for (const b of CODE_BACKS) if (!manifest.backs[b.name]) out.push({ ...b, image: codeBackImage(b.name), painted: false });
   return out;
@@ -288,7 +291,7 @@ export function backImage(name) {
 export function seasonImage(season, portrait = false) {
   const v = manifest.seasons[season];
   const file = typeof v === 'string' ? v : v && v.file;
-  return file ? `url("art/${file}"), ${sceneImage(season, portrait)}` : sceneImage(season, portrait);
+  return file ? `${artURL(file)}, ${sceneImage(season, portrait)}` : sceneImage(season, portrait);
 }
 
 export function resolveSeason(choice) { return SEASONS.includes(choice) ? choice : seasonFor(); }
