@@ -3,6 +3,7 @@ import * as E from './engine.js';
 import * as store from './store.js';
 import * as art from './art.js';
 import { Board, celebrate } from './ui.js';
+import { installFaceSprite } from './faces.js';
 import { loadStats, recordGame, bestFor, resetStats, statsHTML } from './stats.js';
 
 const $ = id => document.getElementById(id);
@@ -11,7 +12,7 @@ const SUITS_LABEL = { 1: '1 suit', 2: '2 suits', 4: '4 suits' };
 
 let library = null;          // { 1: [seeds], 2: [...], 4: [...] }
 let settings = { season: 'auto', back: null, mode: 1, ...store.load('settings', {}) };
-let game = null;             // { state, dealNo, won }
+let game = null;             // { state, dealNo, won, time } (time: ms of play before the clock last started)
 let season = 'winter';
 
 // ---- deals ----
@@ -47,17 +48,20 @@ function pickDeal(mode) {
 
 // ---- game ----
 function startGame(mode, seed, dealNo) {
-  game = { state: E.newGame(seed, mode), dealNo, won: false };
+  game = { state: E.newGame(seed, mode), dealNo, won: false, time: 0 };
+  clock.since = 0;
+  clearHintCycle();
   settings.mode = mode;
   store.save('settings', settings);
   hideNotice();
-  board.setGame(game.state);
+  board.setGame(game.state, true);
   saveGame();
   updateBar();
+  syncClock();
 }
 
 function saveGame() {
-  store.save('game', { ...E.serialize(game.state), dealNo: game.dealNo, won: game.won });
+  store.save('game', { ...E.serialize(game.state), dealNo: game.dealNo, won: game.won, time: Math.round(elapsed()) });
 }
 
 function restoreGame() {
@@ -67,9 +71,11 @@ function restoreGame() {
     const state = E.restore(d);
     if (d.won || E.isWon(state)) return false;
     const i = library[state.mode] ? library[state.mode].indexOf(state.seed) : -1;
-    game = { state, dealNo: i >= 0 ? i + 1 : d.dealNo, won: false };
+    game = { state, dealNo: i >= 0 ? i + 1 : d.dealNo, won: false, time: typeof d.time === 'number' ? d.time : 0 };
+    clock.since = 0;
     board.setGame(state);
     updateBar();
+    syncClock();
     return true;
   } catch (e) {
     console.warn('Gossamer & Grove: could not restore the saved game', e);
@@ -83,8 +89,11 @@ const unfinished = () => isPlayed() && !game.won;
 function afterChange() {
   const s = game.state;
   if (s.moves > 0) markPlayed(s.mode, s.seed);
+  clearHintCycle();
   if (E.isWon(s) && !game.won) {
+    syncClock();               // bank the last stretch of play before the clock stops
     game.won = true;
+    syncClock();
     recordGame({ mode: s.mode, dealNo: game.dealNo, moves: s.moves, won: true });
     saveGame();
     board.render();
@@ -94,6 +103,7 @@ function afterChange() {
     setTimeout(showWin, 1500);
     return;
   }
+  syncClock();
   saveGame();
   board.render();
   updateBar();
@@ -107,7 +117,7 @@ function doMove(from, index, to) {
 }
 
 function doDeal() {
-  if (!game || game.won || modalOpen()) return;
+  if (!game || game.won || modalOpen() || board.busy()) return;
   const s = game.state;
   if (!s.stock.length) { notice('All the cards have been dealt.', 3000); return; }
   if (!E.canDeal(s)) {
@@ -119,13 +129,14 @@ function doDeal() {
 }
 
 function doUndo() {
-  if (!game || game.won || !E.undo(game.state)) return;
+  if (!game || game.won || board.busy() || !E.undo(game.state)) return;
   afterChange();
 }
 
 async function doRestart() {
-  if (!game || game.won || !E.canUndo(game.state)) return;
+  if (!game || game.won || board.busy() || !E.canUndo(game.state)) return;
   if (!(await confirmBox('Start this deal over?', 'Each move taken back counts as a move, the same as Undo.', 'Start over', 'Keep playing'))) return;
+  if (!game || game.won || board.busy()) return;
   E.restart(game.state);
   afterChange();
 }
@@ -134,11 +145,83 @@ async function doRestart() {
 function updateBar() {
   const s = game.state;
   $('moves').textContent = s.moves;
-  $('runs').textContent = s.done.length + '/8';
-  $('dealsleft').textContent = s.stock.length;
+  showTime();
   $('dealname').textContent = `Deal #${game.dealNo} · ${SUITS_LABEL[s.mode]}`;
   $('btn-undo').disabled = game.won || !E.canUndo(s);
   $('btn-restart').disabled = game.won || !E.canUndo(s);
+  $('btn-hint').disabled = game.won;
+}
+
+// ---- clock: play time, counted from the first move while the page is in view and no dialog is open ----
+const clock = { since: 0, timer: 0 };
+const clockRuns = () => !!game && !game.won && game.state.moves > 0 && !document.hidden && !modalOpen();
+const elapsed = () => game ? game.time + (clock.since ? performance.now() - clock.since : 0) : 0;
+function fmtTime(ms) {
+  const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t % 60;
+  const p = n => String(n).padStart(2, '0');
+  return h ? `${h}:${p(m)}:${p(sec)}` : `${p(m)}:${p(sec)}`;
+}
+function showTime() { $('time').textContent = fmtTime(elapsed()); }
+// Bank the running stretch, then start or stop the clock to match the game and the page.
+function syncClock() {
+  if (!game) return;
+  if (clock.since) { game.time += performance.now() - clock.since; clock.since = 0; }
+  if (clockRuns()) {
+    clock.since = performance.now();
+    if (!clock.timer) clock.timer = setInterval(showTime, 1000);
+  } else if (clock.timer) { clearInterval(clock.timer); clock.timer = 0; }
+  showTime();
+}
+
+// ---- menu ----
+function setMenu(open) {
+  $('menu').hidden = !open;
+  $('btn-menu').setAttribute('aria-expanded', String(open));
+}
+$('btn-menu').addEventListener('click', () => setMenu($('menu').hidden));
+document.addEventListener('pointerdown', e => {
+  if (!$('menu').hidden && !e.target.closest('#menu, #btn-menu')) setMenu(false);
+}, true);
+$('menu').addEventListener('click', e => { if (e.target.closest('.mitem')) setMenu(false); });
+
+// ---- hints ----
+// One useful move at a time, the best first: a move that turns a card over, then one onto its own suit, then one
+// that clears a column. Pressing Hint again shows the next one. A hint changes nothing in the game.
+let hintCycle = null;          // { key, list, i }
+function clearHintCycle() { hintCycle = null; }
+function hintMoves(s) {
+  const seen = new Set(), out = [];
+  for (const m of E.legalMoves(s)) {
+    if (!E.isUseful(s, m)) continue;
+    const src = s.tableau[m.from], dest = s.tableau[m.to];
+    // one hint per run for all the empty columns it could go to
+    const k = m.from + ':' + m.index + ':' + (dest.length ? m.to : 'e');
+    if (seen.has(k)) continue;
+    seen.add(k);
+    let score = 0;
+    if (m.index > 0 && !src[m.index - 1].up) score += 4;
+    if (dest.length && dest[dest.length - 1].suit === src[m.index].suit) score += 3;
+    if (m.index === 0 && dest.length) score += 2;
+    if (!dest.length) score -= 2;
+    out.push({ ...m, score });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+function doHint() {
+  if (!game || game.won || modalOpen() || board.busy()) return;
+  const s = game.state;
+  if (!hintCycle) hintCycle = { list: hintMoves(s), i: -1 };
+  const h = hintCycle;
+  if (h.list.length) {
+    h.i = (h.i + 1) % h.list.length;
+    board.showHint(h.list[h.i]);
+  } else if (E.canDeal(s)) {
+    board.pulseStock();
+  } else if (s.stock.length) {
+    notice('Every column needs a card before you can deal. Move a card into the empty space first.', 4500);
+  } else {
+    showStuck();
+  }
 }
 
 // ---- notices ----
@@ -174,8 +257,10 @@ function openModal(html, { onClick, closable = true, cls = '' } = {}) {
   panel.innerHTML = (closable ? `<button class="close" data-act="close" aria-label="Close">×</button>` : '') + html;
   panel.scrollTop = 0;
   $('modal').hidden = false;
+  setMenu(false);
+  syncClock();
   return new Promise(resolve => {
-    modalClose = v => { $('modal').hidden = true; modalClose = null; panel.onclick = null; resolve(v); };
+    modalClose = v => { $('modal').hidden = true; modalClose = null; panel.onclick = null; syncClock(); resolve(v); };
     panel.onclick = e => {
       const b = e.target.closest('[data-act]');
       if (!b) return;
@@ -289,30 +374,39 @@ function showWin() {
   const best = bestFor(s.mode);
   const isBest = best === s.moves && loadStats().modes[s.mode].won > 0;
   openModal(`<div class="win"><h2>You won!</h2><p class="muted">Deal #${game.dealNo} · ${SUITS_LABEL[s.mode]}</p>` +
-    `<p>Moves</p><div class="big-num">${s.moves}</div>` +
+    `<div class="row" style="justify-content:center;gap:40px"><div><p>Moves</p><div class="big-num">${s.moves}</div></div>` +
+    `<div><p>Time</p><div class="big-num">${fmtTime(game.time)}</div></div></div>` +
     `<p>${isBest ? `That's your best for ${SUITS_LABEL[s.mode]}!` : `Your best for ${SUITS_LABEL[s.mode]}: <b>${best}</b>`}</p>` +
     `<div class="row"><button class="btn primary" data-act="new" style="font-size:20px;min-height:54px;padding:0 26px">New game</button></div></div>`,
   { onClick: (act, b, done) => { if (act === 'new') { done(null); newGameDialog(); } } });
 }
 
 // ---- wiring ----
-const board = new Board($('table'), $('stock'), $('runs'), {
+const board = new Board($('table'), {
   getState: () => game && game.state,
   onMove: doMove,
   onDeal: doDeal,
-  isLocked: () => !game || game.won || modalOpen(),
+  isLocked: () => !game || game.won || modalOpen() || board.busy(),
 });
 
 $('btn-new').addEventListener('click', () => newGameDialog());
 $('btn-undo').addEventListener('click', doUndo);
+$('btn-hint').addEventListener('click', doHint);
 $('btn-restart').addEventListener('click', doRestart);
 $('btn-stats').addEventListener('click', statsDialog);
 $('btn-settings').addEventListener('click', settingsDialog);
 
 // a quick redraw when the tablet wakes or turns
-document.addEventListener('visibilitychange', () => { if (!document.hidden && game) board.render(true); });
+// the clock pauses while the page is hidden; the game is saved on the way out
+document.addEventListener('visibilitychange', () => {
+  if (!game) return;
+  syncClock();
+  if (document.hidden) saveGame(); else board.render(true);
+});
+window.addEventListener('pagehide', () => { if (game) { syncClock(); saveGame(); } });
 
 async function init() {
+  installFaceSprite();       // card-face shapes, and the court images start loading
   await Promise.all([loadLibrary(), art.loadManifest()]);
   if (!settings.back || !art.listBacks().some(b => b.name === settings.back)) settings.back = art.defaultBack();
   season = art.applyArt(settings);
@@ -334,7 +428,8 @@ window.__gg = {
   E, board,
   get game() { return game; },
   get library() { return library; },
-  // Seven runs done, the eighth one card short: tap the ace to win.
+  // Six runs done and two each one card short: tap the ace in column 4 to finish a run (Undo can take it back),
+  // then the ace in column 8 to win.
   nearWin() {
     const s = game.state;
     const all = [...s.tableau.flat(), ...s.stock.flat(), ...s.done.flat()];
@@ -347,13 +442,16 @@ window.__gg = {
       for (let k = 0; k < n; k++) runs.push(Array.from({ length: 13 }, (_, r) => list[r * n + k]));
     }
     runs.forEach(run => run.forEach(c => { c.up = true; }));
-    const last = runs.pop();
+    const last = runs.pop(), next = runs.pop();
     s.done = runs;
     s.tableau = Array.from({ length: 10 }, () => []);
-    s.tableau[0] = last.slice(0, 12);
-    s.tableau[3] = [last[12]];
+    s.tableau[0] = next.slice(0, 12);
+    s.tableau[3] = [next[12]];
+    s.tableau[5] = last.slice(0, 12);
+    s.tableau[7] = [last[12]];
     s.stock = [];
     s.history = [];
+    clearHintCycle();
     board.setGame(s);
     saveGame();
     updateBar();

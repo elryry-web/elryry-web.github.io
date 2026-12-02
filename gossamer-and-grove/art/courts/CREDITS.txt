@@ -1,0 +1,7 @@
+Court figures: Byron Knoll, Vector Playing Cards, CC0 (via OpenGameArt)
+https://opengameart.org/content/vector-playing-cards
+
+Public domain dedication (CC0 1.0). The source SVGs are in art/src/courts/.
+Changes for Gossamer & Grove: the large corner pips were removed, the figures were rasterised
+to 280x430 webp, and some faces, hands and hair were recoloured (J of hearts, diamonds and clubs;
+Q of spades and clubs).

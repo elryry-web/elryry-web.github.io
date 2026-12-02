@@ -1,0 +1,223 @@
+// Card faces in a classic style: ivory paper, a large serif index in two corners, standard pip layouts, an
+// ornate Ace of Spades and double-ended court cards inside a rectangular frame.
+//
+// Painted deck (the default): every face is one cell of art/cards/deck.webp, an atlas of 13 columns (A, 2..10, J, Q,
+// K) by 4 rows in the order Hearts, Diamonds, Clubs, Spades, each cell 200 x 280 px (5:7) with transparent corners.
+// faceHTML() returns <div class="gf gf-paint"> showing that cell as a background. The atlas starts loading when the
+// sprite installs; if it fails, every painted face in the document is swapped for the code-drawn face below and
+// later calls return code faces. ?faces=code in the page URL, or opts.painted === false, forces the code faces.
+// tools/cut-deck.html rebuilds the atlas from the sheets in art/src/deck/.
+//
+// Code-drawn faces (the fallback):
+// faceHTML(card, opts) returns the inner HTML of a card's <div class="face">. Everything drawn in SVG comes from a
+// sprite of <symbol>s that installFaceSprite() adds to the document once (faceHTML installs it on first use too),
+// so a card is one <svg> holding three <use>s: the art and the two corner indexes. The sprite has its own suit
+// shapes (#gf-S, #gf-H, #gf-D, #gf-C) and does not need the sprite in index.html.
+//
+// Art coordinates are a 100 x 140 card. Court cards (J, Q, K) show the classic double-ended figures from Byron
+// Knoll's Vector Playing Cards (CC0), rasterised to art/courts/<rank><suit>.webp (e.g. ks.webp) with the source's
+// large corner pips removed. The image fills FRAME, nearly the full card, except a notch in the upper-left and
+// lower-right corners where our corner index sits on plain paper; one clip path cuts both the image and the
+// placeholder under it, and a single rule follows the notched outline. The placeholder (rank letter over a band of
+// trim, drawn in code) shows only if the image fails to load. opts.court overrides the image URL; opts.court ===
+// false draws the placeholder alone.
+
+const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const SUITS = ['S', 'H', 'D', 'C'];
+const PAPER = '#fdfaf1';
+
+const SUIT_PATHS = {
+  S: 'M50 4C38 24 8 40 8 62c0 14 11 23 23 23 8 0 13-3 16-8-1 8-4 14-11 19h28c-7-5-10-11-11-19 3 5 8 8 16 8 12 0 23-9 23-23C92 40 62 24 50 4z',
+  H: 'M50 92C36 78 6 58 6 33 6 18 17 7 31 7c9 0 15 5 19 12 4-7 10-12 19-12 14 0 25 11 25 26 0 25-30 45-44 59z',
+  D: 'M50 3 86 50 50 97 14 50z',
+  C: 'M50 4c-12 0-21 9-21 21 0 6 2 10 5 14-3-2-7-3-11-3C11 36 3 45 3 57s9 21 21 21c9 0 16-5 20-12-1 11-4 19-12 26h36c-8-7-11-15-12-26 4 7 11 12 20 12 12 0 21-9 21-21s-8-21-20-21c-4 0-8 1-11 3 3-4 5-8 5-14 0-12-9-21-21-21z',
+};
+
+// Court frame in card units (100 x 140). The art is 86 x 132 (280 x 430 px images). The notch (nx, ny) is the
+// upper-left corner kept clear for the index, which reaches about x = 26.5 (bold Q) and y = 41 (the Q's suit);
+// its 180-degree twin is at the lower right.
+export const FRAME = { x0: 7, x1: 93, y0: 4, y1: 136, mid: 70, nx: 28.5, ny: 43.5 };
+const COURT_OUTLINE = (() => {
+  const { x0, x1, y0, y1, nx, ny } = FRAME;
+  return `M${nx} ${y0}H${x1}V${140 - ny}H${100 - nx}V${y1}H${x0}V${ny}H${nx}Z`;
+})();
+
+// Court images by suit and rank, resolved against this module so any page (the game, design sheets) finds them.
+const COURT_KEY = { 11: 'j', 12: 'q', 13: 'k' };
+const courtURL = (s, rank) => new URL(`../art/courts/${COURT_KEY[rank]}${s.toLowerCase()}.webp`, import.meta.url).href;
+
+// Pip centres for 2..10; pips below the middle (y > 70) are drawn upside down, as on a real deck.
+const L = 35, C = 50, R = 65;
+const T = 36, B = 104, M = 70;
+const Q1 = 58.67, Q3 = 81.33;           // inner rows of the 9 and 10
+const PIPS = {
+  2: [[C, T], [C, B]],
+  3: [[C, T], [C, M], [C, B]],
+  4: [[L, T], [R, T], [L, B], [R, B]],
+  5: [[L, T], [R, T], [C, M], [L, B], [R, B]],
+  6: [[L, T], [R, T], [L, M], [R, M], [L, B], [R, B]],
+  7: [[L, T], [R, T], [C, 53], [L, M], [R, M], [L, B], [R, B]],
+  8: [[L, T], [R, T], [C, 53], [L, M], [R, M], [C, 87], [L, B], [R, B]],
+  9: [[L, T], [R, T], [L, Q1], [R, Q1], [C, M], [L, Q3], [R, Q3], [L, B], [R, B]],
+  10: [[L, T], [R, T], [C, 47.3], [L, Q1], [R, Q1], [L, Q3], [R, Q3], [C, 92.7], [L, B], [R, B]],
+};
+
+const f = n => +n.toFixed(2);
+
+function pip(s, cx, cy, size) {
+  const at = `x="${f(cx - size / 2)}" y="${f(cy - size / 2)}" width="${size}" height="${size}"`;
+  // Exactly on the middle line stays upright (the centre pip of 3, 5 and 9).
+  const flip = cy > M + 0.5 ? ` transform="rotate(180 ${f(cx)} ${f(cy)})"` : '';
+  return `<use href="#gf-${s}" ${at}${flip}/>`;
+}
+
+function pipsArt(s, rank) {
+  const size = rank >= 9 ? 15 : 17.5;
+  return PIPS[rank].map(([x, y]) => pip(s, x, y, size)).join('');
+}
+
+function aceArt(s) {
+  if (s === 'S') return '<use href="#gf-aceS" x="17" y="37" width="66" height="66"/>';
+  return pip(s, 50, 70, 40);
+}
+
+// The frame: a single dark rule along the notched outline, as on the source cards.
+const frameArt = () => `<path d="${COURT_OUTLINE}" fill="none" stroke="#2b2622" stroke-width=".85"/>`;
+
+// Placeholder half figure, shown only when the court image fails to load. Drawn in the top half and turned for the
+// bottom: the rank letter, large and centred in the lower part, above a band of costume trim near the middle
+// line, in the traditional court colours (red, blue, gold, black).
+const GOLD = '#e7b43c', BLUE = '#27468f', CRED = '#c3232c';
+function halfArt(s, rank) {
+  const { x0, x1, mid } = FRAME;
+  const red = s === 'H' || s === 'D';
+  const bx0 = x0, bw = x1 - x0;                   // the frame's full width (the clip path trims it)
+  const by = mid - 8.6;                           // top of the trim band
+  let band = `<rect x="${bx0}" y="${by}" width="${f(bw)}" height="7.2" fill="${GOLD}"/>` +
+    `<path d="M${bx0} ${by}h${f(bw)}M${bx0} ${f(by + 7.2)}h${f(bw)}" stroke="${BLUE}" stroke-width="1.1"/>`;
+  const n = 9, step = bw / n;
+  for (let i = 0; i < n; i++) {
+    const cx = bx0 + step * (i + 0.5), cy = by + 3.6;
+    band += `<path d="M${f(cx)} ${f(cy - 2.4)}l2.4 2.4-2.4 2.4-2.4-2.4z" fill="${i % 2 ? BLUE : CRED}"/>`;
+  }
+  // The Q's tail drops below the baseline, so the Q sits higher to keep it off the band.
+  return band +
+    `<text x="50" y="${f(mid - (rank === 12 ? 18.5 : 15))}" text-anchor="middle" font-family="${SERIF}" font-weight="700" font-size="42" fill="${red ? CRED : BLUE}">${RANKS[rank]}</text>`;
+}
+
+function courtArt(s, rank) {
+  const h = halfArt(s, rank);
+  return `<g>${h}</g><g transform="rotate(180 50 70)">${h}</g>`;
+}
+
+// Ornate spade for the Ace of Spades: the spade, an inner rule and classic scrollwork cut out in paper colour.
+const ACE_SPADE =
+  `<path d="${SUIT_PATHS.S}"/>` +
+  `<g fill="none" stroke="${PAPER}" stroke-linecap="round" stroke-linejoin="round">` +
+  `<path d="${SUIT_PATHS.S}" transform="translate(50 52) scale(.84) translate(-50 -52)" stroke-width="1.3"/>` +
+  `<path d="M50 19C45 30 41 38 41 47c0 7 4 11 9 16 5-5 9-9 9-16 0-9-4-17-9-28z" stroke-width="1.5"/>` +
+  `<path d="M50 63c-6 3-15 3-20-2-4-4-1-10 4-8 3 1 3 5 0 5M50 63c6 3 15 3 20-2 4-4 1-10-4-8-3 1-3 5 0 5" stroke-width="1.5"/>` +
+  `<path d="M50 63v12M45.5 70.5h9" stroke-width="1.4"/>` +
+  `<path d="M50 27c-2.5 6-4 11-4 17 0 4 2 7 4 9 2-2 4-5 4-9 0-6-1.5-11-4-17z" fill="${PAPER}" stroke="none"/>` +
+  `</g>`;
+
+// Corner index in card units: rank (font size 33 = 0.33 of the card width) placed by its baseline, so the cap
+// height lands near the top whatever serif the device has, and a small suit below it. 10 is squeezed to the
+// width of a wide single letter with textLength.
+export const INDEX = { cx: 13.5, size: 33, base: 26, suitY: 29.2, suit: 10.5, tenWidth: 23.5 };
+const SERIF = `'Times New Roman',Times,'Noto Serif','Droid Serif',serif`;
+function indexArt(s, rank) {
+  const { cx, size, base, suitY, suit, tenWidth } = INDEX;
+  const ten = rank === 10 ? ` textLength="${tenWidth}" lengthAdjust="spacingAndGlyphs"` : '';
+  // The Q's tail sweeps down to the right of centre, so its suit steps left and down a little to clear it.
+  const sx = cx - suit / 2 - (rank === 12 ? 4 : 0), sy = suitY + (rank === 12 ? 1 : 0);
+  return `<text x="${cx}" y="${base}" text-anchor="middle" font-family="${SERIF}" font-weight="700" font-size="${size}"${ten}>${RANKS[rank]}</text>` +
+    `<use href="#gf-${s}" x="${f(sx)}" y="${f(sy)}" width="${suit}" height="${suit}"/>`;
+}
+
+let installed = false;
+
+// Adds the hidden sprite of suit shapes and per-card art to the document. Safe to call more than once.
+export function installFaceSprite(doc = typeof document !== 'undefined' ? document : null) {
+  if (!doc || installed || doc.getElementById('gf-sprite')) { installed = !!doc; return; }
+  let sym = '';
+  for (const s of SUITS) sym += `<symbol id="gf-${s}" viewBox="0 0 100 100"><path d="${SUIT_PATHS[s]}"/></symbol>`;
+  sym += `<symbol id="gf-aceS" viewBox="0 0 100 100">${ACE_SPADE}</symbol>`;
+  for (const s of SUITS) {
+    sym += `<symbol id="gf-${s}1" viewBox="0 0 100 140">${aceArt(s)}</symbol>`;
+    for (let r = 2; r <= 10; r++) sym += `<symbol id="gf-${s}${r}" viewBox="0 0 100 140">${pipsArt(s, r)}</symbol>`;
+    for (let r = 11; r <= 13; r++) sym += `<symbol id="gf-${s}${r}" viewBox="0 0 100 140">${courtArt(s, r)}</symbol>`;
+    for (let r = 1; r <= 13; r++) sym += `<symbol id="gf-i-${s}${r}" viewBox="0 0 100 140">${indexArt(s, r)}</symbol>`;
+  }
+  sym += `<symbol id="gf-fr" viewBox="0 0 100 140">${frameArt()}</symbol>` +
+    `<clipPath id="gf-cclip" clipPathUnits="userSpaceOnUse"><path d="${COURT_OUTLINE}"/></clipPath>`;
+  const wrap = doc.createElement('div');
+  wrap.innerHTML = `<svg id="gf-sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" ` +
+    `style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">${sym}</svg>`;
+  doc.body.insertBefore(wrap.firstChild, doc.body.firstChild);
+  installed = true;
+  if (typeof Image === 'undefined') return;
+  if (PAINTED) {
+    // Fetch the atlas now; the court images are fetched only if it fails (then by the code faces themselves).
+    const img = new Image(); img.decoding = 'async';
+    img.onload = () => { paint = 'ok'; };
+    img.onerror = () => fallBack(doc);
+    img.src = DECK_URL; preload.push(img);
+  } else {
+    // Fetch the twelve court images now (about 460 KB), so a court rarely shows its placeholder while loading.
+    for (const s of SUITS) for (let r = 11; r <= 13; r++) {
+      const img = new Image(); img.decoding = 'async'; img.src = courtURL(s, r); preload.push(img);
+    }
+  }
+}
+const preload = [];
+
+// The painted deck: on unless the page URL has ?faces=code. paint is 'pending' until the atlas loads ('ok') or
+// fails ('fail'); a failure redraws every painted face already in the document as a code face.
+export const DECK_URL = new URL('../art/cards/deck.webp', import.meta.url).href;
+const ATLAS_ROW = { H: 0, D: 1, C: 2, S: 3 };
+const PAINTED = !(typeof location !== 'undefined' && new URLSearchParams(location.search).get('faces') === 'code');
+let paint = 'pending';
+function fallBack(doc) {
+  paint = 'fail';
+  console.warn('Gossamer & Grove: art/cards/deck.webp failed to load; drawing the card faces in code.');
+  for (const el of doc.querySelectorAll('.gf-paint')) {
+    el.outerHTML = codeHTML({ suit: el.dataset.s, rank: +el.dataset.r }, {});
+  }
+}
+
+function paintHTML(s, rank) {
+  const x = f((rank - 1) * 100 / 12), y = f(ATLAS_ROW[s] * 100 / 3);
+  // The image itself is set in css/cards.css (the same file as DECK_URL), so each card carries only its position.
+  return `<div class="gf gf-paint" data-s="${s}" data-r="${rank}" style="background-position:${x}% ${y}%"></div>`;
+}
+
+const esc = u => String(u).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+// card: { id, suit: 'S'|'H'|'D'|'C', rank: 1..13, up }. opts.painted: false for the code-drawn face (true or
+// undefined: painted unless ?faces=code or the atlas failed). Code faces only: opts.court (J, Q, K) is another
+// image URL for the frame, or false for the code-drawn placeholder alone.
+export function faceHTML(card, opts = {}) {
+  if (!installed) installFaceSprite();
+  if (opts.painted !== false && PAINTED && paint !== 'fail') return paintHTML(card.suit, card.rank);
+  return codeHTML(card, opts);
+}
+
+function codeHTML(card, opts) {
+  const s = card.suit, rank = card.rank;
+  const red = s === 'H' || s === 'D';
+  const court = rank > 10;
+  const ix = `<use href="#gf-i-${s}${rank}"/><use href="#gf-i-${s}${rank}" transform="rotate(180 50 70)"/>`;
+  let html = `<div class="gf gf-code gf-${red ? 'red' : 'black'}${court ? ' gf-court' : ''}">`;
+  if (court) {
+    // The image is opaque and covers the placeholder; if it fails to load, the placeholder shows instead.
+    const { x0, x1, y0, y1 } = FRAME;
+    const src = opts.court === false ? '' : esc(opts.court || courtURL(s, rank));
+    const img = src ? `<image href="${src}" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" preserveAspectRatio="none"/>` : '';
+    html += `<svg class="gf-art" viewBox="0 0 100 140"><g clip-path="url(#gf-cclip)"><use href="#gf-${s}${rank}"/>${img}</g>` +
+      `<use href="#gf-fr"/>${ix}</svg>`;
+  } else {
+    html += `<svg class="gf-art" viewBox="0 0 100 140"><use href="#gf-${s}${rank}"/>${ix}</svg>`;
+  }
+  return html + '</div>';
+}

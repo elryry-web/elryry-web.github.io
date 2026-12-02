@@ -13,6 +13,7 @@
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/cards.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -21,8 +22,11 @@
     <symbol id="s-H" viewBox="0 0 100 100"><path d="M50 92C36 78 6 58 6 33 6 18 17 7 31 7c9 0 15 5 19 12 4-7 10-12 19-12 14 0 25 11 25 26 0 25-30 45-44 59z"/></symbol>
     <symbol id="s-D" viewBox="0 0 100 100"><path d="M50 3 86 50 50 97 14 50z"/></symbol>
     <symbol id="s-C" viewBox="0 0 100 100"><path d="M50 4c-12 0-21 9-21 21 0 6 2 10 5 14-3-2-7-3-11-3C11 36 3 45 3 57s9 21 21 21c9 0 16-5 20-12-1 11-4 19-12 26h36c-8-7-11-15-12-26 4 7 11 12 20 12 12 0 21-9 21-21s-8-21-20-21c-4 0-8 1-11 3 3-4 5-8 5-14 0-12-9-21-21-21z"/></symbol>
-    <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 2l2.6 6.4L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.6z" fill="currentColor"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M6 2.5h9.5L20 7v14.5H6zM7.8 4.3v15.4h10.4V7.8h-3.5V4.3zM12.1 9.3h1.8v2.8h2.8v1.8h-2.8v2.8h-1.8v-2.8H9.3v-1.8h2.8z" fill="currentColor"/></symbol>
     <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 3 10.5 9 16v-3.6c4.6 0 7.9 1.3 10.5 5.1C18.6 12.3 15.3 9 9 8.6z" fill="currentColor"/></symbol>
+    <symbol id="i-hint" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4.2 12.6c.7.6 1.2 1.4 1.2 2.4h6c0-1 .5-1.8 1.2-2.4A7 7 0 0 0 12 2zm0 1.9a5.1 5.1 0 0 1 3.1 9.2c-.8.6-1.4 1.4-1.7 2.1h-2.8c-.3-.7-.9-1.5-1.7-2.1A5.1 5.1 0 0 1 12 3.9zM9 18.3h6v1.5H9zm1 2.4h4V22h-4z" fill="currentColor"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3.5 5.5h17v2.2h-17zm0 5.4h17v2.2h-17zm0 5.4h17v2.2h-17z" fill="currentColor"/></symbol>
+    <symbol id="i-spider" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M43 46 30 34 25 14M41 51 24 44 9 36M41 57 23 60 10 74M44 62 33 75 30 92M57 46 70 34 75 14M59 51 76 44 91 36M59 57 77 60 90 74M56 62 67 75 70 92"/></g><g fill="currentColor"><ellipse cx="50" cy="66" rx="11" ry="14"/><circle cx="50" cy="47" r="7.5"/><path d="M47 39c-1-4-3-6-5-7M53 39c1-4 3-6 5-7" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></symbol>
     <symbol id="i-restart" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 7.7 10h-2.2A6 6 0 1 1 12 6c1.7 0 3.2.7 4.3 1.8L13 11h7V4l-2.3 2.3A8 8 0 0 0 12 4z" fill="currentColor"/></symbol>
     <symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z" fill="currentColor"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm9 4.7v-2.4l-2.4-.5a7 7 0 0 0-.7-1.7l1.4-2-1.7-1.7-2 1.4a7 7 0 0 0-1.7-.7L13.2 3h-2.4l-.5 2.6a7 7 0 0 0-1.7.7l-2-1.4-1.7 1.7 1.4 2a7 7 0 0 0-.7 1.7L3 10.8v2.4l2.6.5c.2.6.4 1.2.7 1.7l-1.4 2 1.7 1.7 2-1.4c.5.3 1.1.6 1.7.7l.5 2.6h2.4l.5-2.6c.6-.2 1.2-.4 1.7-.7l2 1.4 1.7-1.7-1.4-2c.3-.5.6-1.1.7-1.7z" fill="currentColor"/></symbol>
@@ -32,26 +36,24 @@
 <div id="scene" aria-hidden="true"></div>
 
 <header id="bar">
-  <div class="group left">
-    <button id="btn-new" class="btn"><svg><use href="#i-new"/></svg><span>New game</span></button>
-    <button id="btn-restart" class="btn"><svg><use href="#i-restart"/></svg><span>Restart</span></button>
+  <div class="plaque" aria-live="polite">
+    <h1 class="title">Gossamer &amp; Grove</h1>
+    <span class="orn" aria-hidden="true">&#10086;</span>
+    <span class="stat"><span class="lbl">Moves</span> <b id="moves">0</b></span>
+    <span class="stat"><span class="lbl">Time</span> <b id="time">00:00</b></span>
   </div>
-  <button id="btn-undo" class="btn undo"><svg><use href="#i-undo"/></svg><span>Undo</span></button>
-  <div id="info" class="info" aria-live="polite">
-    <div class="counts">
-      <span class="stat"><span class="lbl">Moves</span> <b id="moves">0</b></span>
-      <span class="stat"><span class="lbl">Runs</span> <b id="runs">0/8</b></span>
-    </div>
+  <nav class="actions">
+    <button id="btn-new" class="pbtn"><svg><use href="#i-new"/></svg><span>New Game</span></button>
+    <button id="btn-undo" class="pbtn"><svg><use href="#i-undo"/></svg><span>Undo</span></button>
+    <button id="btn-hint" class="pbtn"><svg><use href="#i-hint"/></svg><span>Hint</span></button>
+    <button id="btn-menu" class="pbtn" aria-haspopup="true" aria-expanded="false"><svg><use href="#i-menu"/></svg><span>Menu</span></button>
+  </nav>
+  <div id="menu" class="menu" hidden>
+    <button id="btn-restart" class="mitem"><svg><use href="#i-restart"/></svg>Restart</button>
+    <button id="btn-stats" class="mitem"><svg><use href="#i-stats"/></svg>Stats</button>
+    <button id="btn-settings" class="mitem"><svg><use href="#i-settings"/></svg>Settings</button>
     <div class="dealname" id="dealname"></div>
   </div>
-  <div class="group right">
-    <button id="btn-stats" class="btn"><svg><use href="#i-stats"/></svg><span>Stats</span></button>
-    <button id="btn-settings" class="btn"><svg><use href="#i-settings"/></svg><span>Settings</span></button>
-  </div>
-  <button id="stock" class="stock" aria-label="Deal a row of cards">
-    <span class="pile" id="pile"></span>
-    <span class="stocklbl"><span>Deal</span><b id="dealsleft">5</b></span>
-  </button>
 </header>
 
 <main id="table" aria-label="Card table"></main>
