@@ -100,7 +100,8 @@ function afterChange() {
     updateBar();
     hideNotice();
     celebrate(season);
-    setTimeout(showWin, 1500);
+    // the dialog waits for the last run to reach its slot
+    setTimeout(showWin, Math.max(1500, board.busyUntil - performance.now() + 300));
     return;
   }
   syncClock();
@@ -255,8 +256,8 @@ function openModal(html, { onClick, closable = true, cls = '' } = {}) {
   const panel = $('panel');
   panel.className = 'panel ' + cls;
   panel.innerHTML = (closable ? `<button class="close" data-act="close" aria-label="Close">×</button>` : '') + html;
-  panel.scrollTop = 0;
   $('modal').hidden = false;
+  panel.scrollTop = 0;   // after unhiding: a hidden box can't scroll, so setting it before kept the last dialog's scroll
   setMenu(false);
   syncClock();
   return new Promise(resolve => {

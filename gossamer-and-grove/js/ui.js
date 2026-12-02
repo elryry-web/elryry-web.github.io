@@ -14,7 +14,9 @@ const Z_FLY = 1000, Z_DRAG = 100000;
 const FLY_MS = 850;    // longer than any card transition (MOVE_MS, DEAL_MS, RUN_MS); a departure delay comes on top
 const MOVE_MS = 220, DEAL_MS = 300, RUN_MS = 380;
 const DEAL_GAP = 36, STOCK_GAP = 70, RUN_GAP = 50, BACK_GAP = 40;   // ms between departures
-const FLIP_MS = 200;   // .flip in style.css
+const BEAT = 160;      // ms between the cards that finish a run landing and the run lifting off
+const FLIP_MS = 320;   // the turn, .card.flip in style.css
+const UNCOVER = 0.7;   // a card turns face up once the cards leaving it are this far through their flight
 
 export class Board {
   constructor(table, h) {
@@ -24,8 +26,9 @@ export class Board {
     this.pos = [];              // last placed "x,y,scale" by id
     this.where = [];            // pile of each card at the last render: 'c0'..'c9', 's' (stock) or 'd' (done)
     this.zTimer = 0;
+    this.stageT = 0;            // a finished run waiting to lift off once the move that made it has landed
     this.seq = 0;               // order of flights still in the air; the latest is on top
-    this.busyUntil = 0;         // input waits while a deal is landing
+    this.busyUntil = 0;         // input waits while a deal lands or a finished run goes to its slot
     this.drag = null;
     this.slots = [];
     for (let c = 0; c < 10; c++) this.slots.push(this.add('div', 'slot'));
@@ -65,6 +68,7 @@ export class Board {
     this.pos = [];
     this.where = [];
     this.busyUntil = 0;
+    clearTimeout(this.stageT);
     this.clearHint();
     const all = [...state.tableau.flat(), ...state.stock.flat(), ...state.done.flat()];
     const frag = document.createDocumentFragment();
@@ -73,6 +77,8 @@ export class Board {
       el.className = 'card';
       el.dataset.id = c.id;
       el.innerHTML = `<div class="face">${faceHTML(c)}</div><div class="back"></div>`;
+      // the turn ends with the face's own animation; the face and back show by which way they point, not a timer
+      el.addEventListener('animationend', e => { if (e.animationName === 'turn-face') el.classList.remove('flip'); });
       this.cards[c.id] = el;
       frag.appendChild(el);
     }
@@ -149,11 +155,32 @@ export class Board {
     return ys;
   }
 
-  render(instant = false) {
-    const s = this.h.getState();
-    if (!s || !this.cards.length) return;
+  // The state as it was just before the last move or deal took its finished runs off: each run back on its column
+  // and the card it uncovered still face down. Null unless a run has finished since the last render.
+  beforeCollect(s) {
+    if (!s.done.some(run => run.some(c => this.where[c.id] && this.where[c.id] !== 'd'))) return null;
+    const h = s.history[s.history.length - 1];
+    if (!h || !h.removed || !h.removed.length || h.removed.length > s.done.length) return null;
+    const tableau = s.tableau.map(col => col.slice()), done = s.done.slice();
+    for (let k = h.removed.length - 1; k >= 0; k--) {
+      const r = h.removed[k], col = tableau[r.col];
+      if (r.flipped) col[col.length - 1] = { ...col[col.length - 1], up: false };
+      col.push(...done.pop());
+    }
+    return { ...s, tableau, done };
+  }
+
+  // Place every card. A move or deal that finishes a run is drawn in two steps: the cards land with the run still on
+  // its column, then after a beat (collect = true) the run lifts off to its slot, King first, and the card it
+  // uncovered turns over.
+  render(instant = false, collect = false) {
+    clearTimeout(this.stageT);
+    const real = this.h.getState();
+    if (!real || !this.cards.length) return;
     if (this.drag) this.dropDrag();   // the state changed under a finger (undo or deal mid-drag): put the run back
     this.clearHint();
+    const s = (!instant && !collect && this.beforeCollect(real)) || real;
+    const staged = s !== real;
     const g = this.g = this.geometry();
     for (const [k, v] of [['--cw', g.cw], ['--ch', g.ch], ['--fw', g.fw], ['--fh', g.fh]]) this.table.style.setProperty(k, v + 'px');
     document.documentElement.style.setProperty('--cw', g.cw + 'px');
@@ -174,30 +201,38 @@ export class Board {
     });
     s.done.forEach((run, k) => {
       const p = this.slotSpot(g, k);
-      run.forEach((c, i) => spots.push({ c, x: p.x, y: p.y, z: 213 - i, sc: g.fs, pile: 'd', i }));  // King on top
+      run.forEach((c, i) => spots.push({ c, x: p.x, y: p.y, z: 200 + i, sc: g.fs, pile: 'd', i }));  // Ace on top
     });
 
-    // timing: a deal leaves the stock one card at a time in rows, left to right; a finished run lifts off Ace
-    // first once the move or deal that made it has landed; an undone run goes back King first
+    // timing: a deal leaves the stock one card at a time in rows, left to right; a finished run lifts off King
+    // first, so the Ace lands last, on top; an undone run goes back King first
     let dealEnd = 0, dealing = false;
+    const leave = {};                 // per column: when the cards leaving it are far enough gone to show what was under
     if (!instant) {
       const dealt = spots.filter(p => this.where[p.c.id] === 's' && p.pile[0] === 'c')
         .sort((a, b) => a.i - b.i || a.x - b.x);
       const gapMs = dealt.length > 10 ? DEAL_GAP : STOCK_GAP;
       dealt.forEach((p, k) => { p.delay = k * gapMs; p.dur = DEAL_MS; });
       if (dealt.length) { dealing = true; dealEnd = (dealt.length - 1) * gapMs + DEAL_MS; }
-      const base = dealing ? dealEnd + 60 : MOVE_MS + 30;
+      // a run collected in the second step of a render goes at once: the landing and the beat are behind it
+      const base = collect ? 0 : dealing ? dealEnd + 60 : MOVE_MS + 30;
       for (const p of spots) {
         const was = this.where[p.c.id];
-        if (p.pile === 'd' && was && was[0] === 'c') { p.delay = base + (12 - p.i) * RUN_GAP; p.dur = RUN_MS; }
+        if (p.pile === 'd' && was && was !== 'd') { p.delay = base + p.i * RUN_GAP; p.dur = RUN_MS; }
         else if (was === 'd' && p.pile[0] === 'c') { p.delay = (p.i % 13) * BACK_GAP; p.dur = RUN_MS; }
         else if (p.pile === 's' && was && was[0] === 'c') p.dur = DEAL_MS;
+      }
+      // cards a finger already lifted off (pos '') cover nothing
+      for (const p of spots) {
+        const was = this.where[p.c.id];
+        if (!was || was[0] !== 'c' || was === p.pile || this.pos[p.c.id] === '') continue;
+        leave[was] = Math.max(leave[was] || 0, (p.delay || 0) + UNCOVER * (p.dur || MOVE_MS));
       }
     }
 
     const now = performance.now();
     const fly = [];
-    let last = 0;
+    let last = 0, landEnd = 0, seqEnd = 0;
     for (const p of spots) {
       const { c } = p, el = this.cards[c.id];
       const x = Math.round(p.x), y = Math.round(p.y);
@@ -221,9 +256,14 @@ export class Board {
           clearTimeout(el._raiseT);
           el.style.transition = `transform ${dur}ms ease-out ${delay}ms`;
           if (crossing) { fly.push({ el, delay }); last = Math.max(last, delay); }
+          landEnd = Math.max(landEnd, delay + dur);
         }
       }
-      this.turn(el, !!c.up, instant ? -1 : moving && crossing && c.up ? delay + dur : 0);
+      // a card that lands face up turns as it comes down; one face up where it lies waits to be uncovered
+      let at = -1;
+      if (!instant) at = moving && crossing ? Math.max(0, delay + dur - FLIP_MS / 2) : leave[p.pile] || 0;
+      if (!instant && c.up && !el._up) seqEnd = Math.max(seqEnd, at + FLIP_MS);
+      this.turn(el, !!c.up, at);
       // a face-down card in a column is covered but for a strip, which shows a patterned band of its back
       // (.under in style.css); one flying in from elsewhere shows its whole back until it lands
       clearTimeout(el._underT);
@@ -255,12 +295,19 @@ export class Board {
       clearTimeout(this.zTimer);
       this.zTimer = setTimeout(() => this.settle(), FLY_MS + last + 20);
     }
-    if (dealing) this.busyUntil = now + dealEnd + 40;
+    seqEnd = Math.max(seqEnd, landEnd);
+    if (staged) {
+      // the run waits for the landing, then a beat; input waits for the whole of it (the second step sets the end)
+      const wait = landEnd + BEAT;
+      this.stageT = setTimeout(() => this.render(false, true), wait);
+      this.busyUntil = now + wait + 12 * RUN_GAP + Math.max(RUN_MS, UNCOVER * RUN_MS + FLIP_MS) + 40;
+    } else if (collect || dealing) this.busyUntil = now + seqEnd + 40;
     this.renderBottom(s, g);
   }
 
-  // Show a card face up or down. at > 0: turn it over when it lands, that many ms from now; 0: turn it now;
-  // -1: at once, no animation.
+  // Show a card face up or down. at >= 0: turn it face up, starting that many ms from now (a 3D turn in
+  // style.css: the back and face are each hidden while they point away, so the face shows from the turn itself);
+  // -1: at once, no animation. Turning face down is always at once.
   turn(el, up, at) {
     if (el._up === up && at !== -1) return;
     clearTimeout(el._flipT);
@@ -269,13 +316,9 @@ export class Board {
     const go = () => {
       el.classList.remove('flip');
       void el.offsetWidth;
-      el.classList.add('flip');
-      el._flipT = setTimeout(() => {
-        el.classList.toggle('up', el._up);
-        el._flipT = setTimeout(() => el.classList.remove('flip'), FLIP_MS / 2 + 20);
-      }, FLIP_MS / 2);
+      el.classList.add('up', 'flip');      // .flip comes off on the face's animationend (setGame)
     };
-    if (at > 0) el._flipT = setTimeout(go, Math.max(0, at - FLIP_MS / 2)); else go();
+    if (at > 0) el._flipT = setTimeout(go, at); else go();
   }
 
   // Lower each card that has landed to its place in its pile; check again later for any still in the air.
