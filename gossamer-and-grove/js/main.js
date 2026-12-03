@@ -6,6 +6,7 @@ import { Board } from './ui.js';
 import { celebrate, endCelebration, stepCelebration, fxStats, BURST_MS } from './fx.js';
 import { installFaceSprite } from './faces.js';
 import { loadStats, recordGame, bestFor, resetStats, statsHTML } from './stats.js';
+import { guardDoubleTap } from './taps.js';
 
 const $ = id => document.getElementById(id);
 const MODES = [1, 2, 4];
@@ -390,6 +391,7 @@ function showWin() {
 }
 
 // ---- wiring ----
+guardDoubleTap();            // iOS Safari double-tap zooms despite the CSS; see js/taps.js
 const board = new Board($('table'), {
   getState: () => game && game.state,
   onMove: doMove,
