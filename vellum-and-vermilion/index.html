@@ -11,6 +11,9 @@
 <style>
   :root { --ink: #2a1b10; --red: #a8261a; --gold: #b88b3a; --vellum: #ecdcb6; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* No double-tap zoom anywhere: iOS Safari ignores user-scalable=no. Set on every element, not only html, because
+     WebKit starts the touch-action chain again at each scroller. Rules below that set touch-action still win. */
+  * { touch-action: manipulation; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #3b2414; color: var(--ink);
     font-family: "IM Fell English", Georgia, serif; touch-action: manipulation;
     -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }

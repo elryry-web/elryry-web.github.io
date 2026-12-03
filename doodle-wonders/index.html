@@ -8,6 +8,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* No double-tap zoom anywhere: iOS Safari ignores user-scalable=no. html, body and the canvas below stay none; this
+     covers elements that WebKit puts in a touch-action chain of their own (inside a scroller). */
+  * { touch-action: manipulation; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #bfe8ff; font-family: Fredoka, 'Trebuchet MS', system-ui, sans-serif;
     user-select: none; -webkit-user-select: none; touch-action: none; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }

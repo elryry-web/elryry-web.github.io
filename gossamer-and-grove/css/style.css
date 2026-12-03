@@ -20,6 +20,9 @@
   --fh: 90px;
 }
 * { box-sizing: border-box; }
+/* No double-tap zoom anywhere: iOS Safari ignores user-scalable=no. Set on every element, not only html, because
+   WebKit starts the touch-action chain again at each scroller. The table's and the dialog's own rules still win. */
+* { touch-action: manipulation; }
 html, body {
   margin: 0; height: 100%; overflow: hidden;
   background: #29304a; color: var(--ink);
@@ -153,7 +156,8 @@ button { font: inherit; color: inherit; }
 /* ---- table and cards ---- */
 #table {
   position: relative; z-index: 1; flex: 1 1 auto; min-height: 0;
-  touch-action: none; overflow: hidden;
+  /* one finger is ours (tap, drag); two fingers may still pinch, so a zoomed page can be pinched back out */
+  touch-action: pinch-zoom; overflow: hidden;
 }
 .slot {
   position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch);

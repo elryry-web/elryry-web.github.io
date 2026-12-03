@@ -11,6 +11,9 @@
   --panelW: 384px; --sheetH: 44vh;
 }
 * { box-sizing: border-box; }
+/* No double-tap zoom anywhere: iOS Safari ignores user-scalable=no. Set on every element, not only html, because
+   WebKit starts the touch-action chain again at each scroller. Rules below that set touch-action still win. */
+* { touch-action: manipulation; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg0); color: var(--ink); font: 13px/1.35 var(--mono); -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
 body { position: fixed; inset: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; background: rgba(150, 180, 200, 0.06); border: 1px solid var(--line2); border-radius: 4px; min-height: 40px; min-width: 40px; padding: 0 10px; cursor: pointer; touch-action: manipulation; letter-spacing: 0.02em; }

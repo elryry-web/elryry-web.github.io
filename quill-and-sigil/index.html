@@ -27,6 +27,9 @@
     --paper-scroll: rgba(231,211,166,.99) radial-gradient(ellipse at 50% 35%, rgba(251,242,218,.99), rgba(231,211,166,.99) 70%, rgba(212,184,128,.99));
   }
   * { box-sizing: border-box; }
+  /* No double-tap zoom anywhere: iOS Safari ignores user-scalable=no. Set on every element, not only html, because
+     WebKit starts the touch-action chain again at each scroller. Rules below that set touch-action still win. */
+  * { touch-action: manipulation; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); color: #f3e7cc;
     font-family: 'IM Fell English', Georgia, serif; user-select: none; -webkit-user-select: none; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
@@ -881,10 +884,10 @@
   </div>
 </div>
 
-<script src="js/ink.js?v=185"></script>
-<script src="js/world.js?v=185"></script>
-<script src="js/tips.js?v=185"></script>
-<script src="js/shared.js?v=185"></script>
-<script src="js/main.js?v=185"></script>
+<script src="js/ink.js?v=186"></script>
+<script src="js/world.js?v=186"></script>
+<script src="js/tips.js?v=186"></script>
+<script src="js/shared.js?v=186"></script>
+<script src="js/main.js?v=186"></script>
 </body>
 </html>

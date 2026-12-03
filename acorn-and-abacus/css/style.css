@@ -18,6 +18,9 @@
   --emoji: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
 }
 * { box-sizing: border-box; }
+/* No double-tap zoom anywhere: iOS Safari ignores user-scalable=no. Set on every element, not only html, because
+   WebKit starts the touch-action chain again at each scroller. Rules below that set touch-action still win. */
+* { touch-action: manipulation; }
 html, body {
   margin: 0; height: 100%; overflow: hidden;
   background: var(--grass);

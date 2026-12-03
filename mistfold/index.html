@@ -11,6 +11,9 @@
   --gold: #e8b04a; --rose: #c86a7a; --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
 }
 * { box-sizing: border-box; }
+/* No double-tap zoom anywhere: iOS Safari ignores user-scalable=no. Set on every element, not only html, because
+   WebKit starts the touch-action chain again at each scroller. Rules below that set touch-action still win. */
+* { touch-action: manipulation; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #2a2438; font-family: var(--serif); color: var(--ink); user-select: none; }
 #game { position: fixed; inset: 0; display: block; }
 .paper { background: radial-gradient(ellipse at 30% 20%, #fbf6ea 0%, var(--paper) 45%, var(--paper-2) 100%); border: 1px solid var(--edge); box-shadow: 0 6px 30px rgba(40, 20, 50, 0.35), inset 0 0 40px rgba(180, 140, 90, 0.18); }
