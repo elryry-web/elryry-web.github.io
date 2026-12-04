@@ -17,9 +17,12 @@ const DEAL_GAP = 36, STOCK_GAP = 70, RUN_GAP = 50, BACK_GAP = 40;   // ms betwee
 const BEAT = 160;      // ms between the cards that finish a run landing and the run lifting off
 const FLIP_MS = 320;   // the turn, .card.flip in style.css
 const UNCOVER = 0.7;   // a card turns face up once the cards leaving it are this far through their flight
-// Face-up spacing in a column, against the card width: the painted index shows in 0.38; the Simple cards' larger
-// index (faces.js BIG, 5 to 45 of a 100-wide card) needs 0.48. Both compress the same way when a column is long.
-const UP = 0.38, SIMPLE_UP = 0.48;
+// Face-up spacing in a column, against the card width: the painted index shows in 0.38. The Simple cards' one-line
+// index (faces.js BIG) is drawn from 3.7 to 26.4 down a 100-wide card (measured ink; only the Q's tail goes lower,
+// to 31.9), so SIMPLE_UP is 0.30: the index and a margin of about 3.6 units. When a Simple column squeezes, its
+// face-down cards go to their thin band first; then the face-up step shrinks, and each covered face-up card's
+// top-left index scales by the same ratio (--ix, css/cards.css), down to IX_MIN.
+const UP = 0.38, SIMPLE_UP = 0.30, IX_MIN = 0.45;
 
 export class Board {
   constructor(table, h) {
@@ -151,22 +154,30 @@ export class Board {
     return { x: Math.round(g.left + k * g.colW + (g.cw - g.fw) / 2), y: Math.round(g.by) };
   }
 
-  // Card positions for one column: compress the fan so the column fits above the bottom row.
+  // Card positions for one column: compress the fan so the column fits above the bottom row. The array's ix is
+  // the scale for the covered face-up cards' top-left index (1 unless a Simple column squeezes its face-up step).
   fan(col, g) {
     const n = col.length;
     if (!n) return [];
-    let down = g.ch * 0.1, up = g.cw * (isSimple() ? SIMPLE_UP : UP);
+    const simple = isSimple(), full = g.cw * (simple ? SIMPLE_UP : UP), minDown = g.ch * 0.045;
+    let down = g.ch * 0.1, up = full;
     const avail = g.bottom - g.top - g.ch;
     let nd = 0, nu = 0;
     for (let i = 0; i < n - 1; i++) (col[i].up ? nu++ : nd++);
     const need = nd * down + nu * up;
-    if (need > avail) {
-      down = Math.max(g.ch * 0.045, down * Math.max(0.45, avail / need));
+    if (need > avail && simple) {
+      // face-down cards give up their space first, down to the thin band; only then do face-up steps shrink
+      if (nd) down = Math.max(minDown, Math.min(down, (avail - nu * up) / nd));
+      if (nu && nd * down + nu * up > avail) up = Math.max(g.cw * 0.14, (avail - nd * down) / nu);
+    } else if (need > avail) {
+      down = Math.max(minDown, down * Math.max(0.45, avail / need));
       up = nu ? Math.max(g.cw * 0.14, Math.min(up, (avail - nd * down) / nu)) : up;
     }
     const ys = [];
     let y = g.top;
     for (let i = 0; i < n; i++) { ys.push(y); y += col[i].up ? up : down; }
+    // less a pixel, since each card's y is rounded when it is placed
+    ys.ix = simple ? Math.max(IX_MIN, Math.min(1, (up - 1) / (full - 1))) : 1;
     return ys;
   }
 
@@ -207,7 +218,8 @@ export class Board {
       const x = g.left + ci * g.colW;
       const ys = this.fan(col, g);
       this.slots[ci].style.transform = `translate3d(${Math.round(x)}px,${g.top}px,0)`;
-      col.forEach((c, i) => spots.push({ c, x, y: ys[i], z: 10 + i, sc: 1, pile: 'c' + ci, i }));
+      col.forEach((c, i) => spots.push({ c, x, y: ys[i], z: 10 + i, sc: 1, pile: 'c' + ci, i,
+        ix: c.up && i < col.length - 1 ? ys.ix : 1 }));
     });
     const n = s.stock.length;
     s.stock.forEach((row, j) => {
@@ -256,6 +268,12 @@ export class Board {
       const crossing = this.where[c.id] !== p.pile || this.pos[c.id] === '';
       this.where[c.id] = p.pile;
       el._z = p.z;
+      // a Simple card covered in a squeezed column shrinks its top-left index to fit the strip that shows
+      const ix = p.ix || 1;
+      if (el._ix !== ix) {
+        el._ix = ix;
+        if (ix === 1) el.style.removeProperty('--ix'); else el.style.setProperty('--ix', ix.toFixed(3));
+      }
       const delay = p.delay || 0, dur = p.dur || MOVE_MS;
       let moving = false;
       if (instant) {

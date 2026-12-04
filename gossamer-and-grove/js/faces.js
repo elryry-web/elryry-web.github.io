@@ -139,33 +139,39 @@ function indexArt(s, rank) {
     `<use href="#gf-${s}" x="${f(sx)}" y="${f(sy)}" width="${suit}" height="${suit}"/>`;
 }
 
-// Simple cards (Settings > Card faces): a larger index, rank over suit, for small screens. The painted index is
-// about 13 units of rank over 10 of suit, 8 to 34 down the card; this one is about 22 over 16 (1.65x), 5 to 45 down,
-// so it fills the strip a face-up card shows under the next one in a column (SIMPLE_UP in ui.js, 0.48 of the
-// width). A number card (A to 10) is plain stock with that index in two corners and one pip half the card wide; a
-// court keeps its face (painted or code-drawn) with the index on a cream patch over each corner (PATCH).
-const BIG = { cx: 18.5, size: 33, base: 26.5, suitY: 28.6, suit: 16, tenWidth: 28 };
-export const PATCH = { w: 36, h: 48 };
+// Simple cards (Settings > Card faces): a larger index for small screens, rank and suit side by side on one line
+// so a covered card shows both in a short strip. The painted index is about 13 units of rank over 10 of suit; this
+// one is about 22 units of rank (1.65x) with a 16-unit suit just right of it, its centre level with the rank's,
+// about 4 to 27 down the card. SIMPLE_UP in ui.js is that height plus a small margin; a squeezed column scales the
+// top-left index down to fit (class gf-tl, --ix). Each rank is set to a fixed width (BIG_W, near Times bold), so
+// the suit lands in the same place whatever serif the device has. A number card (A to 10) is plain stock with that
+// index in two corners and one pip half the card wide; a court keeps its face (painted or code-drawn) with the
+// index on a cream patch over each corner (PATCH).
+const BIG = { x: 4.5, size: 33, base: 26, capH: 21.8, gap: 1.5, suit: 16 };
+const BIG_W = { 1: 23, 10: 28, 11: 16.5, 12: 25, 13: 25.5 };       // the rest (2 to 9) are 16.5
+// The patch is an L: a band wide enough for "K" and its suit, and below it a narrower part that covers the
+// painted court's own index and pip (to about 37 down) and the code court's notch (28.5 x 43.5).
+export const PATCH = { w: 50, h: 31, lw: 36, lh: 45 };
 let simple = false;
 export const isSimple = () => simple;
 export function setSimple(on) { simple = !!on; }
 
 function bigIndexArt(s, rank) {
-  const { cx, size, base, suitY, suit, tenWidth } = BIG;
-  const ten = rank === 10 ? ` textLength="${tenWidth}" lengthAdjust="spacingAndGlyphs"` : '';
-  // the Q's tail sweeps down to the right, so its suit steps left and down to clear it
-  const sx = cx - suit / 2 - (rank === 12 ? 4.5 : 0), sy = suitY + (rank === 12 ? 1.6 : 0);
-  return `<text x="${cx}" y="${base}" text-anchor="middle" font-family="${SERIF}" font-weight="700" font-size="${size}"${ten}>${RANKS[rank]}</text>` +
+  const { x, size, base, capH, gap, suit } = BIG;
+  const w = BIG_W[rank] || 16.5;
+  const sx = x + w + gap, sy = base - capH / 2 - suit / 2;
+  return `<text x="${x}" y="${base}" font-family="${SERIF}" font-weight="700" font-size="${size}" textLength="${w}" lengthAdjust="spacingAndGlyphs">${RANKS[rank]}</text>` +
     `<use href="#gf-${s}" x="${f(sx)}" y="${f(sy)}" width="${suit}" height="${suit}"/>`;
 }
 
 // The court's corner patch: card stock inset just inside the painted edge, the outer corner following the card's
-// rounded corner, a soft rule along the two inner sides.
+// rounded corner, a soft rule along the inner sides.
 function patchArt() {
-  const i = 1.1, r = 6.9, ri = 5, { w, h } = PATCH;
-  const fill = `M${i} ${i + r}A${r} ${r} 0 0 1 ${i + r} ${i}H${w}V${h - ri}A${ri} ${ri} 0 0 1 ${w - ri} ${h}H${i}Z`;
-  const edge = `M${w} ${i}V${h - ri}A${ri} ${ri} 0 0 1 ${w - ri} ${h}H${i}`;
-  return `<path d="${fill}" fill="#faf5e9"/><path d="${edge}" fill="none" stroke="#a88f6c" stroke-opacity=".55" stroke-width=".7"/>`;
+  const i = 1.1, r = 6.9, ri = 5, rc = 4, { w, h, lw, lh } = PATCH;
+  const inner = `V${h - ri}A${ri} ${ri} 0 0 1 ${w - ri} ${h}H${lw + rc}A${rc} ${rc} 0 0 0 ${lw} ${h + rc}` +
+    `V${lh - ri}A${ri} ${ri} 0 0 1 ${lw - ri} ${lh}H${i}`;
+  const fill = `M${i} ${i + r}A${r} ${r} 0 0 1 ${i + r} ${i}H${w}${inner}Z`;
+  return `<path d="${fill}" fill="#faf5e9"/><path d="M${w} ${i}${inner}" fill="none" stroke="#a88f6c" stroke-opacity=".55" stroke-width=".7"/>`;
 }
 
 let installed = false;
@@ -217,7 +223,8 @@ function fallBack(doc) {
   paint = 'fail';
   console.warn('Gossamer & Grove: art/cards/deck.webp failed to load; drawing the card faces in code.');
   for (const el of doc.querySelectorAll('.gf-paint')) {
-    el.outerHTML = codeHTML({ suit: el.dataset.s, rank: +el.dataset.r }, {});
+    const over = el.nextElementSibling && el.nextElementSibling.classList.contains('gf-over');
+    el.outerHTML = codeHTML({ suit: el.dataset.s, rank: +el.dataset.r }, { noIndex: over });
   }
 }
 
@@ -237,32 +244,36 @@ export function faceHTML(card, opts = {}) {
   if (!installed) installFaceSprite();
   const simpleOn = opts.simple === undefined ? simple : opts.simple;
   if (simpleOn && card.rank <= 10) return simpleHTML(card);
-  const html = opts.painted !== false && PAINTED && paint !== 'fail' ? paintHTML(card.suit, card.rank) : codeHTML(card, opts);
+  const html = opts.painted !== false && PAINTED && paint !== 'fail' ? paintHTML(card.suit, card.rank)
+    : codeHTML(card, simpleOn ? { ...opts, noIndex: true } : opts);
   return simpleOn ? html + patchHTML(card) : html;
 }
 
-// Simple number card: plain stock, the large index top left and turned bottom right, one pip in the middle.
+// Simple number card: plain stock, the large index top left and turned bottom right, one pip in the middle. The
+// top-left index (.gf-tl) shrinks by --ix when its column squeezes (css/cards.css, ui.js fan()).
 function simpleHTML(card) {
   const s = card.suit, id = `gf-I-${s}${card.rank}`;
   const tone = s === 'H' || s === 'D' ? 'gf-sred' : 'gf-sblack';
-  return `<div class="gf gf-simple ${tone}"><svg class="gf-art" viewBox="0 0 100 140"><use href="#${id}"/>` +
+  return `<div class="gf gf-simple ${tone}"><svg class="gf-art" viewBox="0 0 100 140"><use class="gf-tl" href="#${id}"/>` +
     `<use href="#${id}" transform="rotate(180 50 70)"/><use href="#gf-${s}" x="27" y="50" width="46" height="46"/></svg></div>`;
 }
 
 // Simple court: the large index on a cream patch over both corners of the court's own face. It sits beside the
-// face's .gf, so the atlas fallback (which swaps .gf-paint for a code face) leaves it in place.
+// face's .gf, so the atlas fallback (which swaps .gf-paint for a code face) leaves it in place. The top-left patch
+// and index shrink together (.gf-tl).
 function patchHTML(card) {
   const s = card.suit, id = `gf-I-${s}${card.rank}`;
   const tone = s === 'H' || s === 'D' ? 'gf-sred' : 'gf-sblack';
   const one = `<use href="#gf-patch"/><use href="#${id}"/>`;
-  return `<svg class="gf-over ${tone}" viewBox="0 0 100 140">${one}<g transform="rotate(180 50 70)">${one}</g></svg>`;
+  return `<svg class="gf-over ${tone}" viewBox="0 0 100 140"><g class="gf-tl">${one}</g><g transform="rotate(180 50 70)">${one}</g></svg>`;
 }
 
+// opts.noIndex leaves out the small corner indexes (a Simple court, whose patch covers the corners).
 function codeHTML(card, opts) {
   const s = card.suit, rank = card.rank;
   const red = s === 'H' || s === 'D';
   const court = rank > 10;
-  const ix = `<use href="#gf-i-${s}${rank}"/><use href="#gf-i-${s}${rank}" transform="rotate(180 50 70)"/>`;
+  const ix = opts.noIndex ? '' : `<use href="#gf-i-${s}${rank}"/><use href="#gf-i-${s}${rank}" transform="rotate(180 50 70)"/>`;
   let html = `<div class="gf gf-code gf-${red ? 'red' : 'black'}${court ? ' gf-court' : ''}">`;
   if (court) {
     // The image is opaque and covers the placeholder; if it fails to load, the placeholder shows instead.
