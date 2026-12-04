@@ -8,6 +8,10 @@
 // later calls return code faces. ?faces=code in the page URL, or opts.painted === false, forces the code faces.
 // tools/cut-deck.html rebuilds the atlas from the sheets in art/src/deck/.
 //
+// Simple cards (setSimple(true), from Settings): A to 10 become plain stock with a large index and one big pip;
+// J, Q and K keep their face, painted or code-drawn, with the large index on a cream patch over each corner. Both
+// work with either deck. See BIG below.
+//
 // Code-drawn faces (the fallback):
 // faceHTML(card, opts) returns the inner HTML of a card's <div class="face">. Everything drawn in SVG comes from a
 // sprite of <symbol>s that installFaceSprite() adds to the document once (faceHTML installs it on first use too),
@@ -135,6 +139,35 @@ function indexArt(s, rank) {
     `<use href="#gf-${s}" x="${f(sx)}" y="${f(sy)}" width="${suit}" height="${suit}"/>`;
 }
 
+// Simple cards (Settings > Card faces): a larger index, rank over suit, for small screens. The painted index is
+// about 13 units of rank over 10 of suit, 8 to 34 down the card; this one is about 22 over 16 (1.65x), 5 to 45 down,
+// so it fills the strip a face-up card shows under the next one in a column (SIMPLE_UP in ui.js, 0.48 of the
+// width). A number card (A to 10) is plain stock with that index in two corners and one pip half the card wide; a
+// court keeps its face (painted or code-drawn) with the index on a cream patch over each corner (PATCH).
+const BIG = { cx: 18.5, size: 33, base: 26.5, suitY: 28.6, suit: 16, tenWidth: 28 };
+export const PATCH = { w: 36, h: 48 };
+let simple = false;
+export const isSimple = () => simple;
+export function setSimple(on) { simple = !!on; }
+
+function bigIndexArt(s, rank) {
+  const { cx, size, base, suitY, suit, tenWidth } = BIG;
+  const ten = rank === 10 ? ` textLength="${tenWidth}" lengthAdjust="spacingAndGlyphs"` : '';
+  // the Q's tail sweeps down to the right, so its suit steps left and down to clear it
+  const sx = cx - suit / 2 - (rank === 12 ? 4.5 : 0), sy = suitY + (rank === 12 ? 1.6 : 0);
+  return `<text x="${cx}" y="${base}" text-anchor="middle" font-family="${SERIF}" font-weight="700" font-size="${size}"${ten}>${RANKS[rank]}</text>` +
+    `<use href="#gf-${s}" x="${f(sx)}" y="${f(sy)}" width="${suit}" height="${suit}"/>`;
+}
+
+// The court's corner patch: card stock inset just inside the painted edge, the outer corner following the card's
+// rounded corner, a soft rule along the two inner sides.
+function patchArt() {
+  const i = 1.1, r = 6.9, ri = 5, { w, h } = PATCH;
+  const fill = `M${i} ${i + r}A${r} ${r} 0 0 1 ${i + r} ${i}H${w}V${h - ri}A${ri} ${ri} 0 0 1 ${w - ri} ${h}H${i}Z`;
+  const edge = `M${w} ${i}V${h - ri}A${ri} ${ri} 0 0 1 ${w - ri} ${h}H${i}`;
+  return `<path d="${fill}" fill="#faf5e9"/><path d="${edge}" fill="none" stroke="#a88f6c" stroke-opacity=".55" stroke-width=".7"/>`;
+}
+
 let installed = false;
 
 // Adds the hidden sprite of suit shapes and per-card art to the document. Safe to call more than once.
@@ -148,7 +181,9 @@ export function installFaceSprite(doc = typeof document !== 'undefined' ? docume
     for (let r = 2; r <= 10; r++) sym += `<symbol id="gf-${s}${r}" viewBox="0 0 100 140">${pipsArt(s, r)}</symbol>`;
     for (let r = 11; r <= 13; r++) sym += `<symbol id="gf-${s}${r}" viewBox="0 0 100 140">${courtArt(s, r)}</symbol>`;
     for (let r = 1; r <= 13; r++) sym += `<symbol id="gf-i-${s}${r}" viewBox="0 0 100 140">${indexArt(s, r)}</symbol>`;
+    for (let r = 1; r <= 13; r++) sym += `<symbol id="gf-I-${s}${r}" viewBox="0 0 100 140">${bigIndexArt(s, r)}</symbol>`;
   }
+  sym += `<symbol id="gf-patch" viewBox="0 0 100 140">${patchArt()}</symbol>`;
   sym += `<symbol id="gf-fr" viewBox="0 0 100 140">${frameArt()}</symbol>` +
     `<clipPath id="gf-cclip" clipPathUnits="userSpaceOnUse"><path d="${COURT_OUTLINE}"/></clipPath>`;
   const wrap = doc.createElement('div');
@@ -197,10 +232,30 @@ const esc = u => String(u).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replac
 // card: { id, suit: 'S'|'H'|'D'|'C', rank: 1..13, up }. opts.painted: false for the code-drawn face (true or
 // undefined: painted unless ?faces=code or the atlas failed). Code faces only: opts.court (J, Q, K) is another
 // image URL for the frame, or false for the code-drawn placeholder alone.
+// opts.simple: true or false overrides the Simple cards setting (the Settings previews use it).
 export function faceHTML(card, opts = {}) {
   if (!installed) installFaceSprite();
-  if (opts.painted !== false && PAINTED && paint !== 'fail') return paintHTML(card.suit, card.rank);
-  return codeHTML(card, opts);
+  const simpleOn = opts.simple === undefined ? simple : opts.simple;
+  if (simpleOn && card.rank <= 10) return simpleHTML(card);
+  const html = opts.painted !== false && PAINTED && paint !== 'fail' ? paintHTML(card.suit, card.rank) : codeHTML(card, opts);
+  return simpleOn ? html + patchHTML(card) : html;
+}
+
+// Simple number card: plain stock, the large index top left and turned bottom right, one pip in the middle.
+function simpleHTML(card) {
+  const s = card.suit, id = `gf-I-${s}${card.rank}`;
+  const tone = s === 'H' || s === 'D' ? 'gf-sred' : 'gf-sblack';
+  return `<div class="gf gf-simple ${tone}"><svg class="gf-art" viewBox="0 0 100 140"><use href="#${id}"/>` +
+    `<use href="#${id}" transform="rotate(180 50 70)"/><use href="#gf-${s}" x="27" y="50" width="46" height="46"/></svg></div>`;
+}
+
+// Simple court: the large index on a cream patch over both corners of the court's own face. It sits beside the
+// face's .gf, so the atlas fallback (which swaps .gf-paint for a code face) leaves it in place.
+function patchHTML(card) {
+  const s = card.suit, id = `gf-I-${s}${card.rank}`;
+  const tone = s === 'H' || s === 'D' ? 'gf-sred' : 'gf-sblack';
+  const one = `<use href="#gf-patch"/><use href="#${id}"/>`;
+  return `<svg class="gf-over ${tone}" viewBox="0 0 100 140">${one}<g transform="rotate(180 50 70)">${one}</g></svg>`;
 }
 
 function codeHTML(card, opts) {

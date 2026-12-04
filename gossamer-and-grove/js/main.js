@@ -4,7 +4,7 @@ import * as store from './store.js';
 import * as art from './art.js';
 import { Board } from './ui.js';
 import { celebrate, endCelebration, stepCelebration, fxStats, BURST_MS } from './fx.js';
-import { installFaceSprite } from './faces.js';
+import { installFaceSprite, setSimple, faceHTML } from './faces.js';
 import { loadStats, recordGame, bestFor, resetStats, statsHTML } from './stats.js';
 import { guardDoubleTap } from './taps.js';
 
@@ -13,7 +13,8 @@ const MODES = [1, 2, 4];
 const SUITS_LABEL = { 1: '1 suit', 2: '2 suits', 4: '4 suits' };
 
 let library = null;          // { 1: [seeds], 2: [...], 4: [...] }
-let settings = { season: 'auto', back: null, mode: 1, ...store.load('settings', {}) };
+let settings = { season: 'auto', back: null, mode: 1, simple: false, ...store.load('settings', {}) };
+setSimple(settings.simple);  // Simple cards: a large index and one pip (js/faces.js)
 let game = null;             // { state, dealNo, won, time } (time: ms of play before the clock last started)
 let season = 'winter';
 
@@ -361,16 +362,26 @@ function settingsDialog() {
     }).join('');
     const backs = art.listBacks().map(b =>
       `<button class="opt ${settings.back === b.name ? 'on' : ''}" data-act="back" data-v="${b.name}"><span class="bk" style='background-image:${b.image}'></span><span>${b.label}</span></button>`).join('');
-    return `<h2>Settings</h2><h3>Season</h3><div class="opts">${opts}</div><h3>Card back</h3><div class="opts">${backs}</div>` +
+    // Card faces: painted, or Simple cards (a large index and one pip), each shown on the Seven of Hearts
+    const seven = { suit: 'H', rank: 7 };
+    const faces = [['painted', 'Painted', false], ['simple', 'Simple', true]].map(([v, label, on]) =>
+      `<button class="opt ${!!settings.simple === on ? 'on' : ''}" data-act="faces" data-v="${v}"><span class="fc">${faceHTML(seven, { simple: on })}</span><span>${label}</span></button>`).join('');
+    return `<h2>Settings</h2><h3>Season</h3><div class="opts">${opts}</div><h3>Card faces</h3><div class="opts">${faces}</div>` +
+      `<h3>Card back</h3><div class="opts">${backs}</div>` +
       `<div class="row end"><button class="btn primary" data-act="close">Done</button></div>`;
   };
   openModal(render(), {
     onClick: (act, b) => {
       if (act === 'season') settings.season = b.dataset.v;
       else if (act === 'back') settings.back = b.dataset.v;
-      else return;
+      else if (act !== 'faces') return;
+      if (act === 'faces') {
+        settings.simple = b.dataset.v === 'simple';
+        setSimple(settings.simple);
+        board.refaces();
+      }
       store.save('settings', settings);
-      season = art.applyArt(settings);
+      if (act !== 'faces') season = art.applyArt(settings);
       $('panel').querySelectorAll(`[data-act="${act}"]`).forEach(x => x.classList.toggle('on', x === b));
     },
   });

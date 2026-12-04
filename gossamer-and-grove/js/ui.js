@@ -4,7 +4,7 @@
 // Layout: ten columns under the top bar; a bottom row with eight foundation slots (completed runs, King face up)
 // and the stock, a fan of real card backs at the right. Bottom-row cards are the same elements, scaled down.
 import * as E from './engine.js';
-import { faceHTML } from './faces.js';
+import { faceHTML, isSimple } from './faces.js';
 
 const SLOP = 9;        // px a finger may wander before a tap becomes a drag
 // Stacking. A settled card sits at 10 + its place in the column. A card that changes pile (a move, deal, undo or
@@ -17,6 +17,9 @@ const DEAL_GAP = 36, STOCK_GAP = 70, RUN_GAP = 50, BACK_GAP = 40;   // ms betwee
 const BEAT = 160;      // ms between the cards that finish a run landing and the run lifting off
 const FLIP_MS = 320;   // the turn, .card.flip in style.css
 const UNCOVER = 0.7;   // a card turns face up once the cards leaving it are this far through their flight
+// Face-up spacing in a column, against the card width: the painted index shows in 0.38; the Simple cards' larger
+// index (faces.js BIG, 5 to 45 of a 100-wide card) needs 0.48. Both compress the same way when a column is long.
+const UP = 0.38, SIMPLE_UP = 0.48;
 
 export class Board {
   constructor(table, h) {
@@ -35,7 +38,8 @@ export class Board {
     this.fslots = [];
     for (let k = 0; k < 8; k++) {
       const f = this.add('div', 'fslot');
-      f.innerHTML = '<svg viewBox="0 0 100 100"><use href="#i-spider"/></svg>';
+      f.innerHTML = '<svg class="sf" viewBox="0 0 100 140" preserveAspectRatio="none"><use href="#i-slot"/></svg>' +
+        '<svg class="sp" viewBox="0 0 100 120"><use href="#i-spider"/></svg>';
       this.fslots.push(f);
     }
     this.stockBtn = this.add('button', 'stock');
@@ -104,6 +108,17 @@ export class Board {
     this.render();
   }
 
+  // Redraw every face (Simple cards turned on or off) and lay the columns out again at once.
+  refaces() {
+    const s = this.h.getState();
+    if (!s || !this.cards.length) return;
+    for (const c of [...s.tableau.flat(), ...s.stock.flat(), ...s.done.flat()]) {
+      const el = this.cards[c.id];
+      if (el) el.firstChild.innerHTML = faceHTML(c);
+    }
+    this.render(true);
+  }
+
   geometry() {
     const W = this.table.clientWidth, H = this.table.clientHeight;
     const pad = Math.max(4, Math.round(W * 0.006));
@@ -140,7 +155,7 @@ export class Board {
   fan(col, g) {
     const n = col.length;
     if (!n) return [];
-    let down = g.ch * 0.1, up = g.cw * 0.38;
+    let down = g.ch * 0.1, up = g.cw * (isSimple() ? SIMPLE_UP : UP);
     const avail = g.bottom - g.top - g.ch;
     let nd = 0, nu = 0;
     for (let i = 0; i < n - 1; i++) (col[i].up ? nu++ : nd++);

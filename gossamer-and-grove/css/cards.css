@@ -8,14 +8,14 @@
   border: 0;
 }
 
-.card > .face > .gf {
+.card > .face > .gf, .fc > .gf {
   position: absolute; inset: 0;
   pointer-events: none;
 }
 
 /* Painted deck: one cell of art/cards/deck.webp (13 columns A..K by 4 rows H, D, C, S; 200 x 280 px cells with
    transparent corners). faces.js sets background-position per card; the face's border-radius clips the corners. */
-.card > .face > .gf-paint {
+.card > .face > .gf-paint, .fc > .gf-paint {
   background-image: url(../art/cards/deck.webp);
   background-size: 1300% 400%;
   background-repeat: no-repeat;
@@ -32,8 +32,20 @@
 
 /* Pips, ace, court art and the two corner indexes: one SVG with the card's 100 x 140 viewBox. Court figures are
    an SVG <image> (art/courts/*.webp) inside it, so they need no rules here. */
-.card > .face > .gf > .gf-art {
+.card > .face > .gf > .gf-art, .fc > .gf > .gf-art, .card > .face > .gf-over, .fc > .gf-over {
   position: absolute; left: 0; top: 0; width: 100%; height: 100%;
   fill: currentColor;
   overflow: hidden;
 }
+.card > .face > .gf-over, .fc > .gf-over { pointer-events: none; }
+
+/* Simple cards (Settings > Card faces): number cards are plain stock in the painted deck's cream, inside its thin
+   brown edge; the large index and the pip are in the painted deck's red and black, a little deeper. Courts keep
+   their face and get the index on a cream patch (.gf-over, drawn by faces.js). */
+.card > .face > .gf-simple, .fc > .gf-simple {
+  border: 1px solid #bba584;
+  border-radius: inherit;
+  background: radial-gradient(closest-side, #fbf7ec 0%, #f9f4e6 60%, #f6eedb 100%);
+}
+.gf-sred { color: #b5392f; }
+.gf-sblack { color: #2a2c31; }
