@@ -143,12 +143,14 @@ function indexArt(s, rank) {
 // so a covered card shows both in a short strip. The painted index is about 13 units of rank over 10 of suit; this
 // one is about 22 units of rank (1.65x) with a 16-unit suit just right of it, its centre level with the rank's,
 // about 4 to 27 down the card. SIMPLE_UP in ui.js is that height plus a small margin; a squeezed column scales the
-// top-left index down to fit (class gf-tl, --ix). Each rank is set to a fixed width (BIG_W, near Times bold), so
-// the suit lands in the same place whatever serif the device has. A number card (A to 10) is plain stock with that
+// top-left index down to fit (class gf-tl, --ix). Every rank sits centred in one slot SLOT wide, set to its own
+// width (BIG_W, near Times bold, capped at SLOT) so it doesn't depend on the device's serif, and every suit sits at
+// the same x just right of the slot, so down a stacked column the ranks and the suits each make a straight line. A number card (A to 10) is plain stock with that
 // index in two corners and one pip half the card wide; a court keeps its face (painted or code-drawn) with the
 // index on a cream patch over each corner (PATCH).
 const BIG = { x: 4.5, size: 33, base: 26, capH: 21.8, gap: 1.5, suit: 16 };
-const BIG_W = { 1: 23, 10: 28, 11: 16.5, 12: 25, 13: 25.5 };       // the rest (2 to 9) are 16.5
+const SLOT = 25;
+const BIG_W = { 1: 23, 10: 25, 11: 16.5, 12: 25, 13: 25 };         // the rest (2 to 9) are 16.5
 // The patch is an L: a band wide enough for "K" and its suit, and below it a narrower part that covers the
 // painted court's own index and pip (to about 37 down) and the code court's notch (28.5 x 43.5).
 export const PATCH = { w: 50, h: 31, lw: 36, lh: 45 };
@@ -158,9 +160,9 @@ export function setSimple(on) { simple = !!on; }
 
 function bigIndexArt(s, rank) {
   const { x, size, base, capH, gap, suit } = BIG;
-  const w = BIG_W[rank] || 16.5;
-  const sx = x + w + gap, sy = base - capH / 2 - suit / 2;
-  return `<text x="${x}" y="${base}" font-family="${SERIF}" font-weight="700" font-size="${size}" textLength="${w}" lengthAdjust="spacingAndGlyphs">${RANKS[rank]}</text>` +
+  const w = Math.min(BIG_W[rank] || 16.5, SLOT);
+  const sx = x + SLOT + gap, sy = base - capH / 2 - suit / 2;
+  return `<text x="${f(x + SLOT / 2)}" y="${base}" text-anchor="middle" font-family="${SERIF}" font-weight="700" font-size="${size}" textLength="${w}" lengthAdjust="spacingAndGlyphs">${RANKS[rank]}</text>` +
     `<use href="#gf-${s}" x="${f(sx)}" y="${f(sy)}" width="${suit}" height="${suit}"/>`;
 }
 
