@@ -130,11 +130,27 @@ const ACE_SPADE =
   `<path d="M50 27c-2.5 6-4 11-4 17 0 4 2 7 4 9 2-2 4-5 4-9 0-6-1.5-11-4-17z" fill="${PAPER}" stroke="none"/>` +
   `</g>`;
 
-// Corner index in card units: rank (font size 33 = 0.33 of the card width) placed by its baseline, so the cap
-// height lands near the top whatever serif the device has, and a small suit below it. 10 is squeezed to the
-// width of a wide single letter with textLength.
+// Every index is set in one bundled font, Tinos Bold (fonts/tinos-bold-index.woff2: a subset holding only A, J, Q,
+// K and the digits; @font-face GGIndex in css/cards.css), so every device draws the same letters at the same widths
+// and the layout below can use the font's own metrics. Tinos has Times New Roman's widths, so the fallbacks keep
+// the layout close if the font never arrives. fontReady() resolves once it has loaded, or after `ms` regardless;
+// main.js waits for it before drawing the first card, so faces don't show in a fallback serif and then change.
+const SERIF = `GGIndex,'Times New Roman',Times,serif`;
+export const INDEX_FONT = '700 33px GGIndex';
+let fontWait = null;
+export function fontReady(ms = 1500) {
+  if (fontWait) return fontWait;
+  const fonts = typeof document !== 'undefined' ? document.fonts : null;
+  if (!fonts || !fonts.load) return (fontWait = Promise.resolve(false));
+  return (fontWait = Promise.race([
+    fonts.load(INDEX_FONT, 'AJQK0123456789').then(list => list.length > 0, () => false),
+    new Promise(done => setTimeout(() => done(false), ms)),
+  ]));
+}
+
+// Corner index in card units: rank (font size 33 = 0.33 of the card width) placed by its baseline, and a small
+// suit below it. 10 is squeezed to the width of a wide single letter with textLength.
 export const INDEX = { cx: 13.5, size: 33, base: 26, suitY: 29.2, suit: 10.5, tenWidth: 23.5 };
-const SERIF = `'Times New Roman',Times,'Noto Serif','Droid Serif',serif`;
 function indexArt(s, rank) {
   const { cx, size, base, suitY, suit, tenWidth } = INDEX;
   const ten = rank === 10 ? ` textLength="${tenWidth}" lengthAdjust="spacingAndGlyphs"` : '';
@@ -150,68 +166,61 @@ function indexArt(s, rank) {
 // about 4 to 26 down the card. SIMPLE_UP in ui.js is that height plus a small margin; a squeezed column scales the
 // top-left index down to fit (class gf-tl, --ix). J, Q and K are drawn at BIG.court (0.8) of that size, their cap
 // tops level with the numbers' (so the baseline rises) and the suit, still 16, level with the letter's middle.
-// Each rank has its own width (BIG_W, near Times bold; a court's scaled by BIG.court) in one of two slots: 2 to 9
-// and J in a narrow slot (SLOT.narrow) and 10, A, Q, K in a wide one (SLOT.wide, the 10's width), set against its
-// right edge. The suit sits just right of the slot, so every rank meets its suit with the same gap, and down a
-// stacked column the suits of each group make a straight line (an ace's, Q's or K's lines up with a 10's, a J's
-// with a 9's). A glyph is never stretched to its width, only squeezed: measureBig() reads each rank's own width in
-// the device's serif when the sprite is built, and a rank narrower than BIG_W keeps its own width (still against
-// the slot's right edge). A number card (A to 10) is plain stock with that index in two corners and one pip half
-// the card wide, inside a thin edge (EDGE); a court keeps its face (painted or code-drawn) with the index on a patch
-// of the same stock over each corner (CLEAN_PATCH on the cleaned and code courts, PATCH on a deck.webp court).
-const BIG = { x: 4.5, size: 33, base: 26, capH: 21.8, gap: 1.5, suit: 16, court: 0.8 };
-const SLOT = { narrow: 16.5, wide: 28 };
-const BIG_W = { 1: 23, 10: 28, 11: 16.5, 12: 25, 13: 25.5 };       // the rest (2 to 9) are 16.5; at full size
-// 2 to 9 and J take the narrow slot; 10, A, Q and K the wide one. The index and the court patch both use this.
-const wideSlot = rank => !((rank >= 2 && rank <= 9) || rank === 11);
-// One rank's index: font size, baseline, cap height and the width it is drawn at most (a court's scaled down).
+// Every rank's ink starts at the same x (BIG.x), so left edges line up down a stacked column, and its suit follows
+// that rank's own advance width plus BIG.gap, so each suit hugs its rank (the suits of a column don't line up).
+// The widths are Tinos Bold's own (TINOS), so nothing is measured at run time. A rank wider than BIG.ten (only the
+// 10) is squeezed to it with textLength; none is stretched. A number card (A to 10) is plain stock with that index
+// in two corners and one pip half the card wide, inside a thin edge (EDGE); a court keeps its face (painted or
+// code-drawn) with the index on a patch of the same stock over each corner (CLEAN_PATCH on the cleaned and code
+// courts, PATCH on a deck.webp court).
+const BIG = { x: 5.5, size: 33, base: 26, gap: 1.5, suit: 16, court: 0.8, ten: 28 };
+// Tinos Bold in font units (EM to the em): cap height, and each rank's advance width and left side bearing (where
+// its ink starts). The 10 is two digits (no kerning: the subset has no layout features).
+const EM = 2048, CAP = 1341;
+const TINOS = {
+  1: [1479, 20], 2: [1024, 86], 3: [1024, 77], 4: [1024, 28], 5: [1024, 82], 6: [1024, 70], 7: [1024, 117],
+  8: [1024, 68], 9: [1024, 56], 10: [2048, 164], 11: [1024, 91], 12: [1593, 100], 13: [1593, 35],
+};
+// One rank's index in card units: font size, baseline, cap height, where its text starts (x), its advance width
+// (adv) and, for a squeezed rank, the textLength it is squeezed to (fit).
 function bigRank(rank) {
-  const k = rank > 10 ? BIG.court : 1, capH = BIG.capH * k;
-  return { size: f(BIG.size * k), base: f(BIG.base - BIG.capH + capH), capH, w: f((BIG_W[rank] || 16.5) * k) };
+  const k = rank > 10 ? BIG.court : 1, size = BIG.size * k, u = size / EM;
+  const capH = CAP * u, base = BIG.base - CAP * BIG.size / EM + capH;
+  let adv = TINOS[rank][0] * u, lsb = TINOS[rank][1] * u, fit = 0;
+  if (adv > BIG.ten) { lsb *= BIG.ten / adv; adv = fit = BIG.ten; }
+  return { size: f(size), base: f(base), capH, x: BIG.x - lsb, adv, fit };
 }
 const bigText = (rank, size) =>
   `font-family="${SERIF}" font-weight="700" font-size="${size}">${RANKS[rank]}</text>`;
-// Each rank's own advance width at its size in the device's serif, by rank (0 where it couldn't be measured).
-// The serif stack is system fonts only, so it is ready at once; no web font is waited for.
-let natural = {};
-function measureBig(doc) {
-  natural = {};
-  const ns = 'http://www.w3.org/2000/svg', svg = doc.createElementNS(ns, 'svg');
-  svg.setAttribute('style', 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden');
-  svg.setAttribute('aria-hidden', 'true');
-  let html = '';
-  for (let r = 1; r <= 13; r++) html += `<text ${bigText(r, bigRank(r).size)}`;
-  svg.innerHTML = html;
-  doc.body.appendChild(svg);
-  try { [...svg.children].forEach((t, i) => { natural[i + 1] = t.getComputedTextLength() || 0; }); } catch (e) { /* unmeasured */ }
-  svg.remove();
-}
 
-// The court patches, sized from measured ink (Times bold; card units). Each holds the big index with a margin of
-// about 2 on its right and below. Its ink: the suit to 48.7 across in the wide slot (37.2 in the narrow one) and
-// 20.3 down; the J to 20.9 across and 22 down, the K to 32.8 and 21.7, the Q to 31.6 and its tail to 26.1.
+// The court patches (card units), fitted to the big index's ink in Tinos Bold (glyph outlines and suit paths) with
+// a margin of about 2 on its right and below. The courts' ink: the J to 16.8 across and 21.9 down, its suit 19 to
+// 34.6 across and to 20.6 down; the Q to 23.6 and its tail to 26, its suit to 41.8; the K to 25.4 and 21.7, its
+// suit to 42.6.
 // CLEAN_PATCH, on the cleaned courts (courts-simple.webp, no small index under it) and on the code-drawn courts
 // (no small index or notch under Simple, codeHTML), one block per rank (the J's and K's rank and the Q's tail sit
 // too little below the suit for a step to show):
-//   J: 40 x 24.   Q: 51.5 x 28.   K: 51.5 x 24.
+//   J: 37 x 24.   Q: 44 x 28.   K: 45 x 24.
 // In a squeezed column the top-left patch shrinks with its index (--ix); the corner it uncovers is plain paper.
 // PATCH, on a deck.webp court (courts-simple.webp not loaded yet, or failed), must also hide the painted court's
 // own corner index with about 1.5 to spare: a letter and suit (to 15 across, 35.5 down) and a larger pip beside
 // them (to 34.5 across, 37 down), the same in all 12 atlas cells and in both corners. Only its band for the big
-// suit follows the smaller court index.
-//   wide (Q, K): a band for the suit and, below it, a leg over the painted pip, which also holds the rank.
-//   narrow (J): the suit ends at 37.2, only 2.7 past the leg, so the band and leg are one block.
+// suit follows the smaller court index. By rank:
+//   Q, K: a band for the suit and, below it, a leg over the painted pip, which also holds the rank. The band is
+//     45.5, the narrowest that leaves room for both rounded inner corners past the leg.
+//   J: the suit ends at 34.6, level with the painted pip, so the band and leg are one block.
 //   squeezed: a covered card in a squeezed column scales its top-left patch down (--ix), but the painted pip
 //     beside it does not shrink, so the top of the pip would show in the strip right of the smaller patch. There
-//     the top-left patch also shows this block (.gf-px), as wide as the old band and taller than any strip shows.
+//     the top-left patch also shows this block (.gf-px), wider than the band and taller than any strip shows.
 export const CLEAN_PATCH = {
-  11: { w: 40, h: 24 },
-  12: { w: 51.5, h: 28 },
-  13: { w: 51.5, h: 24 },
+  11: { w: 37, h: 24 },
+  12: { w: 44, h: 28 },
+  13: { w: 45, h: 24 },
 };
 export const PATCH = {
-  wide: { w: 51.5, h: 22.5, lw: 36.5, lh: 39 },
-  narrow: { w: 40, h: 39 },
+  11: { w: 37, h: 39 },
+  12: { w: 45.5, h: 23, lw: 36.5, lh: 39 },
+  13: { w: 45.5, h: 23, lw: 36.5, lh: 39 },
   squeezed: { w: 53, h: 39 },
 };
 let simple = false;
@@ -219,13 +228,10 @@ export const isSimple = () => simple;
 export function setSimple(on) { simple = !!on; if (simple) loadClean(); }
 
 function bigIndexArt(s, rank) {
-  const { x, gap, suit } = BIG, { size, base, capH, w } = bigRank(rank);
-  const slot = wideSlot(rank) ? SLOT.wide : SLOT.narrow, own = natural[rank] || 0;
-  // squeeze a rank wider than its width; one as narrow or narrower keeps its own (unmeasured: drawn at w, as before)
-  const fit = !own ? w : own > w + 0.05 ? w : 0;
-  const len = fit ? ` textLength="${fit}" lengthAdjust="spacingAndGlyphs"` : '';
-  const sx = x + slot + gap, sy = base - capH / 2 - suit / 2;
-  return `<text x="${f(x + slot)}" y="${base}" text-anchor="end"${len} ${bigText(rank, size)}` +
+  const { gap, suit } = BIG, { size, base, capH, x, adv, fit } = bigRank(rank);
+  const len = fit ? ` textLength="${f(fit)}" lengthAdjust="spacingAndGlyphs"` : '';
+  const sx = x + adv + gap, sy = base - capH / 2 - suit / 2;
+  return `<text x="${f(x)}" y="${base}"${len} ${bigText(rank, size)}` +
     `<use href="#gf-${s}" x="${f(sx)}" y="${f(sy)}" width="${suit}" height="${suit}"/>`;
 }
 
@@ -262,7 +268,6 @@ let installed = false;
 // Adds the hidden sprite of suit shapes and per-card art to the document. Safe to call more than once.
 export function installFaceSprite(doc = typeof document !== 'undefined' ? document : null) {
   if (!doc || installed || doc.getElementById('gf-sprite')) { installed = !!doc; return; }
-  measureBig(doc);
   let sym = '';
   for (const s of SUITS) sym += `<symbol id="gf-${s}" viewBox="0 0 100 100"><path d="${SUIT_PATHS[s]}"/></symbol>`;
   sym += `<symbol id="gf-aceS" viewBox="0 0 100 100">${ACE_SPADE}</symbol>`;
@@ -388,12 +393,12 @@ function simpleHTML(card) {
 // face's .gf, so the atlas fallback (which swaps .gf-paint for a code face) can find and keep it. The top-left patch
 // and index shrink together (.gf-tl).
 //   small (a courts-simple.webp cell or a code court, .gf-overc): the CLEAN_PATCH shape for the rank, nothing more.
-//   otherwise (a deck.webp cell): the narrow or wide PATCH by the index's slot (wideSlot, as bigIndexArt), and the
-//   squeezed block (.gf-px) that fades in under the top-left patch while --ix is below 1.
+//   otherwise (a deck.webp cell): the rank's PATCH shape, and the squeezed block (.gf-px) that fades in under the
+//   top-left patch while --ix is below 1.
 function patchHTML(card, small) {
   const s = card.suit, id = `gf-I-${s}${card.rank}`;
   const tone = s === 'H' || s === 'D' ? 'gf-sred' : 'gf-sblack';
-  const shape = small ? `c${card.rank}` : wideSlot(card.rank) ? 'wide' : 'narrow';
+  const shape = small ? `c${card.rank}` : card.rank;
   const one = `<use href="#gf-patch-${shape}"/><use href="#${id}"/>`;
   const px = small ? '' : '<use class="gf-px" href="#gf-patch-squeezed"/>';
   return `<svg class="gf-over${small ? ' gf-overc' : ''} ${tone}" viewBox="0 0 100 140"><g class="gf-tl">${px}${one}</g>` +

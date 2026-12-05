@@ -19,8 +19,8 @@ const BEAT = 160;      // ms between the cards that finish a run landing and the
 const FLIP_MS = 320;   // the turn, .card.flip in style.css
 const UNCOVER = 0.7;   // a card turns face up once the cards leaving it are this far through their flight
 // Face-up spacing in a column, against the card width: the painted index shows in 0.38. The Simple cards' one-line
-// index (faces.js BIG) is drawn from 3.7 to 26.5 down a 100-wide card (measured ink; the smaller court letters
-// end higher, the Q's tail at 26.1), so SIMPLE_UP is 0.30: the index and a margin of about 3.5 units. When a
+// index (faces.js BIG) is drawn from 4 to 26.4 down a 100-wide card (Tinos Bold's ink; the smaller court letters
+// end higher, the Q's tail at 26), so SIMPLE_UP is 0.30: the index and a margin of about 3.6 units. When a
 // Simple column squeezes, its face-down cards go to their thin band first; then the face-up step shrinks, and each
 // covered face-up card's top-left index scales by the same ratio (--ix, css/cards.css), down to IX_MIN. A court's
 // top-left patch scales with it; the cleaned and code courts' corner is plain paper. Only a court on deck.webp adds a block

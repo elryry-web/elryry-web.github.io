@@ -4,7 +4,7 @@ import * as store from './store.js';
 import * as art from './art.js';
 import { Board, isPhone } from './ui.js';
 import { celebrate, endCelebration, stepCelebration, fxStats, BURST_MS } from './fx.js';
-import { installFaceSprite, setSimple, faceHTML } from './faces.js';
+import { installFaceSprite, setSimple, faceHTML, fontReady } from './faces.js';
 import { loadStats, recordGame, bestFor, resetStats, statsHTML } from './stats.js';
 import { guardDoubleTap } from './taps.js';
 
@@ -445,7 +445,8 @@ window.addEventListener('pagehide', () => { if (game) { syncClock(); saveGame();
 
 async function init() {
   installFaceSprite();       // card-face shapes, and the court images start loading
-  await Promise.all([loadLibrary(), art.loadManifest()]);
+  // the index font too (at most 1.5s), so the first cards drawn are already in it
+  await Promise.all([loadLibrary(), art.loadManifest(), fontReady()]);
   if (!settings.back || !art.listBacks().some(b => b.name === settings.back)) settings.back = art.defaultBack();
   season = art.applyArt(settings);
   if (!restoreGame()) {

@@ -1,5 +1,17 @@
 /* Gossamer & Grove card faces (js/faces.js). Load after style.css. Sizes come from --cw (card width in px). */
 
+/* Every card index is drawn in this font, so it looks the same on every device: Tinos Bold (SIL OFL 1.1,
+   fonts/LICENSE-Tinos.txt) cut down to A, J, Q, K and the digits. faces.js lays the indexes out with its widths and
+   main.js waits for it (fontReady) before drawing the first card. index.html preloads it. */
+@font-face {
+  font-family: GGIndex;
+  src: url(../fonts/tinos-bold-index.woff2) format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+30-39, U+41, U+4A, U+4B, U+51;
+}
+
 /* The face box keeps the ivory paper (seen while the atlas loads) and the shadow, but no border: a painted face
    brings its own painted edge, and a code face draws its rule on .gf-code below. */
 .card > .face {
