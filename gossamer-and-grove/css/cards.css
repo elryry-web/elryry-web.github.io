@@ -39,11 +39,11 @@
 }
 .card > .face > .gf-over, .fc > .gf-over { pointer-events: none; }
 
-/* Simple cards (Settings > Card faces): number cards are plain stock in the painted deck's cream, inside its thin
-   brown edge; the large index and the pip are in the painted deck's red and black, a little deeper. Courts keep
-   their face and get the index on a cream patch (.gf-over, drawn by faces.js). */
+/* Simple cards (Settings > Card faces): number cards are plain stock in the painted deck's cream; their thin edge
+   is drawn in card units by faces.js (#gf-edge), so it scales like the painted one. The large index and the pip are
+   in the painted deck's red and black, a little deeper. Courts keep their face and get the index on a patch of this
+   same shading (.gf-over, #gf-stock in faces.js, which must match the gradient here). */
 .card > .face > .gf-simple, .fc > .gf-simple {
-  border: 1px solid #bba584;
   border-radius: inherit;
   background: radial-gradient(closest-side, #fbf7ec 0%, #f9f4e6 60%, #f6eedb 100%);
 }

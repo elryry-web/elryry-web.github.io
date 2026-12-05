@@ -9,8 +9,8 @@
 // tools/cut-deck.html rebuilds the atlas from the sheets in art/src/deck/.
 //
 // Simple cards (setSimple(true), from Settings): A to 10 become plain stock with a large index and one big pip;
-// J, Q and K keep their face, painted or code-drawn, with the large index on a cream patch over each corner. Both
-// work with either deck. See BIG below.
+// J, Q and K keep their face, painted or code-drawn, with the large index on a patch of that stock over each
+// corner. Both work with either deck. See BIG below.
 //
 // Code-drawn faces (the fallback):
 // faceHTML(card, opts) returns the inner HTML of a card's <div class="face">. Everything drawn in SVG comes from a
@@ -149,8 +149,8 @@ function indexArt(s, rank) {
 // edge. The suit sits just right of the slot, so every rank meets its suit with the same gap, and down a stacked
 // column the suits of each group make a straight line (an ace's, Q's or K's lines up with a 10's, a J's with a
 // 9's). A number card (A to 10) is plain stock with that index in two corners and one
-// pip half the card wide; a court keeps its face (painted or code-drawn) with the index on a cream patch over each
-// corner (PATCH).
+// pip half the card wide, inside a thin edge (EDGE); a court keeps its face (painted or code-drawn) with the index
+// on a patch of the same stock over each corner (PATCH).
 const BIG = { x: 4.5, size: 33, base: 26, capH: 21.8, gap: 1.5, suit: 16 };
 const SLOT = { narrow: 16.5, wide: 28 };
 const BIG_W = { 1: 23, 10: 28, 11: 16.5, 12: 25, 13: 25.5 };       // the rest (2 to 9) are 16.5
@@ -170,13 +170,29 @@ function bigIndexArt(s, rank) {
 }
 
 // The court's corner patch: card stock inset just inside the painted edge, the outer corner following the card's
-// rounded corner, a soft rule along the inner sides.
+// rounded corner, no outline. It is filled with #gf-stock, the number cards' shading in card units, so each point of
+// the patch is the colour a Simple number card has there.
 function patchArt() {
   const i = 1.1, r = 6.9, ri = 5, rc = 4, { w, h, lw, lh } = PATCH;
   const inner = `V${h - ri}A${ri} ${ri} 0 0 1 ${w - ri} ${h}H${lw + rc}A${rc} ${rc} 0 0 0 ${lw} ${h + rc}` +
     `V${lh - ri}A${ri} ${ri} 0 0 1 ${lw - ri} ${lh}H${i}`;
-  const fill = `M${i} ${i + r}A${r} ${r} 0 0 1 ${i + r} ${i}H${w}${inner}Z`;
-  return `<path d="${fill}" fill="#faf5e9"/><path d="M${w} ${i}${inner}" fill="none" stroke="#a88f6c" stroke-opacity=".55" stroke-width=".7"/>`;
+  return `<path d="M${i} ${i + r}A${r} ${r} 0 0 1 ${i + r} ${i}H${w}${inner}Z" fill="url(#gf-stock)"/>`;
+}
+
+// The number cards' stock, as css/cards.css draws it on .gf-simple: radial-gradient(closest-side, ...) on the
+// 100 x 140 card is an ellipse about (50, 70) with radii 50 and 70, so a circle of r 50 stretched 1.4 in y.
+const STOCK = `<radialGradient id="gf-stock" gradientUnits="userSpaceOnUse" cx="50" cy="70" r="50" ` +
+  `gradientTransform="matrix(1 0 0 1.4 0 -28)"><stop offset="0" stop-color="#fbf7ec"/>` +
+  `<stop offset=".6" stop-color="#f9f4e6"/><stop offset="1" stop-color="#f6eedb"/></radialGradient>`;
+
+// A Simple number card's edge, in card units so it scales like the painted deck's (part of deck.webp). The painted
+// courts' edge is about one atlas pixel (0.5 unit) of warm tan; this stroke carries the same amount of ink. It is
+// inset by half its width and follows the card's rounded corner (8 units, .card > div in style.css).
+const EDGE = { w: 0.55, r: 8, color: '#b09679' };
+function edgeArt() {
+  const { w, r, color } = EDGE, o = w / 2;
+  return `<rect x="${o}" y="${o}" width="${f(100 - w)}" height="${f(140 - w)}" rx="${f(r - o)}" fill="none" ` +
+    `stroke="${color}" stroke-width="${w}"/>`;
 }
 
 let installed = false;
@@ -194,7 +210,8 @@ export function installFaceSprite(doc = typeof document !== 'undefined' ? docume
     for (let r = 1; r <= 13; r++) sym += `<symbol id="gf-i-${s}${r}" viewBox="0 0 100 140">${indexArt(s, r)}</symbol>`;
     for (let r = 1; r <= 13; r++) sym += `<symbol id="gf-I-${s}${r}" viewBox="0 0 100 140">${bigIndexArt(s, r)}</symbol>`;
   }
-  sym += `<symbol id="gf-patch" viewBox="0 0 100 140">${patchArt()}</symbol>`;
+  sym += `<defs>${STOCK}</defs><symbol id="gf-patch" viewBox="0 0 100 140">${patchArt()}</symbol>`;
+  sym += `<symbol id="gf-edge" viewBox="0 0 100 140">${edgeArt()}</symbol>`;
   sym += `<symbol id="gf-fr" viewBox="0 0 100 140">${frameArt()}</symbol>` +
     `<clipPath id="gf-cclip" clipPathUnits="userSpaceOnUse"><path d="${COURT_OUTLINE}"/></clipPath>`;
   const wrap = doc.createElement('div');
@@ -254,16 +271,17 @@ export function faceHTML(card, opts = {}) {
   return simpleOn ? html + patchHTML(card) : html;
 }
 
-// Simple number card: plain stock, the large index top left and turned bottom right, one pip in the middle. The
-// top-left index (.gf-tl) shrinks by --ix when its column squeezes (css/cards.css, ui.js fan()).
+// Simple number card: plain stock inside its edge (#gf-edge), the large index top left and turned bottom right,
+// one pip in the middle. The top-left index (.gf-tl) shrinks by --ix when its column squeezes (css/cards.css, ui.js
+// fan()).
 function simpleHTML(card) {
   const s = card.suit, id = `gf-I-${s}${card.rank}`;
   const tone = s === 'H' || s === 'D' ? 'gf-sred' : 'gf-sblack';
-  return `<div class="gf gf-simple ${tone}"><svg class="gf-art" viewBox="0 0 100 140"><use class="gf-tl" href="#${id}"/>` +
+  return `<div class="gf gf-simple ${tone}"><svg class="gf-art" viewBox="0 0 100 140"><use href="#gf-edge"/><use class="gf-tl" href="#${id}"/>` +
     `<use href="#${id}" transform="rotate(180 50 70)"/><use href="#gf-${s}" x="27" y="50" width="46" height="46"/></svg></div>`;
 }
 
-// Simple court: the large index on a cream patch over both corners of the court's own face. It sits beside the
+// Simple court: the large index on a patch of stock over both corners of the court's own face. It sits beside the
 // face's .gf, so the atlas fallback (which swaps .gf-paint for a code face) leaves it in place. The top-left patch
 // and index shrink together (.gf-tl).
 function patchHTML(card) {
