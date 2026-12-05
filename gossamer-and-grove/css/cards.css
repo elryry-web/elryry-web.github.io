@@ -56,7 +56,7 @@
 /* The top-left index (and a court's patch) shrinks from the card's corner when a squeezed column shows less of the
    card than the index needs. ui.js sets --ix (0.45 to 1) on each covered face-up card in a Simple column. */
 .gf-tl { transform: scale(var(--ix, 1)); transform-origin: 0 0; transition: transform .22s ease-out; }
-/* A court's squeezed block (faces.js PATCH.squeezed), only on a deck.webp or code court (the cleaned courts have
+/* A court's squeezed block (faces.js PATCH.squeezed), only on a deck.webp court (the cleaned and code courts have
    no painted pip): shown only while --ix is below 1, where the shrunken patch would let the top of the painted pip
    show beside it. Fully shown by --ix 0.975. */
 .gf-px { opacity: calc((1 - var(--ix, 1)) * 40); transition: opacity .22s ease-out; }

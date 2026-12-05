@@ -147,44 +147,70 @@ function indexArt(s, rank) {
 // Simple cards (Settings > Card faces): a larger index for small screens, rank and suit side by side on one line
 // so a covered card shows both in a short strip. The painted index is about 13 units of rank over 10 of suit; this
 // one is about 22 units of rank (1.65x) with a 16-unit suit just right of it, its centre level with the rank's,
-// about 4 to 27 down the card. SIMPLE_UP in ui.js is that height plus a small margin; a squeezed column scales the
-// top-left index down to fit (class gf-tl, --ix). Each rank is drawn at its own width (BIG_W, near Times bold) so it
-// doesn't depend on the device's serif, never squeezed, in one of two slots: 2 to 9 and J in a narrow slot
-// (SLOT.narrow, their own width) and 10, A, Q, K in a wide one (SLOT.wide, the 10's width), set against its right
-// edge. The suit sits just right of the slot, so every rank meets its suit with the same gap, and down a stacked
-// column the suits of each group make a straight line (an ace's, Q's or K's lines up with a 10's, a J's with a
-// 9's). A number card (A to 10) is plain stock with that index in two corners and one
-// pip half the card wide, inside a thin edge (EDGE); a court keeps its face (painted or code-drawn) with the index
-// on a patch of the same stock over each corner (CLEAN_PATCH on the cleaned courts, PATCH otherwise).
-const BIG = { x: 4.5, size: 33, base: 26, capH: 21.8, gap: 1.5, suit: 16 };
+// about 4 to 26 down the card. SIMPLE_UP in ui.js is that height plus a small margin; a squeezed column scales the
+// top-left index down to fit (class gf-tl, --ix). J, Q and K are drawn at BIG.court (0.8) of that size, their cap
+// tops level with the numbers' (so the baseline rises) and the suit, still 16, level with the letter's middle.
+// Each rank has its own width (BIG_W, near Times bold; a court's scaled by BIG.court) in one of two slots: 2 to 9
+// and J in a narrow slot (SLOT.narrow) and 10, A, Q, K in a wide one (SLOT.wide, the 10's width), set against its
+// right edge. The suit sits just right of the slot, so every rank meets its suit with the same gap, and down a
+// stacked column the suits of each group make a straight line (an ace's, Q's or K's lines up with a 10's, a J's
+// with a 9's). A glyph is never stretched to its width, only squeezed: measureBig() reads each rank's own width in
+// the device's serif when the sprite is built, and a rank narrower than BIG_W keeps its own width (still against
+// the slot's right edge). A number card (A to 10) is plain stock with that index in two corners and one pip half
+// the card wide, inside a thin edge (EDGE); a court keeps its face (painted or code-drawn) with the index on a patch
+// of the same stock over each corner (CLEAN_PATCH on the cleaned and code courts, PATCH on a deck.webp court).
+const BIG = { x: 4.5, size: 33, base: 26, capH: 21.8, gap: 1.5, suit: 16, court: 0.8 };
 const SLOT = { narrow: 16.5, wide: 28 };
-const BIG_W = { 1: 23, 10: 28, 11: 16.5, 12: 25, 13: 25.5 };       // the rest (2 to 9) are 16.5
+const BIG_W = { 1: 23, 10: 28, 11: 16.5, 12: 25, 13: 25.5 };       // the rest (2 to 9) are 16.5; at full size
 // 2 to 9 and J take the narrow slot; 10, A, Q and K the wide one. The index and the court patch both use this.
 const wideSlot = rank => !((rank >= 2 && rank <= 9) || rank === 11);
+// One rank's index: font size, baseline, cap height and the width it is drawn at most (a court's scaled down).
+function bigRank(rank) {
+  const k = rank > 10 ? BIG.court : 1, capH = BIG.capH * k;
+  return { size: f(BIG.size * k), base: f(BIG.base - BIG.capH + capH), capH, w: f((BIG_W[rank] || 16.5) * k) };
+}
+const bigText = (rank, size) =>
+  `font-family="${SERIF}" font-weight="700" font-size="${size}">${RANKS[rank]}</text>`;
+// Each rank's own advance width at its size in the device's serif, by rank (0 where it couldn't be measured).
+// The serif stack is system fonts only, so it is ready at once; no web font is waited for.
+let natural = {};
+function measureBig(doc) {
+  natural = {};
+  const ns = 'http://www.w3.org/2000/svg', svg = doc.createElementNS(ns, 'svg');
+  svg.setAttribute('style', 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden');
+  svg.setAttribute('aria-hidden', 'true');
+  let html = '';
+  for (let r = 1; r <= 13; r++) html += `<text ${bigText(r, bigRank(r).size)}`;
+  svg.innerHTML = html;
+  doc.body.appendChild(svg);
+  try { [...svg.children].forEach((t, i) => { natural[i + 1] = t.getComputedTextLength() || 0; }); } catch (e) { /* unmeasured */ }
+  svg.remove();
+}
+
 // The court patches, sized from measured ink (Times bold; card units). Each holds the big index with a margin of
-// about 2 on its right and below. Its ink: the suit to 49.6 across in the wide slot (38.1 in the narrow one) and
-// 22.6 down; the J to 20.9 across and 26.5 down, the K to 32.9 and 26, the Q to 31.4 and its tail to 32.
-// CLEAN_PATCH, on the cleaned courts (courts-simple.webp, no small index under it), one shape per rank:
-//   J: one 40 x 28.5 block (the rank sits only 4 below the suit, too small a step to show).
-//   K: one 51.5 x 28.5 block, for the same reason.
-//   Q: a 51.5 x 24.5 band for the suit and a 33.5 x 34 leg below it for the rank and its tail.
+// about 2 on its right and below. Its ink: the suit to 48.7 across in the wide slot (37.2 in the narrow one) and
+// 20.3 down; the J to 20.9 across and 22 down, the K to 32.8 and 21.7, the Q to 31.6 and its tail to 26.1.
+// CLEAN_PATCH, on the cleaned courts (courts-simple.webp, no small index under it) and on the code-drawn courts
+// (no small index or notch under Simple, codeHTML), one block per rank (the J's and K's rank and the Q's tail sit
+// too little below the suit for a step to show):
+//   J: 40 x 24.   Q: 51.5 x 28.   K: 51.5 x 24.
 // In a squeezed column the top-left patch shrinks with its index (--ix); the corner it uncovers is plain paper.
-// PATCH, on a deck.webp court (the cleaned atlas not loaded, or failed) and on a code-drawn court, must also hide
-// the painted court's own corner index with about 1.5 to spare: a letter and suit (to 15 across, 35.5 down) and a
-// larger pip beside them (to 34.5 across, 37 down), the same in all 12 atlas cells and in both corners.
+// PATCH, on a deck.webp court (courts-simple.webp not loaded yet, or failed), must also hide the painted court's
+// own corner index with about 1.5 to spare: a letter and suit (to 15 across, 35.5 down) and a larger pip beside
+// them (to 34.5 across, 37 down), the same in all 12 atlas cells and in both corners. Only its band for the big
+// suit follows the smaller court index.
 //   wide (Q, K): a band for the suit and, below it, a leg over the painted pip, which also holds the rank.
-//   narrow (J): the suit ends at 38.1, only 3.5 past the leg, so the band and leg are one block.
+//   narrow (J): the suit ends at 37.2, only 2.7 past the leg, so the band and leg are one block.
 //   squeezed: a covered card in a squeezed column scales its top-left patch down (--ix), but the painted pip
 //     beside it does not shrink, so the top of the pip would show in the strip right of the smaller patch. There
 //     the top-left patch also shows this block (.gf-px), as wide as the old band and taller than any strip shows.
-// The code-drawn court under Simple has no notch (codeHTML), so it needs nothing more.
 export const CLEAN_PATCH = {
-  11: { w: 40, h: 28.5 },
-  12: { w: 51.5, h: 24.5, lw: 33.5, lh: 34 },
-  13: { w: 51.5, h: 28.5 },
+  11: { w: 40, h: 24 },
+  12: { w: 51.5, h: 28 },
+  13: { w: 51.5, h: 24 },
 };
 export const PATCH = {
-  wide: { w: 51.5, h: 24.5, lw: 36.5, lh: 39 },
+  wide: { w: 51.5, h: 22.5, lw: 36.5, lh: 39 },
   narrow: { w: 40, h: 39 },
   squeezed: { w: 53, h: 39 },
 };
@@ -193,10 +219,13 @@ export const isSimple = () => simple;
 export function setSimple(on) { simple = !!on; if (simple) loadClean(); }
 
 function bigIndexArt(s, rank) {
-  const { x, size, base, capH, gap, suit } = BIG;
-  const w = BIG_W[rank] || 16.5, slot = wideSlot(rank) ? SLOT.wide : SLOT.narrow;
+  const { x, gap, suit } = BIG, { size, base, capH, w } = bigRank(rank);
+  const slot = wideSlot(rank) ? SLOT.wide : SLOT.narrow, own = natural[rank] || 0;
+  // squeeze a rank wider than its width; one as narrow or narrower keeps its own (unmeasured: drawn at w, as before)
+  const fit = !own ? w : own > w + 0.05 ? w : 0;
+  const len = fit ? ` textLength="${fit}" lengthAdjust="spacingAndGlyphs"` : '';
   const sx = x + slot + gap, sy = base - capH / 2 - suit / 2;
-  return `<text x="${f(x + slot)}" y="${base}" text-anchor="end" font-family="${SERIF}" font-weight="700" font-size="${size}" textLength="${w}" lengthAdjust="spacingAndGlyphs">${RANKS[rank]}</text>` +
+  return `<text x="${f(x + slot)}" y="${base}" text-anchor="end"${len} ${bigText(rank, size)}` +
     `<use href="#gf-${s}" x="${f(sx)}" y="${f(sy)}" width="${suit}" height="${suit}"/>`;
 }
 
@@ -233,6 +262,7 @@ let installed = false;
 // Adds the hidden sprite of suit shapes and per-card art to the document. Safe to call more than once.
 export function installFaceSprite(doc = typeof document !== 'undefined' ? document : null) {
   if (!doc || installed || doc.getElementById('gf-sprite')) { installed = !!doc; return; }
+  measureBig(doc);
   let sym = '';
   for (const s of SUITS) sym += `<symbol id="gf-${s}" viewBox="0 0 100 100"><path d="${SUIT_PATHS[s]}"/></symbol>`;
   sym += `<symbol id="gf-aceS" viewBox="0 0 100 100">${ACE_SPADE}</symbol>`;
@@ -284,8 +314,8 @@ function fallBack(doc) {
   for (const el of doc.querySelectorAll('.gf-paint')) {
     const next = el.nextElementSibling, over = !!next && next.classList.contains('gf-over');
     const card = { suit: el.dataset.s, rank: +el.dataset.r };
-    // a code court takes the deck.webp patch, as with ?faces=code
-    if (over && next.classList.contains('gf-overc')) next.outerHTML = patchHTML(card, false);
+    // a code court has no small index to hide, so it takes the small patch, as with ?faces=code
+    if (over && !next.classList.contains('gf-overc')) next.outerHTML = patchHTML(card, true);
     el.outerHTML = codeHTML(card, { noIndex: over });
   }
 }
@@ -337,10 +367,11 @@ export function faceHTML(card, opts = {}) {
   if (simpleOn && card.rank <= 10) return simpleHTML(card);
   const painted = opts.painted !== false && PAINTED && paint !== 'fail';
   if (!simpleOn) return painted ? paintHTML(card.suit, card.rank) : codeHTML(card, opts);
-  // a Simple court: the cleaned cell and its small patch once courts-simple.webp is in, else the larger patch
+  // a Simple court: the cleaned cell and its small patch once courts-simple.webp is in, else the larger patch; a
+  // code court has no small index, so the small patch
   const cleaned = painted && clean === 'ok';
   const html = painted ? paintHTML(card.suit, card.rank, cleaned) : codeHTML(card, { ...opts, noIndex: true });
-  return html + patchHTML(card, cleaned);
+  return html + patchHTML(card, cleaned || !painted);
 }
 
 // Simple number card: plain stock inside its edge (#gf-edge), the large index top left and turned bottom right,
@@ -356,16 +387,16 @@ function simpleHTML(card) {
 // Simple court: the large index on a patch of stock over both corners of the court's own face. It sits beside the
 // face's .gf, so the atlas fallback (which swaps .gf-paint for a code face) can find and keep it. The top-left patch
 // and index shrink together (.gf-tl).
-//   cleaned (a courts-simple.webp cell, .gf-overc): the small CLEAN_PATCH shape for the rank, nothing more.
-//   otherwise (a deck.webp cell or a code court): the narrow or wide PATCH by the index's slot (wideSlot, as
-//   bigIndexArt), and the squeezed block (.gf-px) that fades in under the top-left patch while --ix is below 1.
-function patchHTML(card, cleaned) {
+//   small (a courts-simple.webp cell or a code court, .gf-overc): the CLEAN_PATCH shape for the rank, nothing more.
+//   otherwise (a deck.webp cell): the narrow or wide PATCH by the index's slot (wideSlot, as bigIndexArt), and the
+//   squeezed block (.gf-px) that fades in under the top-left patch while --ix is below 1.
+function patchHTML(card, small) {
   const s = card.suit, id = `gf-I-${s}${card.rank}`;
   const tone = s === 'H' || s === 'D' ? 'gf-sred' : 'gf-sblack';
-  const shape = cleaned ? `c${card.rank}` : wideSlot(card.rank) ? 'wide' : 'narrow';
+  const shape = small ? `c${card.rank}` : wideSlot(card.rank) ? 'wide' : 'narrow';
   const one = `<use href="#gf-patch-${shape}"/><use href="#${id}"/>`;
-  const px = cleaned ? '' : '<use class="gf-px" href="#gf-patch-squeezed"/>';
-  return `<svg class="gf-over${cleaned ? ' gf-overc' : ''} ${tone}" viewBox="0 0 100 140"><g class="gf-tl">${px}${one}</g>` +
+  const px = small ? '' : '<use class="gf-px" href="#gf-patch-squeezed"/>';
+  return `<svg class="gf-over${small ? ' gf-overc' : ''} ${tone}" viewBox="0 0 100 140"><g class="gf-tl">${px}${one}</g>` +
     `<g transform="rotate(180 50 70)">${one}</g></svg>`;
 }
 

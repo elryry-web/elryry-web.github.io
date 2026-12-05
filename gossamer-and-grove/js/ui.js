@@ -19,16 +19,29 @@ const BEAT = 160;      // ms between the cards that finish a run landing and the
 const FLIP_MS = 320;   // the turn, .card.flip in style.css
 const UNCOVER = 0.7;   // a card turns face up once the cards leaving it are this far through their flight
 // Face-up spacing in a column, against the card width: the painted index shows in 0.38. The Simple cards' one-line
-// index (faces.js BIG) is drawn from 3.7 to 26.4 down a 100-wide card (measured ink; only the Q's tail goes lower,
-// to 31.9), so SIMPLE_UP is 0.30: the index and a margin of about 3.6 units. When a Simple column squeezes, its
-// face-down cards go to their thin band first; then the face-up step shrinks, and each covered face-up card's
-// top-left index scales by the same ratio (--ix, css/cards.css), down to IX_MIN. A court's top-left patch scales
-// with it; the cleaned courts' corner is plain paper. Only a court still on deck.webp (or code-drawn) adds a block
+// index (faces.js BIG) is drawn from 3.7 to 26.5 down a 100-wide card (measured ink; the smaller court letters
+// end higher, the Q's tail at 26.1), so SIMPLE_UP is 0.30: the index and a margin of about 3.5 units. When a
+// Simple column squeezes, its face-down cards go to their thin band first; then the face-up step shrinks, and each
+// covered face-up card's top-left index scales by the same ratio (--ix, css/cards.css), down to IX_MIN. A court's
+// top-left patch scales with it; the cleaned and code courts' corner is plain paper. Only a court on deck.webp adds a block
 // (faces.js PATCH.squeezed, 39 units tall before scaling) that runs the full height of the strip, since the painted
 // pip beside it doesn't shrink.
 const UP = 0.38, SIMPLE_UP = 0.30, IX_MIN = 0.45;
 // A tall, narrow screen lays the columns out in two rows of five when that makes the cards at least this much wider.
 const TWO_GAIN = 1.3, PHONE_W = 500;
+// On a phone (short side under PHONE_W, so landscape too) every column's card stays EDGE px in from each side of
+// the screen (#table spans it), clear of Android's edge swipe for Back. The bottom row (taps only) isn't held to
+// it: in one row it stays under the columns, in two rows it keeps one row's places without the margin.
+const EDGE = 28;
+const isPhone = () => typeof screen !== 'undefined' && Math.min(screen.width, screen.height) < PHONE_W;
+// Narrows the gaps (and if need be the cards) so n columns of colW, their cards cw wide, span at most W less EDGE
+// each side; unchanged unless they reach past it or this isn't a phone. Returns [cw, colW].
+function edgeFit(W, n, cw, colW) {
+  const span = W - 2 * EDGE;
+  if (!isPhone() || (n - 1) * colW + cw <= span) return [cw, colW];
+  cw = Math.max(30, Math.min(cw, Math.floor(span / ((n - 1) / 0.92 + 1))));   // a card is at most 0.92 of a column
+  return [cw, Math.min(cw / 0.88, (span - cw) / (n - 1))];
+}
 
 export class Board {
   constructor(table, h) {
@@ -128,13 +141,13 @@ export class Board {
     this.render(true);
   }
 
+  // Two rows are weighed against, and keep the bottom row of, one row without the phone's edge margin.
   geometry() {
-    const g = this.oneRow();
-    return this.twoRows(g) || g;
+    return this.twoRows(this.oneRow(false)) || this.oneRow();
   }
 
-  // Ten columns in one row.
-  oneRow() {
+  // Ten columns in one row (edge: keep a phone's columns EDGE in from the sides).
+  oneRow(edge = true) {
     const W = this.table.clientWidth, H = this.table.clientHeight;
     const pad = Math.max(4, Math.round(W * 0.006));
     // wide screens keep side margins so the scene's trees show; the Fire (962 or 600 wide) gives them to the cards
@@ -148,6 +161,7 @@ export class Board {
     let cw = Math.min(colW * 0.92, chMax / 1.4, 170);
     cw = Math.max(30, Math.floor(cw));
     colW = Math.min(colW, cw / 0.88);
+    if (edge) [cw, colW] = edgeFit(W, 10, cw, colW);
     const ch = Math.round(cw * 1.4);
     const left = (W - colW * 10) / 2 + (colW - cw) / 2;
     const fw = Math.round(cw * fs), fh = Math.round(ch * fs);
@@ -177,8 +191,9 @@ export class Board {
     let cw = Math.floor(Math.min(colW * 0.92, fit, 170));
     // 25 face-up cards at the floor step (0.14 of the width; face-down bands are thinner), a pixel spare for rounding
     while (cw > 30 && Math.round(cw * 1.4) + 24 * cw * 0.14 + 1 > rowH) cw--;
-    if (cw < want && !force) return null;
     colW = Math.min(colW, cw / 0.88);
+    [cw, colW] = edgeFit(W, 5, cw, colW);
+    if (cw < want && !force) return null;
     const two = {
       cw1: g.cw, colW, left: (W - colW * 5) / 2 + (colW - cw) / 2,
       top: [top, bottom - rowH], bottom: [top + rowH, bottom],

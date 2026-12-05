@@ -1,6 +1,6 @@
 // Gossamer & Grove service worker: network first for everything, the cache only when offline.
 // A network-first worker never leaves the game stuck on an old version.
-const CACHE = 'gossamer-v22';
+const CACHE = 'gossamer-v23';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'css/cards.css',
   'js/main.js', 'js/taps.js', 'js/fx.js', 'js/engine.js', 'js/deal.js', 'js/ui.js', 'js/faces.js', 'js/art.js', 'js/stats.js', 'js/store.js',
