@@ -318,7 +318,10 @@ button { font: inherit; color: inherit; }
 /* ---- dialogs ----
    Every dialog, the notice and the Menu dropdown share the top bar's inlaid look: a cream gradient with a soft
    shadow, framed by --frame-panel (brown outer line, tan band, fine inner line, a curl in each corner). The
-   frame is the panel's own border-image, so it stays put while a long dialog scrolls inside it. Buttons in them
+   frame is the panel's own border-image, so it stays put while a long dialog scrolls inside it. The border is
+   transparent, so the gradient starts at the border box (background-origin) and runs once under frame and body
+   alike; left at the padding box it would tile, putting its dark end in the top band and its light start in the
+   bottom one. It stays put while a dialog scrolls (attachment scroll), like the frame. Buttons in them
    use the bar buttons' frame (--frame-btn); a picked choice swaps in --frame-on and a deeper gold, with a
    check badge. Headings are the bar's sans caps; body text stays in sentence case. */
 .modal {
@@ -329,7 +332,7 @@ button { font: inherit; color: inherit; }
 .modal.light { background: rgba(22, 15, 10, .25); }   /* the win dialog: the celebration shows around it */
 .modal[hidden], .notice[hidden] { display: none; }
 .panel, .notice, .menu {
-  background: linear-gradient(#fdf6e6, #f8eacd 60%, #f0dcb3); color: var(--ink);
+  background: linear-gradient(#fdf6e6, #f8eacd 60%, #f0dcb3); background-origin: border-box; color: var(--ink);
   border: 24px solid transparent; border-image: var(--frame-panel) 24 / 24px stretch; border-radius: 12px;
   box-shadow: 0 2px 6px rgba(40, 25, 10, .4), 0 8px 28px rgba(0, 0, 0, .4);
 }
