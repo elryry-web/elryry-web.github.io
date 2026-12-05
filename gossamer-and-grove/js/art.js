@@ -1,5 +1,5 @@
-// Seasons (table backgrounds) and card backs. Painted art listed in art/manifest.json wins; anything missing falls
-// back to the code-drawn scenes and patterns below.
+// Seasons (table backgrounds) and card backs. Painted art listed in art/manifest.json wins; a missing season falls
+// back to the code-drawn scene below, a missing back to a plain card in its colour (backImage).
 //
 // art/manifest.json:  { "seasons": { "winter": "season-winter.webp", ... },
 //                       "backs":   { "frost": "back-frost.webp", ... } }
@@ -35,7 +35,8 @@ export async function loadManifest() {
 const svgURL = svg => 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
 // Painted files as absolute URLs. A relative url() inside the --back-img custom property would resolve against
 // css/style.css (css/art/...), so build it from the page's own address, which also holds in a subfolder.
-const artURL = file => 'url("' + new URL('art/' + file, document.baseURI).href + '")';
+const artHref = file => new URL('art/' + file, document.baseURI).href;
+const artURL = file => 'url("' + artHref(file) + '")';
 const titleCase = s => s.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
 function rng(seed) {
@@ -276,7 +277,7 @@ export function listBacks() {
   for (const [name, v] of Object.entries(manifest.backs)) {
     const file = typeof v === 'string' ? v : v && v.file;
     if (!file) continue;
-    out.push({ name, label: (v && v.label) || titleCase(name), image: artURL(file), painted: true });
+    out.push({ name, label: (v && v.label) || titleCase(name), image: artURL(file), src: artHref(file), painted: true });
   }
   for (const b of CODE_BACKS) if (!manifest.backs[b.name]) out.push({ ...b, image: codeBackImage(b.name), painted: false });
   return out;
@@ -294,10 +295,35 @@ export function backColor(name) {
   return BACK_COLOR[b.name] || '#6b3a30';
 }
 
+// A painted back's fallback: a plain card in that back's own colour inside the cream frame, no pattern. It shows if
+// the file is missing, or for a moment before the file is decoded, and then reads as the same card.
+const plainCache = {};
+function plainBackImage(name) {
+  const col = BACK_COLOR[name] || '#6b3a30';
+  if (!plainCache[col]) plainCache[col] = svgURL(frame(col, '#f3e6c8', ''));
+  return plainCache[col];
+}
+
 export function backImage(name) {
   const b = listBacks().find(x => x.name === name) || listBacks()[0];
-  // a painted back sits over its fallback pattern, so a missing file still shows a back
-  return b.painted ? b.image + ', ' + codeBackImage(CODE_BACKS[0].name) : b.image;
+  // a painted back sits over its plain fallback, so a missing file still shows a back
+  return b.painted ? b.image + ', ' + plainBackImage(b.name) : b.image;
+}
+
+// Load and decode a painted back's file before cards show it, so a deal draws it from the first frame. Resolves
+// true once decoded, false if the file fails or `ms` passes first, so a missing file never holds the game up.
+// The Image objects stay here so the browser keeps the file in its memory cache; each call decodes again, because
+// a browser may drop the decoded copy while no face-down card is on screen (the end of a game).
+const backImgs = new Map();   // file URL -> Image
+export function backReady(name, ms = 1500) {
+  const b = listBacks().find(x => x.name === name) || listBacks()[0];
+  if (!b || !b.painted) return Promise.resolve(true);
+  let img = backImgs.get(b.src);
+  if (!img) { img = new Image(); img.src = b.src; backImgs.set(b.src, img); }
+  const loaded = img.decode ? img.decode()
+    : img.complete && img.naturalWidth ? Promise.resolve()
+    : new Promise((ok, no) => { img.addEventListener('load', ok, { once: true }); img.addEventListener('error', no, { once: true }); });
+  return Promise.race([loaded.then(() => true, () => false), new Promise(done => setTimeout(() => done(false), ms))]);
 }
 
 export function seasonImage(season, portrait = false) {

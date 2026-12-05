@@ -329,6 +329,8 @@ async function newGameDialog(first = false) {
     if (!ok) return;
     recordGame({ mode: game.state.mode, dealNo: game.dealNo, moves: game.state.moves, won: false });
   }
+  // decode the back again before the deal: after a won game no back was on screen, and a browser may have dropped it
+  await art.backReady(settings.back);
   startGame(choice.mode, choice.seed, choice.dealNo);
 }
 
@@ -427,9 +429,15 @@ function settingsDialog() {
         board.refaces();
       }
       store.save('settings', settings);
-      if (act === 'season' || act === 'back') {
+      const apply = () => {
         season = art.applyArt(settings);
         $('panel').querySelectorAll('[data-act="rows"] .ly').forEach(el => { el.outerHTML = layoutIcon(+el.parentNode.dataset.v); });
+      };
+      if (act === 'season') apply();
+      else if (act === 'back') {
+        // the cards change once the new back is decoded (its swatch here has usually loaded it already)
+        const v = settings.back;
+        art.backReady(v, 1000).then(() => { if (settings.back === v) apply(); });
       }
       $('panel').querySelectorAll(`[data-act="${act}"]`).forEach(x => x.classList.toggle('on', x === b));
     },
@@ -478,9 +486,13 @@ window.addEventListener('pagehide', () => { if (game) { syncClock(); saveGame();
 
 async function init() {
   installFaceSprite();       // card-face shapes, and the court images start loading
-  // the index font too (at most 1.5s), so the first cards drawn are already in it
-  await Promise.all([loadLibrary(), art.loadManifest(), fontReady()]);
-  if (!settings.back || !art.listBacks().some(b => b.name === settings.back)) settings.back = art.defaultBack();
+  // the index font too (at most 1.5s), so the first cards drawn are already in it, and the painted back decoded
+  // (at most 1.5s), so the opening deal shows it from the first frame
+  const backed = art.loadManifest().then(() => {
+    if (!settings.back || !art.listBacks().some(b => b.name === settings.back)) settings.back = art.defaultBack();
+    return art.backReady(settings.back);
+  });
+  await Promise.all([loadLibrary(), backed, fontReady()]);
   season = art.applyArt(settings);
   if (!restoreGame()) {
     const mode = MODES.includes(settings.mode) ? settings.mode : 1;
