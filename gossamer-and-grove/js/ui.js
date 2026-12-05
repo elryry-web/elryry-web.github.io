@@ -260,6 +260,18 @@ export class Board {
       }
     }
 
+    // when the card flying onto each column place lands ('c0:5' is the sixth card of column 0): the card under it
+    // waits for that to take its .under band (a run dropped back on the card it was lifted off, or undone onto it)
+    const lands = {};
+    if (!instant) {
+      for (const p of spots) {
+        const key = Math.round(p.x) + ',' + Math.round(p.y) + ',' + p.sc;
+        if (p.pile[0] === 'c' && this.pos[p.c.id] !== key && (this.where[p.c.id] !== p.pile || this.pos[p.c.id] === '')) {
+          lands[p.pile + ':' + p.i] = (p.delay || 0) + (p.dur || MOVE_MS);
+        }
+      }
+    }
+
     const now = performance.now();
     const fly = [];
     let last = 0, landEnd = 0, seqEnd = 0;
@@ -301,13 +313,16 @@ export class Board {
       if (!instant && c.up && !el._up) seqEnd = Math.max(seqEnd, at + FLIP_MS);
       this.turn(el, !!c.up, at);
       // a face-down card in a column is covered but for a strip, which shows a patterned band of its back
-      // (.under in style.css); one flying in from elsewhere shows its whole back until it lands
+      // (.under in style.css); one flying in from elsewhere shows its whole back until it lands, and one showing its
+      // whole back (a run lifted off it) keeps it until the card coming onto it lands
       clearTimeout(el._underT);
       const under = !c.up && p.pile[0] === 'c';
+      const covered = under && !el.classList.contains('under') && lands[p.pile + ':' + (p.i + 1)];
       if (under && moving && crossing) {
         el.classList.remove('under');
         el._underT = setTimeout(() => el.classList.add('under'), delay + dur);
-      } else el.classList.toggle('under', under);
+      } else if (covered) el._underT = setTimeout(() => el.classList.add('under'), covered);
+      else el.classList.toggle('under', under);
       // still in the air from an earlier move: keep it raised until it lands; waiting to leave: keep its place
       // in the pile it is leaving until it is raised
       const waiting = moving && crossing && delay > 0;
@@ -477,6 +492,14 @@ export class Board {
       d.active = true;
       this.clearHint();
       const col = this.h.getState().tableau[d.at.col];
+      // the face-down card the run lifts off is uncovered while it is up: it shows its whole back, without the
+      // .under band and edge; render() gives them back when the run lands on it again
+      const below = col[d.at.index - 1];
+      if (below && !below.up) {
+        const el = this.cards[below.id];
+        clearTimeout(el._underT);
+        el.classList.remove('under');
+      }
       d.els = col.slice(d.at.index).map((c, k) => {
         const el = this.cards[c.id];
         const [x, y] = this.pos[c.id].split(',').map(Number);
