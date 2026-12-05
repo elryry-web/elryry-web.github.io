@@ -21,7 +21,9 @@ const UNCOVER = 0.7;   // a card turns face up once the cards leaving it are thi
 // index (faces.js BIG) is drawn from 3.7 to 26.4 down a 100-wide card (measured ink; only the Q's tail goes lower,
 // to 31.9), so SIMPLE_UP is 0.30: the index and a margin of about 3.6 units. When a Simple column squeezes, its
 // face-down cards go to their thin band first; then the face-up step shrinks, and each covered face-up card's
-// top-left index scales by the same ratio (--ix, css/cards.css), down to IX_MIN.
+// top-left index scales by the same ratio (--ix, css/cards.css), down to IX_MIN. A court's top-left patch scales
+// with it and then adds a block (faces.js PATCH.squeezed, 39 units tall before scaling) that runs the full height of
+// the strip, since the painted pip beside it doesn't shrink.
 const UP = 0.38, SIMPLE_UP = 0.30, IX_MIN = 0.45;
 
 export class Board {

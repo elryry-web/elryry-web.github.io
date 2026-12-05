@@ -22,7 +22,7 @@
 // Knoll's Vector Playing Cards (CC0), rasterised to art/courts/<rank><suit>.webp (e.g. ks.webp) with the source's
 // large corner pips removed. The image fills FRAME, nearly the full card, except a notch in the upper-left and
 // lower-right corners where our corner index sits on plain paper; one clip path cuts both the image and the
-// placeholder under it, and a single rule follows the notched outline. The placeholder (rank letter over a band of
+// placeholder under it, and a single rule follows the notched outline (a Simple court has no notch). The placeholder (rank letter over a band of
 // trim, drawn in code) shows only if the image fails to load. opts.court overrides the image URL; opts.court ===
 // false draws the placeholder alone.
 
@@ -45,6 +45,8 @@ const COURT_OUTLINE = (() => {
   const { x0, x1, y0, y1, nx, ny } = FRAME;
   return `M${nx} ${y0}H${x1}V${140 - ny}H${100 - nx}V${y1}H${x0}V${ny}H${nx}Z`;
 })();
+// The same frame without the notches, for a Simple court (its patch covers the corners).
+const COURT_BOX = `M${FRAME.x0} ${FRAME.y0}H${FRAME.x1}V${FRAME.y1}H${FRAME.x0}Z`;
 
 // Court images by suit and rank, resolved against this module so any page (the game, design sheets) finds them.
 const COURT_KEY = { 11: 'j', 12: 'q', 13: 'k' };
@@ -86,7 +88,7 @@ function aceArt(s) {
 }
 
 // The frame: a single dark rule along the notched outline, as on the source cards.
-const frameArt = () => `<path d="${COURT_OUTLINE}" fill="none" stroke="#2b2622" stroke-width=".85"/>`;
+const frameArt = (d = COURT_OUTLINE) => `<path d="${d}" fill="none" stroke="#2b2622" stroke-width=".85"/>`;
 
 // Placeholder half figure, shown only when the court image fails to load. Drawn in the top half and turned for the
 // bottom: the rank letter, large and centred in the lower part, above a band of costume trim near the middle
@@ -154,28 +156,45 @@ function indexArt(s, rank) {
 const BIG = { x: 4.5, size: 33, base: 26, capH: 21.8, gap: 1.5, suit: 16 };
 const SLOT = { narrow: 16.5, wide: 28 };
 const BIG_W = { 1: 23, 10: 28, 11: 16.5, 12: 25, 13: 25.5 };       // the rest (2 to 9) are 16.5
-// The patch is an L: a band wide enough for the wide slot and its suit (to 50, plus a margin of 3), and below it a
-// narrower part that covers the painted court's own index and pip (to about 37 down) and the code court's notch (28.5 x 43.5).
-export const PATCH = { w: 53, h: 31, lw: 36, lh: 45 };
+// 2 to 9 and J take the narrow slot; 10, A, Q and K the wide one. The index and the court patch both use this.
+const wideSlot = rank => !((rank >= 2 && rank <= 9) || rank === 11);
+// The court patch, sized from measured ink (Times bold; card units). It must hold the big index with a margin of
+// about 2 on its right and below, and hide the painted court's own corner index with about 1.5 to spare. That
+// small index is a letter and suit (to 15 across, 35.5 down) and a larger pip beside them (to 34.5 across, 37
+// down), the same in all 12 atlas cells and in both corners.
+//   wide (Q, K): a band for the suit (to 49.6 across, 22.6 down) and, below it, a leg over the painted pip, which
+//     also holds the rank (to 32.9 across, 26.5 down, the Q's tail 32).
+//   narrow (J): the suit ends at 38.1, only 3.5 past the leg, so the band and leg are one block.
+//   squeezed: a covered card in a squeezed column scales its top-left patch down (--ix), but the painted pip
+//     beside it does not shrink, so the top of the pip would show in the strip right of the smaller patch. There
+//     the top-left patch also shows this block, as wide as the old band and taller than any strip that shows.
+// The code-drawn court under Simple has no notch (codeHTML), so it needs nothing more.
+export const PATCH = {
+  wide: { w: 51.5, h: 24.5, lw: 36.5, lh: 39 },
+  narrow: { w: 40, h: 39 },
+  squeezed: { w: 53, h: 39 },
+};
 let simple = false;
 export const isSimple = () => simple;
 export function setSimple(on) { simple = !!on; }
 
 function bigIndexArt(s, rank) {
   const { x, size, base, capH, gap, suit } = BIG;
-  const w = BIG_W[rank] || 16.5, slot = (rank >= 2 && rank <= 9) || rank === 11 ? SLOT.narrow : SLOT.wide;
+  const w = BIG_W[rank] || 16.5, slot = wideSlot(rank) ? SLOT.wide : SLOT.narrow;
   const sx = x + slot + gap, sy = base - capH / 2 - suit / 2;
   return `<text x="${f(x + slot)}" y="${base}" text-anchor="end" font-family="${SERIF}" font-weight="700" font-size="${size}" textLength="${w}" lengthAdjust="spacingAndGlyphs">${RANKS[rank]}</text>` +
     `<use href="#gf-${s}" x="${f(sx)}" y="${f(sy)}" width="${suit}" height="${suit}"/>`;
 }
 
-// The court's corner patch: card stock inset just inside the painted edge, the outer corner following the card's
-// rounded corner, no outline. It is filled with #gf-stock, the number cards' shading in card units, so each point of
-// the patch is the colour a Simple number card has there.
-function patchArt() {
-  const i = 1.1, r = 6.9, ri = 5, rc = 4, { w, h, lw, lh } = PATCH;
-  const inner = `V${h - ri}A${ri} ${ri} 0 0 1 ${w - ri} ${h}H${lw + rc}A${rc} ${rc} 0 0 0 ${lw} ${h + rc}` +
-    `V${lh - ri}A${ri} ${ri} 0 0 1 ${lw - ri} ${lh}H${i}`;
+// A court's corner patch (one shape of PATCH): card stock inset just inside the painted edge, the outer corner
+// following the card's rounded corner, no outline. An L (band w x h, leg lw x lh) or, without lw, a block w x h;
+// the inner corners are rounded (ri convex, rc where the band meets the leg). It is filled with #gf-stock, the
+// number cards' shading in card units, so each point of the patch is the colour a Simple number card has there.
+function patchArt({ w, h, lw, lh }) {
+  const i = 1.1, r = 6.9, ri = 5, rc = 4;
+  const inner = lw === undefined ? `V${h - ri}A${ri} ${ri} 0 0 1 ${w - ri} ${h}H${i}`
+    : `V${h - ri}A${ri} ${ri} 0 0 1 ${w - ri} ${h}H${lw + rc}A${rc} ${rc} 0 0 0 ${lw} ${h + rc}` +
+      `V${lh - ri}A${ri} ${ri} 0 0 1 ${lw - ri} ${lh}H${i}`;
   return `<path d="M${i} ${i + r}A${r} ${r} 0 0 1 ${i + r} ${i}H${w}${inner}Z" fill="url(#gf-stock)"/>`;
 }
 
@@ -210,10 +229,13 @@ export function installFaceSprite(doc = typeof document !== 'undefined' ? docume
     for (let r = 1; r <= 13; r++) sym += `<symbol id="gf-i-${s}${r}" viewBox="0 0 100 140">${indexArt(s, r)}</symbol>`;
     for (let r = 1; r <= 13; r++) sym += `<symbol id="gf-I-${s}${r}" viewBox="0 0 100 140">${bigIndexArt(s, r)}</symbol>`;
   }
-  sym += `<defs>${STOCK}</defs><symbol id="gf-patch" viewBox="0 0 100 140">${patchArt()}</symbol>`;
+  sym += `<defs>${STOCK}</defs>`;
+  for (const [k, p] of Object.entries(PATCH)) sym += `<symbol id="gf-patch-${k}" viewBox="0 0 100 140">${patchArt(p)}</symbol>`;
   sym += `<symbol id="gf-edge" viewBox="0 0 100 140">${edgeArt()}</symbol>`;
   sym += `<symbol id="gf-fr" viewBox="0 0 100 140">${frameArt()}</symbol>` +
-    `<clipPath id="gf-cclip" clipPathUnits="userSpaceOnUse"><path d="${COURT_OUTLINE}"/></clipPath>`;
+    `<clipPath id="gf-cclip" clipPathUnits="userSpaceOnUse"><path d="${COURT_OUTLINE}"/></clipPath>` +
+    `<symbol id="gf-fr-r" viewBox="0 0 100 140">${frameArt(COURT_BOX)}</symbol>` +
+    `<clipPath id="gf-cclip-r" clipPathUnits="userSpaceOnUse"><path d="${COURT_BOX}"/></clipPath>`;
   const wrap = doc.createElement('div');
   wrap.innerHTML = `<svg id="gf-sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" ` +
     `style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">${sym}</svg>`;
@@ -281,17 +303,20 @@ function simpleHTML(card) {
     `<use href="#${id}" transform="rotate(180 50 70)"/><use href="#gf-${s}" x="27" y="50" width="46" height="46"/></svg></div>`;
 }
 
-// Simple court: the large index on a patch of stock over both corners of the court's own face. It sits beside the
-// face's .gf, so the atlas fallback (which swaps .gf-paint for a code face) leaves it in place. The top-left patch
-// and index shrink together (.gf-tl).
+// Simple court: the large index on a patch of stock over both corners of the court's own face, the narrow or wide
+// patch by the index's slot (wideSlot, as bigIndexArt). It sits beside the face's .gf, so the atlas fallback (which
+// swaps .gf-paint for a code face) leaves it in place. The top-left patch and index shrink together (.gf-tl), and
+// there the squeezed block (.gf-px) fades in under the patch while --ix is below 1 (css/cards.css).
 function patchHTML(card) {
   const s = card.suit, id = `gf-I-${s}${card.rank}`;
   const tone = s === 'H' || s === 'D' ? 'gf-sred' : 'gf-sblack';
-  const one = `<use href="#gf-patch"/><use href="#${id}"/>`;
-  return `<svg class="gf-over ${tone}" viewBox="0 0 100 140"><g class="gf-tl">${one}</g><g transform="rotate(180 50 70)">${one}</g></svg>`;
+  const one = `<use href="#gf-patch-${wideSlot(card.rank) ? 'wide' : 'narrow'}"/><use href="#${id}"/>`;
+  return `<svg class="gf-over ${tone}" viewBox="0 0 100 140"><g class="gf-tl"><use class="gf-px" href="#gf-patch-squeezed"/>${one}</g>` +
+    `<g transform="rotate(180 50 70)">${one}</g></svg>`;
 }
 
-// opts.noIndex leaves out the small corner indexes (a Simple court, whose patch covers the corners).
+// opts.noIndex leaves out the small corner indexes (a Simple court, whose patch covers the corners). A court then
+// has no notch either: its frame and clip are the plain rectangle, and the image's own corner is blank paper.
 function codeHTML(card, opts) {
   const s = card.suit, rank = card.rank;
   const red = s === 'H' || s === 'D';
@@ -303,8 +328,9 @@ function codeHTML(card, opts) {
     const { x0, x1, y0, y1 } = FRAME;
     const src = opts.court === false ? '' : esc(opts.court || courtURL(s, rank));
     const img = src ? `<image href="${src}" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" preserveAspectRatio="none"/>` : '';
-    html += `<svg class="gf-art" viewBox="0 0 100 140"><g clip-path="url(#gf-cclip)"><use href="#gf-${s}${rank}"/>${img}</g>` +
-      `<use href="#gf-fr"/>${ix}</svg>`;
+    const box = opts.noIndex ? '-r' : '';
+    html += `<svg class="gf-art" viewBox="0 0 100 140"><g clip-path="url(#gf-cclip${box})"><use href="#gf-${s}${rank}"/>${img}</g>` +
+      `<use href="#gf-fr${box}"/>${ix}</svg>`;
   } else {
     html += `<svg class="gf-art" viewBox="0 0 100 140"><use href="#gf-${s}${rank}"/>${ix}</svg>`;
   }
