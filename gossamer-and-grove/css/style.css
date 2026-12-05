@@ -148,9 +148,19 @@ button { font: inherit; color: inherit; }
   .actions { flex: 1 1 100%; }
   .actions .pbtn { flex: 1 1 0; padding: 0 6px; }
 }
+/* Phones: no sprig, and the plaque's text shrinks with the width so it always clears the 34px scroll ends, even
+   with "Moves 999" and a 10-hour clock. From 360px (title 13, stats 12, labels 10, no letter-spacing) it grows
+   linearly to the usual sizes at 490px (17, 14, 14, .03em). */
+@media (max-width: 519.98px) {
+  .orn { display: none; }
+  .plaque { gap: clamp(4px, 4.62vw - 12.6px, 10px); padding: 0 34px; }
+  .title, .stat, .stat b { letter-spacing: clamp(0px, .385vw - 1.385px, .5px); }
+  .title { font-size: clamp(13px, 3.08vw + 1.9px, 17px); }
+  .stat { font-size: clamp(12px, 1.54vw + 6.46px, 14px); }
+  .stat .lbl { font-size: clamp(10px, 3.08vw - 1.08px, 14px); }
+}
 @media (max-width: 430px) {
-  .orn, .pbtn span { display: none; }
-  .title { font-size: 15px; }
+  .pbtn span { display: none; }
 }
 
 /* ---- table and cards ---- */
