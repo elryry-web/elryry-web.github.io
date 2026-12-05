@@ -20,6 +20,12 @@
   background-size: 1300% 400%;
   background-repeat: no-repeat;
 }
+/* A Simple court once art/cards/courts-simple.webp has loaded: the same courts with their small corner indexes
+   painted out, 3 columns J, Q, K by the same 4 rows (faces.js loads it only with Simple on). */
+.card > .face > .gf-paint.gf-clean, .fc > .gf-paint.gf-clean {
+  background-image: url(../art/cards/courts-simple.webp);
+  background-size: 300% 400%;
+}
 
 /* Code-drawn faces (the fallback, or ?faces=code): the art and both corner indexes are one SVG in card units, so
    they scale with the card. Ivory paper with a gentle patina (on .face above) inside a thin warm rule. */
@@ -50,8 +56,9 @@
 /* The top-left index (and a court's patch) shrinks from the card's corner when a squeezed column shows less of the
    card than the index needs. ui.js sets --ix (0.45 to 1) on each covered face-up card in a Simple column. */
 .gf-tl { transform: scale(var(--ix, 1)); transform-origin: 0 0; transition: transform .22s ease-out; }
-/* A court's squeezed block (faces.js PATCH.squeezed): shown only while --ix is below 1, where the shrunken patch
-   would let the top of the painted pip show beside it. Fully shown by --ix 0.975. */
+/* A court's squeezed block (faces.js PATCH.squeezed), only on a deck.webp or code court (the cleaned courts have
+   no painted pip): shown only while --ix is below 1, where the shrunken patch would let the top of the painted pip
+   show beside it. Fully shown by --ix 0.975. */
 .gf-px { opacity: calc((1 - var(--ix, 1)) * 40); transition: opacity .22s ease-out; }
 .noanim .gf-tl, .card.dragging .gf-tl, .noanim .gf-px, .card.dragging .gf-px { transition: none; }
 .gf-sred { color: #b5392f; }

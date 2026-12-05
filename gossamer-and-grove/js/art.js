@@ -4,6 +4,8 @@
 // art/manifest.json:  { "seasons": { "winter": "season-winter.webp", ... },
 //                       "backs":   { "frost": "back-frost.webp", ... } }
 // A back may also be { "file": "back-frost.webp", "label": "Frost" }; otherwise the label comes from the name.
+// The card faces' atlases (art/cards/deck.webp, and courts-simple.webp for Simple courts) are not listed here:
+// js/faces.js loads them and handles their fallbacks.
 
 export const SEASONS = ['spring', 'summer', 'fall', 'winter'];
 export const SEASON_LABEL = { auto: 'Automatic', spring: 'Spring', summer: 'Summer', fall: 'Fall', winter: 'Winter' };

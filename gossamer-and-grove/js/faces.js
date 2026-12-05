@@ -10,7 +10,10 @@
 //
 // Simple cards (setSimple(true), from Settings): A to 10 become plain stock with a large index and one big pip;
 // J, Q and K keep their face, painted or code-drawn, with the large index on a patch of that stock over each
-// corner. Both work with either deck. See BIG below.
+// corner. Both work with either deck. See BIG below. A painted Simple court comes from art/cards/courts-simple.webp
+// (the 12 courts with their small corner indexes painted out by tools/make-simple-courts.py: 3 columns J, Q, K by
+// the same 4 rows), fetched only once Simple is on; until it loads, or if it fails, the court is its deck.webp cell
+// under the larger patch that hides the small index.
 //
 // Code-drawn faces (the fallback):
 // faceHTML(card, opts) returns the inner HTML of a card's <div class="face">. Everything drawn in SVG comes from a
@@ -152,23 +155,34 @@ function indexArt(s, rank) {
 // column the suits of each group make a straight line (an ace's, Q's or K's lines up with a 10's, a J's with a
 // 9's). A number card (A to 10) is plain stock with that index in two corners and one
 // pip half the card wide, inside a thin edge (EDGE); a court keeps its face (painted or code-drawn) with the index
-// on a patch of the same stock over each corner (PATCH).
+// on a patch of the same stock over each corner (CLEAN_PATCH on the cleaned courts, PATCH otherwise).
 const BIG = { x: 4.5, size: 33, base: 26, capH: 21.8, gap: 1.5, suit: 16 };
 const SLOT = { narrow: 16.5, wide: 28 };
 const BIG_W = { 1: 23, 10: 28, 11: 16.5, 12: 25, 13: 25.5 };       // the rest (2 to 9) are 16.5
 // 2 to 9 and J take the narrow slot; 10, A, Q and K the wide one. The index and the court patch both use this.
 const wideSlot = rank => !((rank >= 2 && rank <= 9) || rank === 11);
-// The court patch, sized from measured ink (Times bold; card units). It must hold the big index with a margin of
-// about 2 on its right and below, and hide the painted court's own corner index with about 1.5 to spare. That
-// small index is a letter and suit (to 15 across, 35.5 down) and a larger pip beside them (to 34.5 across, 37
-// down), the same in all 12 atlas cells and in both corners.
-//   wide (Q, K): a band for the suit (to 49.6 across, 22.6 down) and, below it, a leg over the painted pip, which
-//     also holds the rank (to 32.9 across, 26.5 down, the Q's tail 32).
+// The court patches, sized from measured ink (Times bold; card units). Each holds the big index with a margin of
+// about 2 on its right and below. Its ink: the suit to 49.6 across in the wide slot (38.1 in the narrow one) and
+// 22.6 down; the J to 20.9 across and 26.5 down, the K to 32.9 and 26, the Q to 31.4 and its tail to 32.
+// CLEAN_PATCH, on the cleaned courts (courts-simple.webp, no small index under it), one shape per rank:
+//   J: one 40 x 28.5 block (the rank sits only 4 below the suit, too small a step to show).
+//   K: one 51.5 x 28.5 block, for the same reason.
+//   Q: a 51.5 x 24.5 band for the suit and a 33.5 x 34 leg below it for the rank and its tail.
+// In a squeezed column the top-left patch shrinks with its index (--ix); the corner it uncovers is plain paper.
+// PATCH, on a deck.webp court (the cleaned atlas not loaded, or failed) and on a code-drawn court, must also hide
+// the painted court's own corner index with about 1.5 to spare: a letter and suit (to 15 across, 35.5 down) and a
+// larger pip beside them (to 34.5 across, 37 down), the same in all 12 atlas cells and in both corners.
+//   wide (Q, K): a band for the suit and, below it, a leg over the painted pip, which also holds the rank.
 //   narrow (J): the suit ends at 38.1, only 3.5 past the leg, so the band and leg are one block.
 //   squeezed: a covered card in a squeezed column scales its top-left patch down (--ix), but the painted pip
 //     beside it does not shrink, so the top of the pip would show in the strip right of the smaller patch. There
-//     the top-left patch also shows this block, as wide as the old band and taller than any strip that shows.
+//     the top-left patch also shows this block (.gf-px), as wide as the old band and taller than any strip shows.
 // The code-drawn court under Simple has no notch (codeHTML), so it needs nothing more.
+export const CLEAN_PATCH = {
+  11: { w: 40, h: 28.5 },
+  12: { w: 51.5, h: 24.5, lw: 33.5, lh: 34 },
+  13: { w: 51.5, h: 28.5 },
+};
 export const PATCH = {
   wide: { w: 51.5, h: 24.5, lw: 36.5, lh: 39 },
   narrow: { w: 40, h: 39 },
@@ -176,7 +190,7 @@ export const PATCH = {
 };
 let simple = false;
 export const isSimple = () => simple;
-export function setSimple(on) { simple = !!on; }
+export function setSimple(on) { simple = !!on; if (simple) loadClean(); }
 
 function bigIndexArt(s, rank) {
   const { x, size, base, capH, gap, suit } = BIG;
@@ -231,6 +245,7 @@ export function installFaceSprite(doc = typeof document !== 'undefined' ? docume
   }
   sym += `<defs>${STOCK}</defs>`;
   for (const [k, p] of Object.entries(PATCH)) sym += `<symbol id="gf-patch-${k}" viewBox="0 0 100 140">${patchArt(p)}</symbol>`;
+  for (const [k, p] of Object.entries(CLEAN_PATCH)) sym += `<symbol id="gf-patch-c${k}" viewBox="0 0 100 140">${patchArt(p)}</symbol>`;
   sym += `<symbol id="gf-edge" viewBox="0 0 100 140">${edgeArt()}</symbol>`;
   sym += `<symbol id="gf-fr" viewBox="0 0 100 140">${frameArt()}</symbol>` +
     `<clipPath id="gf-cclip" clipPathUnits="userSpaceOnUse"><path d="${COURT_OUTLINE}"/></clipPath>` +
@@ -267,15 +282,46 @@ function fallBack(doc) {
   paint = 'fail';
   console.warn('Gossamer & Grove: art/cards/deck.webp failed to load; drawing the card faces in code.');
   for (const el of doc.querySelectorAll('.gf-paint')) {
-    const over = el.nextElementSibling && el.nextElementSibling.classList.contains('gf-over');
-    el.outerHTML = codeHTML({ suit: el.dataset.s, rank: +el.dataset.r }, { noIndex: over });
+    const next = el.nextElementSibling, over = !!next && next.classList.contains('gf-over');
+    const card = { suit: el.dataset.s, rank: +el.dataset.r };
+    // a code court takes the deck.webp patch, as with ?faces=code
+    if (over && next.classList.contains('gf-overc')) next.outerHTML = patchHTML(card, false);
+    el.outerHTML = codeHTML(card, { noIndex: over });
   }
 }
 
-function paintHTML(s, rank) {
-  const x = f((rank - 1) * 100 / 12), y = f(ATLAS_ROW[s] * 100 / 3);
-  // The image itself is set in css/cards.css (the same file as DECK_URL), so each card carries only its position.
-  return `<div class="gf gf-paint" data-s="${s}" data-r="${rank}" style="background-position:${x}% ${y}%"></div>`;
+// The cleaned courts for Simple cards (tools/make-simple-courts.py): fetched the first time Simple is on (or a
+// Settings preview asks for it). clean is 'idle', then 'pending' until it loads ('ok') or fails ('fail'). A court
+// drawn before then is its deck.webp cell under the PATCH shapes; once the file loads, every such court in the
+// document is redrawn from it. A failure leaves them as they are.
+export const COURTS_URL = new URL('../art/cards/courts-simple.webp', import.meta.url).href;
+let clean = 'idle';
+function loadClean(doc = typeof document !== 'undefined' ? document : null) {
+  if (clean !== 'idle' || !PAINTED || !doc || typeof Image === 'undefined') return;
+  clean = 'pending';
+  const img = new Image(); img.decoding = 'async';
+  img.onload = () => { clean = 'ok'; if (paint !== 'fail') upgrade(doc); };
+  img.onerror = () => {
+    clean = 'fail';
+    console.warn('Gossamer & Grove: art/cards/courts-simple.webp failed to load; Simple courts keep the larger patch.');
+  };
+  img.src = COURTS_URL; preload.push(img);
+}
+function upgrade(doc) {
+  for (const over of doc.querySelectorAll('.gf-paint:not(.gf-clean) + .gf-over')) {
+    const el = over.previousElementSibling, card = { suit: el.dataset.s, rank: +el.dataset.r };
+    over.outerHTML = patchHTML(card, true);
+    el.outerHTML = paintHTML(card.suit, card.rank, true);
+  }
+}
+
+// One atlas cell as a background. The images themselves are set in css/cards.css (the same folder as DECK_URL and
+// COURTS_URL), so each card carries only its position: deck.webp is 13 x 4 cells, courts-simple.webp (.gf-clean)
+// 3 x 4.
+function paintHTML(s, rank, cleaned = false) {
+  const x = cleaned ? (rank - 11) * 50 : f((rank - 1) * 100 / 12), y = f(ATLAS_ROW[s] * 100 / 3);
+  return `<div class="gf gf-paint${cleaned ? ' gf-clean' : ''}" data-s="${s}" data-r="${rank}" ` +
+    `style="background-position:${x}% ${y}%"></div>`;
 }
 
 const esc = u => String(u).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -287,10 +333,14 @@ const esc = u => String(u).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replac
 export function faceHTML(card, opts = {}) {
   if (!installed) installFaceSprite();
   const simpleOn = opts.simple === undefined ? simple : opts.simple;
+  if (simpleOn) loadClean();
   if (simpleOn && card.rank <= 10) return simpleHTML(card);
-  const html = opts.painted !== false && PAINTED && paint !== 'fail' ? paintHTML(card.suit, card.rank)
-    : codeHTML(card, simpleOn ? { ...opts, noIndex: true } : opts);
-  return simpleOn ? html + patchHTML(card) : html;
+  const painted = opts.painted !== false && PAINTED && paint !== 'fail';
+  if (!simpleOn) return painted ? paintHTML(card.suit, card.rank) : codeHTML(card, opts);
+  // a Simple court: the cleaned cell and its small patch once courts-simple.webp is in, else the larger patch
+  const cleaned = painted && clean === 'ok';
+  const html = painted ? paintHTML(card.suit, card.rank, cleaned) : codeHTML(card, { ...opts, noIndex: true });
+  return html + patchHTML(card, cleaned);
 }
 
 // Simple number card: plain stock inside its edge (#gf-edge), the large index top left and turned bottom right,
@@ -303,15 +353,19 @@ function simpleHTML(card) {
     `<use href="#${id}" transform="rotate(180 50 70)"/><use href="#gf-${s}" x="27" y="50" width="46" height="46"/></svg></div>`;
 }
 
-// Simple court: the large index on a patch of stock over both corners of the court's own face, the narrow or wide
-// patch by the index's slot (wideSlot, as bigIndexArt). It sits beside the face's .gf, so the atlas fallback (which
-// swaps .gf-paint for a code face) leaves it in place. The top-left patch and index shrink together (.gf-tl), and
-// there the squeezed block (.gf-px) fades in under the patch while --ix is below 1 (css/cards.css).
-function patchHTML(card) {
+// Simple court: the large index on a patch of stock over both corners of the court's own face. It sits beside the
+// face's .gf, so the atlas fallback (which swaps .gf-paint for a code face) can find and keep it. The top-left patch
+// and index shrink together (.gf-tl).
+//   cleaned (a courts-simple.webp cell, .gf-overc): the small CLEAN_PATCH shape for the rank, nothing more.
+//   otherwise (a deck.webp cell or a code court): the narrow or wide PATCH by the index's slot (wideSlot, as
+//   bigIndexArt), and the squeezed block (.gf-px) that fades in under the top-left patch while --ix is below 1.
+function patchHTML(card, cleaned) {
   const s = card.suit, id = `gf-I-${s}${card.rank}`;
   const tone = s === 'H' || s === 'D' ? 'gf-sred' : 'gf-sblack';
-  const one = `<use href="#gf-patch-${wideSlot(card.rank) ? 'wide' : 'narrow'}"/><use href="#${id}"/>`;
-  return `<svg class="gf-over ${tone}" viewBox="0 0 100 140"><g class="gf-tl"><use class="gf-px" href="#gf-patch-squeezed"/>${one}</g>` +
+  const shape = cleaned ? `c${card.rank}` : wideSlot(card.rank) ? 'wide' : 'narrow';
+  const one = `<use href="#gf-patch-${shape}"/><use href="#${id}"/>`;
+  const px = cleaned ? '' : '<use class="gf-px" href="#gf-patch-squeezed"/>';
+  return `<svg class="gf-over${cleaned ? ' gf-overc' : ''} ${tone}" viewBox="0 0 100 140"><g class="gf-tl">${px}${one}</g>` +
     `<g transform="rotate(180 50 70)">${one}</g></svg>`;
 }
 
