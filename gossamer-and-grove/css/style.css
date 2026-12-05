@@ -243,20 +243,12 @@ button { font: inherit; color: inherit; }
   border: 1px solid rgba(255, 250, 235, .9);
   box-shadow: 0 1px 2px rgba(30, 20, 10, .35);
 }
-/* A face-down card under others in a column (ui.js adds .under) shows only its top strip. That strip shows a band
-   from the patterned middle of the back instead of its plain border, and casts a shadow up onto the card above so
-   each strip stands apart from the next. */
+/* A face-down card under others in a column (ui.js adds .under) shows only its top strip: the real top of its own
+   back, border and all, so it looks the same tucked or uncovered. A dark edge, a pale inset ring and a shadow cast up
+   onto the card above set each strip apart from the next. */
 .card.under > .back {
   border-color: rgba(70, 48, 26, .75);
   box-shadow: 0 -1px 2px rgba(25, 15, 8, .5), inset 0 0 0 1px rgba(255, 250, 235, .55);
-}
-.card.under > .back::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 11%;
-  border-radius: calc(var(--cw) * .08 - 1px) calc(var(--cw) * .08 - 1px) 0 0;
-  background-color: #45506f; background-image: var(--back-img); background-repeat: no-repeat;
-  background-size: var(--cw) var(--ch);
-  background-position: -1px calc(var(--ch) * -.3);
-  box-shadow: inset 0 0 0 1px rgba(255, 250, 235, .55);
 }
 .card.up .back, .card:not(.up) .face { display: none; }
 /* Turning face up (ui.js turn()): back and face both show and turn together on the vertical axis, each hidden while
