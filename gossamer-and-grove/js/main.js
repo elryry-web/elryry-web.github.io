@@ -2,7 +2,7 @@
 import * as E from './engine.js';
 import * as store from './store.js';
 import * as art from './art.js';
-import { Board, isPhone } from './ui.js';
+import { Board, isPhone, tableGeometry, UP } from './ui.js';
 import { celebrate, endCelebration, stepCelebration, fxStats, BURST_MS } from './fx.js';
 import { installFaceSprite, setSimple, faceHTML, fontReady } from './faces.js';
 import { loadStats, recordGame, bestFor, resetStats, statsHTML } from './stats.js';
@@ -353,14 +353,44 @@ function statsDialog() {
   open();
 }
 
-// A phone in portrait with its columns in two rows of five (rows 2) or one row of ten, for Settings > Phone layout
+// Settings > Phone layout: this phone's table in portrait, in miniature, with its columns in two rows of five (rows 2)
+// or one row of ten. The SVG is drawn in the phone's own pixels from the real geometry (tableGeometry), so the cards
+// keep their true sizes; the season's scene is the frame's background and the face-down cards take the back's colour.
+const BAR_H = 102;            // the top bar on a phone in portrait: the plaque (y 5 to 49) over the four buttons (55 to 99)
+const PREVIEW_COLS = [[3, 5], [4, 2], [2, 7], [4, 3], [1, 8], [3, 4], [2, 2], [0, 6], [4, 1], [1, 5]];   // [down, up]
 function layoutIcon(rows) {
-  const cols = [];
-  for (let i = 0; i < 10; i++) {
-    const [x, y, w, h] = rows === 2 ? [8.5 + (i % 5) * 9, i < 5 ? 11 : 43, 7, 24] : [8 + i * 4.5, 11, 3.5, 16];
-    cols.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1"/>`);
+  const W = Math.min(innerWidth, innerHeight), H = Math.max(innerWidth, innerHeight);
+  const g = tableGeometry(W, H - BAR_H, rows);
+  const { cw, ch, fw, fh } = g;
+  const mode = game ? game.state.mode : 1;
+  const n1 = v => Math.round(v * 10) / 10;
+  const card = (x, y, w, h, cls) => `<rect class="${cls}" x="${n1(x)}" y="${n1(y)}" width="${w}" height="${h}" rx="${n1(w * 0.08)}"/>`;
+  const ink = k => mode === 1 || k % 3 ? 'k' : 'r';          // the suit's colour: one-suit games are all spades
+  const face = (x, y, w, h, k, top) => card(x, y, w, h, 'up') +
+    `<rect class="${ink(k)}" x="${n1(x + w * 0.09)}" y="${n1(y + w * 0.07)}" width="${n1(w * 0.13)}" height="${n1(w * 0.2)}"/>` +
+    (top ? `<circle class="${ink(k)}" cx="${n1(x + w / 2)}" cy="${n1(y + h / 2)}" r="${n1(w * 0.14)}"/>` : '');
+  // the plaque over the four buttons
+  let s = `<rect class="pl" x="8" y="5" width="${W - 16}" height="44" rx="7"/>`;
+  const bw = (W - 40) / 4;
+  for (let i = 0; i < 4; i++) s += `<rect class="pl" x="${n1(8 + i * (bw + 8))}" y="55" width="${n1(bw)}" height="44" rx="7"/>`;
+  s += `<g transform="translate(0 ${BAR_H})">`;
+  // the columns, a few cards turned in each
+  PREVIEW_COLS.forEach(([nd, nu], ci) => {
+    const box = Board.prototype.colBox(g, ci);
+    let y = box.top;
+    for (let i = 0; i < nd; i++, y += ch * 0.1) s += card(box.x, y, cw, ch, 'dn');
+    for (let i = 0; i < nu; i++, y += cw * UP) s += face(box.x, y, cw, ch, ci * 7 + i, i === nu - 1);
+  });
+  // the bottom row: eight slots (one run already home) and the stock with four deals left
+  const cw1 = g.two ? g.two.cw1 : cw;
+  for (let k = 0; k < 8; k++) {
+    const x = g.left + k * g.colW + (cw1 - fw) / 2;
+    s += card(x, g.by, fw, fh, 'sl') + (k === 0 ? face(x, g.by, fw, fh, 1, true) : '');
   }
-  return `<svg class="ly" viewBox="0 0 64 90" aria-hidden="true"><rect class="ph" x="4" y="1" width="56" height="88" rx="8"/>${cols.join('')}</svg>`;
+  for (let j = 3; j >= 0; j--) s += card(g.stockX + (3 - j) * g.fanOff, g.by, fw, fh, 'dn');
+  const scene = art.seasonImage(season, true);
+  return `<span class="ly" style='width:${Math.round(88 * W / H) + 2}px;background-image:${scene};--bk:${art.backColor(settings.back)}'>` +
+    `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</g></svg></span>`;
 }
 
 function settingsDialog() {
@@ -397,7 +427,10 @@ function settingsDialog() {
         board.refaces();
       }
       store.save('settings', settings);
-      if (act === 'season' || act === 'back') season = art.applyArt(settings);
+      if (act === 'season' || act === 'back') {
+        season = art.applyArt(settings);
+        $('panel').querySelectorAll('[data-act="rows"] .ly').forEach(el => { el.outerHTML = layoutIcon(+el.parentNode.dataset.v); });
+      }
       $('panel').querySelectorAll(`[data-act="${act}"]`).forEach(x => x.classList.toggle('on', x === b));
     },
   });

@@ -284,6 +284,16 @@ export function listBacks() {
 
 export function defaultBack() { return listBacks()[0].name; }
 
+// Each back's main colour (painted ones sampled from their files), for the face-down cards in Settings > Phone layout
+const BACK_COLOR = {
+  blossom: '#94444c', oak: '#4a5230', harvest: '#73322a', frost: '#3d4f62', web: '#35314f', tree: '#b2a284',
+  lattice: '#2e4670', bluebell: '#5a7c58', sunburst: '#c98a2c', ember: '#8b3a22',
+};
+export function backColor(name) {
+  const b = listBacks().find(x => x.name === name) || listBacks()[0];
+  return BACK_COLOR[b.name] || '#6b3a30';
+}
+
 export function backImage(name) {
   const b = listBacks().find(x => x.name === name) || listBacks()[0];
   // a painted back sits over its fallback pattern, so a missing file still shows a back

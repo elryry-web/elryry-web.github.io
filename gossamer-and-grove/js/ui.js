@@ -26,7 +26,8 @@ const UNCOVER = 0.7;   // a card turns face up once the cards leaving it are thi
 // top-left patch scales with it; the cleaned and code courts' corner is plain paper. Only a court on deck.webp adds a block
 // (faces.js PATCH.squeezed, 39 units tall before scaling) that runs the full height of the strip, since the painted
 // pip beside it doesn't shrink.
-const UP = 0.38, SIMPLE_UP = 0.30, IX_MIN = 0.45;
+export const UP = 0.38;
+const SIMPLE_UP = 0.30, IX_MIN = 0.45;
 // A tall, narrow screen lays the columns out in two rows of five when that makes the cards at least this much wider.
 const TWO_GAIN = 1.3, PHONE_W = 500;
 // On a phone (short side under PHONE_W, so landscape too) every column's card stays EDGE px in from each side of
@@ -45,6 +46,14 @@ function edgeFit(W, n, cw, colW) {
   if (!isPhone() || (n - 1) * colW + cw <= span) return [cw, colW];
   cw = Math.max(30, Math.min(cw, Math.floor(span / ((n - 1) / 0.92 + 1))));   // a card is at most 0.92 of a column
   return [cw, Math.min(cw / 0.88, (span - cw) / (n - 1))];
+}
+
+// The geometry a W x H table would get in one row (rows 1) or two (forced), without a Board: Settings > Phone
+// layout draws its previews from it
+export function tableGeometry(W, H, rows) {
+  const b = Object.create(Board.prototype);
+  b.table = { clientWidth: W, clientHeight: H };
+  return rows === 1 ? b.oneRow() : b.twoRows(b.oneRow(false), true);
 }
 
 export class Board {
