@@ -144,10 +144,11 @@ function indexArt(s, rank) {
 // one is about 22 units of rank (1.65x) with a 16-unit suit just right of it, its centre level with the rank's,
 // about 4 to 27 down the card. SIMPLE_UP in ui.js is that height plus a small margin; a squeezed column scales the
 // top-left index down to fit (class gf-tl, --ix). Each rank is drawn at its own width (BIG_W, near Times bold) so it
-// doesn't depend on the device's serif, never squeezed, in one of two slots: 2 to 9 in a narrow slot (SLOT.narrow,
-// their own width) and 10, A, J, Q, K in a wide one (SLOT.wide, the 10's width), centred. The suit sits just right
-// of the slot, so down a stacked column the ranks and suits of each group make a straight line, and a court's or
-// ace's suit lines up with a 10's. A number card (A to 10) is plain stock with that index in two corners and one
+// doesn't depend on the device's serif, never squeezed, in one of two slots: 2 to 9 and J in a narrow slot
+// (SLOT.narrow, their own width) and 10, A, Q, K in a wide one (SLOT.wide, the 10's width), set against its right
+// edge. The suit sits just right of the slot, so every rank meets its suit with the same gap, and down a stacked
+// column the suits of each group make a straight line (an ace's, Q's or K's lines up with a 10's, a J's with a
+// 9's). A number card (A to 10) is plain stock with that index in two corners and one
 // pip half the card wide; a court keeps its face (painted or code-drawn) with the index on a cream patch over each
 // corner (PATCH).
 const BIG = { x: 4.5, size: 33, base: 26, capH: 21.8, gap: 1.5, suit: 16 };
@@ -162,9 +163,9 @@ export function setSimple(on) { simple = !!on; }
 
 function bigIndexArt(s, rank) {
   const { x, size, base, capH, gap, suit } = BIG;
-  const w = BIG_W[rank] || 16.5, slot = rank >= 2 && rank <= 9 ? SLOT.narrow : SLOT.wide;
+  const w = BIG_W[rank] || 16.5, slot = (rank >= 2 && rank <= 9) || rank === 11 ? SLOT.narrow : SLOT.wide;
   const sx = x + slot + gap, sy = base - capH / 2 - suit / 2;
-  return `<text x="${f(x + slot / 2)}" y="${base}" text-anchor="middle" font-family="${SERIF}" font-weight="700" font-size="${size}" textLength="${w}" lengthAdjust="spacingAndGlyphs">${RANKS[rank]}</text>` +
+  return `<text x="${f(x + slot)}" y="${base}" text-anchor="end" font-family="${SERIF}" font-weight="700" font-size="${size}" textLength="${w}" lengthAdjust="spacingAndGlyphs">${RANKS[rank]}</text>` +
     `<use href="#gf-${s}" x="${f(sx)}" y="${f(sy)}" width="${suit}" height="${suit}"/>`;
 }
 
