@@ -1,8 +1,9 @@
 // The table: card elements, layout, drag and tap, animations. Cards are DOM elements placed with transforms;
 // nothing runs per frame unless a finger is dragging.
 //
-// Layout: ten columns under the top bar; a bottom row with eight foundation slots (completed runs, King face up)
-// and the stock, a fan of real card backs at the right. Bottom-row cards are the same elements, scaled down.
+// Layout: ten columns under the top bar (or two rows of five on a phone in portrait); a bottom row with eight
+// foundation slots (completed runs, King face up) and the stock, a fan of real card backs at the right. Bottom-row
+// cards are the same elements, scaled down.
 import * as E from './engine.js';
 import { faceHTML, isSimple } from './faces.js';
 
@@ -26,6 +27,8 @@ const UNCOVER = 0.7;   // a card turns face up once the cards leaving it are thi
 // (faces.js PATCH.squeezed, 39 units tall before scaling) that runs the full height of the strip, since the painted
 // pip beside it doesn't shrink.
 const UP = 0.38, SIMPLE_UP = 0.30, IX_MIN = 0.45;
+// A tall, narrow screen lays the columns out in two rows of five when that makes the cards at least this much wider.
+const TWO_GAIN = 1.3, PHONE_W = 500;
 
 export class Board {
   constructor(table, h) {
@@ -126,6 +129,12 @@ export class Board {
   }
 
   geometry() {
+    const g = this.oneRow();
+    return this.twoRows(g) || g;
+  }
+
+  // Ten columns in one row.
+  oneRow() {
     const W = this.table.clientWidth, H = this.table.clientHeight;
     const pad = Math.max(4, Math.round(W * 0.006));
     // wide screens keep side margins so the scene's trees show; the Fire (962 or 600 wide) gives them to the cards
@@ -149,22 +158,59 @@ export class Board {
     return { W, H, pad, colW, cw, ch, left, top: pad, fs, fw, fh, by, bottom: by - gap, fanOff, stockX };
   }
 
+  // Columns 1-5 over 6-10, or null unless that makes the cards TWO_GAIN times as wide as one row (g) does (force:
+  // return it anyway, for testing). The bottom row stays exactly where one row puts it (g's left, colW, fw, fh, by,
+  // fanOff, stockX); the space above it splits into two equal rows. The card is sized so a column of 5 face-down and 13 face-up cards fits a row at the
+  // full step, or failing that 4 and 9; either way a column of 25 fits at the tightest squeeze fan() allows.
+  twoRows(g, force = false) {
+    const { W, top, bottom } = g;
+    if (W > PHONE_W && !force) return null;        // phones only: the Fire upright (600 wide) keeps one row
+    const side = g.pad + Math.min(W * 0.11, Math.max(0, (W - 1000) * 0.4));
+    const rowGap = Math.max(6, Math.round(g.H * 0.014));
+    const rowH = Math.floor((bottom - top - rowGap) / 2);
+    const want = TWO_GAIN * g.cw;
+    const up = UP;      // painted spacing for both styles, so switching styles keeps the layout and the card size
+    const tall = (nd, nu) => 1.4 + nd * 0.14 + (nu - 1) * up;     // in card widths, at the full steps
+    let colW = (W - 2 * side) / 5;
+    let fit = rowH / tall(5, 13);
+    if (fit < want) fit = rowH / tall(4, 9);
+    let cw = Math.floor(Math.min(colW * 0.92, fit, 170));
+    // 25 face-up cards at the floor step (0.14 of the width; face-down bands are thinner), a pixel spare for rounding
+    while (cw > 30 && Math.round(cw * 1.4) + 24 * cw * 0.14 + 1 > rowH) cw--;
+    if (cw < want && !force) return null;
+    colW = Math.min(colW, cw / 0.88);
+    const two = {
+      cw1: g.cw, colW, left: (W - colW * 5) / 2 + (colW - cw) / 2,
+      top: [top, bottom - rowH], bottom: [top + rowH, bottom],
+    };
+    return { ...g, cw, ch: Math.round(cw * 1.4), fs: g.fw / cw, two };
+  }
+
+  // Column ci's left edge and the top and bottom its cards stay between.
+  colBox(g, ci) {
+    if (!g.two) return { x: g.left + ci * g.colW, top: g.top, bottom: g.bottom };
+    const t = g.two, r = ci < 5 ? 0 : 1;
+    return { x: t.left + (ci % 5) * t.colW, top: t.top[r], bottom: t.bottom[r] };
+  }
+
   // Top-left of deal j (0 = the next one) when n deals are left; the next deal is the right-hand back, on top.
   stockSpot(g, n, j) {
     return { x: Math.round(g.stockX + Math.max(0, n - 1 - j) * g.fanOff), y: Math.round(g.by) };
   }
   slotSpot(g, k) {
-    return { x: Math.round(g.left + k * g.colW + (g.cw - g.fw) / 2), y: Math.round(g.by) };
+    const cw = g.two ? g.two.cw1 : g.cw;          // the bottom row is laid out for one row's cards
+    return { x: Math.round(g.left + k * g.colW + (cw - g.fw) / 2), y: Math.round(g.by) };
   }
 
-  // Card positions for one column: compress the fan so the column fits above the bottom row. The array's ix is
-  // the scale for the covered face-up cards' top-left index (1 unless a Simple column squeezes its face-up step).
-  fan(col, g) {
+  // Card positions for one column: compress the fan so the column fits its row (box, from colBox) above the bottom
+  // row or the row below. The array's ix is the scale for the covered face-up cards' top-left index (1 unless a
+  // Simple column squeezes its face-up step).
+  fan(col, g, box) {
     const n = col.length;
     if (!n) return [];
     const simple = isSimple(), full = g.cw * (simple ? SIMPLE_UP : UP), minDown = g.ch * 0.045;
     let down = g.ch * 0.1, up = full;
-    const avail = g.bottom - g.top - g.ch;
+    const avail = box.bottom - box.top - g.ch;
     let nd = 0, nu = 0;
     for (let i = 0; i < n - 1; i++) (col[i].up ? nu++ : nd++);
     const need = nd * down + nu * up;
@@ -177,7 +223,7 @@ export class Board {
       up = nu ? Math.max(g.cw * 0.14, Math.min(up, (avail - nd * down) / nu)) : up;
     }
     const ys = [];
-    let y = g.top;
+    let y = box.top;
     for (let i = 0; i < n; i++) { ys.push(y); y += col[i].up ? up : down; }
     // less a pixel, since each card's y is rounded when it is placed
     ys.ix = simple ? Math.max(IX_MIN, Math.min(1, (up - 1) / (full - 1))) : 1;
@@ -218,10 +264,10 @@ export class Board {
     // where every card goes
     const spots = [];
     s.tableau.forEach((col, ci) => {
-      const x = g.left + ci * g.colW;
-      const ys = this.fan(col, g);
-      this.slots[ci].style.transform = `translate3d(${Math.round(x)}px,${g.top}px,0)`;
-      col.forEach((c, i) => spots.push({ c, x, y: ys[i], z: 10 + i, sc: 1, pile: 'c' + ci, i,
+      const box = this.colBox(g, ci), x = box.x;
+      const ys = this.fan(col, g, box);
+      this.slots[ci].style.transform = `translate3d(${Math.round(x)}px,${box.top}px,0)`;
+      col.forEach((c, i) => spots.push({ c, x, y: ys[i], z: 10 + i, sc: 1, pile: 'c' + ci, i, ci,
         ix: c.up && i < col.length - 1 ? ys.ix : 1 }));
     });
     const n = s.stock.length;
@@ -234,14 +280,15 @@ export class Board {
       run.forEach((c, i) => spots.push({ c, x: p.x, y: p.y, z: 200 + i, sc: g.fs, pile: 'd', i }));  // Ace on top
     });
 
-    // timing: a deal leaves the stock one card at a time in rows, left to right; a finished run lifts off King
-    // first, so the Ace lands last, on top; an undone run goes back King first
+    // timing: a deal leaves the stock one card at a time, columns 1 to 10 (the new game's deal row by row); a
+    // finished run lifts off King first, so the Ace lands last, on top; an undone run goes back King first
     let dealEnd = 0, dealing = false;
     const leave = {};                 // per column: when the cards leaving it are far enough gone to show what was under
     if (!instant) {
-      const dealt = spots.filter(p => this.where[p.c.id] === 's' && p.pile[0] === 'c')
-        .sort((a, b) => a.i - b.i || a.x - b.x);
-      const gapMs = dealt.length > 10 ? DEAL_GAP : STOCK_GAP;
+      const dealt = spots.filter(p => this.where[p.c.id] === 's' && p.pile[0] === 'c');
+      const rows = dealt.length > 10;
+      dealt.sort((a, b) => (rows ? a.i - b.i : 0) || a.ci - b.ci);
+      const gapMs = rows ? DEAL_GAP : STOCK_GAP;
       dealt.forEach((p, k) => { p.delay = k * gapMs; p.dur = DEAL_MS; });
       if (dealt.length) { dealing = true; dealEnd = (dealt.length - 1) * gapMs + DEAL_MS; }
       // a run collected in the second step of a render goes at once: the landing and the beat are behind it
@@ -412,9 +459,9 @@ export class Board {
     this.clearHint();
     const s = this.h.getState(), g = this.g;
     const box = (el, col, i0) => {
-      const c = s.tableau[col];
-      const x = Math.round(g.left + col * g.colW) - 4;
-      let y0 = g.top, y1 = g.top + g.ch;
+      const c = s.tableau[col], b = this.colBox(g, col);
+      const x = Math.round(b.x) - 4;
+      let y0 = b.top, y1 = b.top + g.ch;
       if (c.length) {
         const yAt = k => +this.pos[c[k].id].split(',')[1];
         y0 = yAt(Math.min(i0, c.length - 1));
@@ -471,7 +518,7 @@ export class Board {
     const d = this.drag;
     if (!d || e.pointerId !== d.id) return;
     d.dx = e.clientX - d.x0; d.dy = e.clientY - d.y0;
-    d.cx = e.clientX;
+    d.cx = e.clientX; d.cy = e.clientY;
     if (!d.active) {
       if (!d.can || Math.hypot(d.dx, d.dy) < SLOP) return;
       d.active = true;
@@ -507,12 +554,24 @@ export class Board {
     else this.slots[col].classList.toggle('target', on);
   }
 
-  // The column under the dragged card's centre, else under the finger, else a neighbour it overlaps.
+  // The column under the dragged card's centre, else under the finger, else a neighbour it overlaps. In two rows a
+  // column's area is its row: the split is halfway across the gap between them.
   dropTarget() {
     const d = this.drag, g = this.g, s = this.h.getState();
     const first = d.els[0];
     const cardX = first.x + d.dx + g.cw / 2;
     const tRect = this.table.getBoundingClientRect();
+    if (g.two) {
+      const t = g.two, cardY = first.y + d.dy + g.ch / 2;
+      const rowAt = y => (y < (t.bottom[0] + t.top[1]) / 2 ? 0 : 5);
+      const at = x => Math.floor((x - t.left + (t.colW - g.cw) / 2) / t.colW);
+      const k = Math.max(0, Math.min(4, at(cardX))), r = rowAt(cardY);
+      const near = (cardX - t.left + (t.colW - g.cw) / 2) / t.colW % 1 < 0.5 ? k - 1 : k + 1;
+      const cands = [r + k, rowAt(d.cy - tRect.top) + Math.max(0, Math.min(4, at(d.cx - tRect.left)))];
+      if (near >= 0 && near <= 4) cands.push(r + near);
+      for (const to of cands) if (E.canMove(s, d.at.col, d.at.index, to)) return to;
+      return -1;
+    }
     const colAt = x => Math.max(0, Math.min(9, Math.floor((x - g.left + (g.colW - g.cw) / 2) / g.colW)));
     const cands = [colAt(cardX), colAt(d.cx - tRect.left)];
     const frac = (cardX - g.left + (g.colW - g.cw) / 2) / g.colW;
