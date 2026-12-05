@@ -465,6 +465,10 @@ table.recent th { font-size: 14px; letter-spacing: .05em; text-transform: upperc
 .opt .bk { width: 64px; height: 90px; border-radius: 6px; background-size: 100% 100%; border: 1px solid #fff8e8; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
 /* the Card faces previews: a card face (js/faces.js) at the card backs' size */
 .opt .fc { position: relative; width: 64px; height: 90px; border-radius: 5px; overflow: hidden; background: #fdfaf1; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+/* the Phone layout previews (main.js layoutIcon): a phone of green table with cream columns */
+.opt .ly { width: 64px; height: 90px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
+.opt .ly .ph { fill: #3f5a3a; stroke: #2c2016; stroke-width: 2; }
+.opt .ly rect:not(.ph) { fill: #fdfaf1; }
 
 /* win */
 .win { text-align: center; }

@@ -33,7 +33,11 @@ const TWO_GAIN = 1.3, PHONE_W = 500;
 // the screen (#table spans it), clear of Android's edge swipe for Back. The bottom row (taps only) isn't held to
 // it: in one row it stays under the columns, in two rows it keeps one row's places without the margin.
 const EDGE = 28;
-const isPhone = () => typeof screen !== 'undefined' && Math.min(screen.width, screen.height) < PHONE_W;
+// (a hidden webview can report a 0x0 screen: that isn't a phone)
+export const isPhone = () => {
+  const m = typeof screen === 'undefined' ? 0 : Math.min(screen.width, screen.height);
+  return m > 0 && m < PHONE_W;
+};
 // Narrows the gaps (and if need be the cards) so n columns of colW, their cards cw wide, span at most W less EDGE
 // each side; unchanged unless they reach past it or this isn't a phone. Returns [cw, colW].
 function edgeFit(W, n, cw, colW) {
@@ -55,6 +59,7 @@ export class Board {
     this.seq = 0;               // order of flights still in the air; the latest is on top
     this.busyUntil = 0;         // input waits while a deal lands or a finished run goes to its slot
     this.drag = null;
+    this.rows = 2;              // 1: a phone keeps one row (Settings > Phone layout); ignored off phones
     this.slots = [];
     for (let c = 0; c < 10; c++) this.slots.push(this.add('div', 'slot'));
     this.fslots = [];
@@ -143,7 +148,7 @@ export class Board {
 
   // Two rows are weighed against, and keep the bottom row of, one row without the phone's edge margin.
   geometry() {
-    return this.twoRows(this.oneRow(false)) || this.oneRow();
+    return ((this.rows !== 1 || !isPhone()) && this.twoRows(this.oneRow(false))) || this.oneRow();
   }
 
   // Ten columns in one row (edge: keep a phone's columns EDGE in from the sides).

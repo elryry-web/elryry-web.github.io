@@ -2,7 +2,7 @@
 import * as E from './engine.js';
 import * as store from './store.js';
 import * as art from './art.js';
-import { Board } from './ui.js';
+import { Board, isPhone } from './ui.js';
 import { celebrate, endCelebration, stepCelebration, fxStats, BURST_MS } from './fx.js';
 import { installFaceSprite, setSimple, faceHTML } from './faces.js';
 import { loadStats, recordGame, bestFor, resetStats, statsHTML } from './stats.js';
@@ -353,6 +353,16 @@ function statsDialog() {
   open();
 }
 
+// A phone in portrait with its columns in two rows of five (rows 2) or one row of ten, for Settings > Phone layout
+function layoutIcon(rows) {
+  const cols = [];
+  for (let i = 0; i < 10; i++) {
+    const [x, y, w, h] = rows === 2 ? [8.5 + (i % 5) * 9, i < 5 ? 11 : 43, 7, 24] : [8 + i * 4.5, 11, 3.5, 16];
+    cols.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1"/>`);
+  }
+  return `<svg class="ly" viewBox="0 0 64 90" aria-hidden="true"><rect class="ph" x="4" y="1" width="56" height="88" rx="8"/>${cols.join('')}</svg>`;
+}
+
 function settingsDialog() {
   const render = () => {
     const opts = ['auto', ...art.SEASONS].map(s => {
@@ -366,7 +376,10 @@ function settingsDialog() {
     const seven = { suit: 'H', rank: 7 };
     const faces = [['painted', 'Painted', false], ['simple', 'Simple', true]].map(([v, label, on]) =>
       `<button class="opt ${!!settings.simple === on ? 'on' : ''}" data-act="faces" data-v="${v}"><span class="fc">${faceHTML(seven, { simple: on })}</span><span>${label}</span></button>`).join('');
-    return `<h2>Settings</h2><h3>Season</h3><div class="opts">${opts}</div><h3>Card faces</h3><div class="opts">${faces}</div>` +
+    // Phone layout (phones only; elsewhere it changes nothing): two rows of five columns in portrait, or one row
+    const rows = !isPhone() ? '' : '<h3>Phone layout</h3><div class="opts">' + [[2, 'Two rows'], [1, 'One row']].map(([v, label]) =>
+      `<button class="opt ${(settings.rows === 1 ? 1 : 2) === v ? 'on' : ''}" data-act="rows" data-v="${v}">${layoutIcon(v)}<span>${label}</span></button>`).join('') + '</div>';
+    return `<h2>Settings</h2><h3>Season</h3><div class="opts">${opts}</div><h3>Card faces</h3><div class="opts">${faces}</div>${rows}` +
       `<h3>Card back</h3><div class="opts">${backs}</div>` +
       `<div class="row end"><button class="btn primary" data-act="close">Done</button></div>`;
   };
@@ -374,14 +387,17 @@ function settingsDialog() {
     onClick: (act, b) => {
       if (act === 'season') settings.season = b.dataset.v;
       else if (act === 'back') settings.back = b.dataset.v;
-      else if (act !== 'faces') return;
+      else if (act === 'rows') {
+        settings.rows = board.rows = b.dataset.v === '1' ? 1 : 2;
+        board.render();              // the cards slide to the new layout behind the dialog
+      } else if (act !== 'faces') return;
       if (act === 'faces') {
         settings.simple = b.dataset.v === 'simple';
         setSimple(settings.simple);
         board.refaces();
       }
       store.save('settings', settings);
-      if (act !== 'faces') season = art.applyArt(settings);
+      if (act === 'season' || act === 'back') season = art.applyArt(settings);
       $('panel').querySelectorAll(`[data-act="${act}"]`).forEach(x => x.classList.toggle('on', x === b));
     },
   });
@@ -409,6 +425,7 @@ const board = new Board($('table'), {
   onDeal: doDeal,
   isLocked: () => !game || game.won || modalOpen() || board.busy(),
 });
+board.rows = settings.rows === 1 ? 1 : 2;   // Settings > Phone layout; a save without the key keeps two rows
 
 $('btn-new').addEventListener('click', () => newGameDialog());
 $('btn-undo').addEventListener('click', doUndo);
