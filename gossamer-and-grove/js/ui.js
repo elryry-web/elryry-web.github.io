@@ -426,8 +426,9 @@ export class Board {
     el._up = up;
     if (at === -1 || !up) { el.classList.toggle('up', up); el.classList.remove('flip'); return; }
     const go = () => {
-      el.classList.remove('flip');
-      void el.offsetWidth;
+      // a turn still running restarts: take .flip off and reflow first. Otherwise no reflow, which forced a
+      // layout of the table for each card turned in a deal
+      if (el.classList.contains('flip')) { el.classList.remove('flip'); void el.offsetWidth; }
       el.classList.add('up', 'flip');      // .flip comes off on the face's animationend (setGame)
     };
     if (at > 0) el._flipT = setTimeout(go, at); else go();
@@ -551,6 +552,9 @@ export class Board {
     if (!d.active) {
       if (!d.can || Math.hypot(d.dx, d.dy) < SLOP) return;
       d.active = true;
+      // the table's place, read once before the run's styles change: read in dropTarget() on each frame, just
+      // after paintDrag() moved the cards, it forced a style recalc every frame. A resize mid-drag ends the drag.
+      d.rect = this.table.getBoundingClientRect();
       this.clearHint();
       const col = this.h.getState().tableau[d.at.col];
       d.els = col.slice(d.at.index).map((c, k) => {
@@ -589,7 +593,7 @@ export class Board {
     const d = this.drag, g = this.g, s = this.h.getState();
     const first = d.els[0];
     const cardX = first.x + d.dx + g.cw / 2;
-    const tRect = this.table.getBoundingClientRect();
+    const tRect = d.rect;
     if (g.two) {
       const t = g.two, cardY = first.y + d.dy + g.ch / 2;
       const rowAt = y => (y < (t.bottom[0] + t.top[1]) / 2 ? 0 : 5);

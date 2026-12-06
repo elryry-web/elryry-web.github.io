@@ -1,10 +1,11 @@
 // Gossamer & Grove service worker: network first for everything, the cache only when offline.
 // A network-first worker never leaves the game stuck on an old version.
-const CACHE = 'gossamer-v27';
+const CACHE = 'gossamer-v28';
+// The two 512 icons are left out: only installing to the home screen reads them, and that is done online.
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'css/cards.css',
   'js/main.js', 'js/taps.js', 'js/fx.js', 'js/engine.js', 'js/deal.js', 'js/ui.js', 'js/faces.js', 'js/art.js', 'js/stats.js', 'js/store.js',
-  'data/deals.json', 'art/manifest.json', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
+  'data/deals.json', 'art/manifest.json', 'icons/favicon-32.png', 'icons/icon-192.png',
   'art/cards/deck.webp', 'art/cards/courts-simple.webp', 'fonts/tinos-bold-index.woff2',
   'art/back-blossom.webp', 'art/back-oak.webp', 'art/back-harvest.webp', 'art/back-frost.webp', 'art/back-web.webp', 'art/back-tree.webp',
 ];

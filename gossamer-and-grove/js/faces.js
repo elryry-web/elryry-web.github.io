@@ -17,7 +17,8 @@
 //
 // Code-drawn faces (the fallback):
 // faceHTML(card, opts) returns the inner HTML of a card's <div class="face">. Everything drawn in SVG comes from a
-// sprite of <symbol>s that installFaceSprite() adds to the document once (faceHTML installs it on first use too),
+// sprite of <symbol>s that installFaceSprite() adds to the document once (faceHTML installs it on first use too;
+// the code faces' own symbols join it with the first code face, installCodeSprite),
 // so a card is one <svg> holding three <use>s: the art and the two corner indexes. The sprite has its own suit
 // shapes (#gf-S, #gf-H, #gf-D, #gf-C) and does not need the sprite in index.html.
 //
@@ -263,34 +264,54 @@ function edgeArt() {
     `stroke="${color}" stroke-width="${w}"/>`;
 }
 
-let installed = false;
+let installed = false, codeInstalled = false;
+
+// The hidden sprite's symbols for code-drawn faces only (pips, aces, court placeholders, small indexes, the court
+// frames and clips): about 750 of its 940 elements. They go in the first time a code face is drawn (codeHTML), so a
+// painted deck, Simple or not, never carries them; every element in the document adds to a full style recalc.
+function codeSymbols() {
+  let sym = `<symbol id="gf-aceS" viewBox="0 0 100 100">${ACE_SPADE}</symbol>`;
+  for (const s of SUITS) {
+    sym += `<symbol id="gf-${s}1" viewBox="0 0 100 140">${aceArt(s)}</symbol>`;
+    for (let r = 2; r <= 10; r++) sym += `<symbol id="gf-${s}${r}" viewBox="0 0 100 140">${pipsArt(s, r)}</symbol>`;
+    for (let r = 11; r <= 13; r++) sym += `<symbol id="gf-${s}${r}" viewBox="0 0 100 140">${courtArt(s, r)}</symbol>`;
+    for (let r = 1; r <= 13; r++) sym += `<symbol id="gf-i-${s}${r}" viewBox="0 0 100 140">${indexArt(s, r)}</symbol>`;
+  }
+  return sym + `<symbol id="gf-fr" viewBox="0 0 100 140">${frameArt()}</symbol>` +
+    `<clipPath id="gf-cclip" clipPathUnits="userSpaceOnUse"><path d="${COURT_OUTLINE}"/></clipPath>` +
+    `<symbol id="gf-fr-r" viewBox="0 0 100 140">${frameArt(COURT_BOX)}</symbol>` +
+    `<clipPath id="gf-cclip-r" clipPathUnits="userSpaceOnUse"><path d="${COURT_BOX}"/></clipPath>`;
+}
+function installCodeSprite(doc = typeof document !== 'undefined' ? document : null) {
+  if (codeInstalled || !doc) return;
+  if (!installed) installFaceSprite(doc);
+  const sprite = doc.getElementById('gf-sprite');
+  if (!sprite) return;
+  codeInstalled = true;
+  if (doc.getElementById('gf-aceS')) return;      // a sprite already holding them
+  const wrap = doc.createElement('div');
+  wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${codeSymbols()}</svg>`;
+  sprite.append(...wrap.firstChild.childNodes);
+}
 
 // Adds the hidden sprite of suit shapes and per-card art to the document. Safe to call more than once.
 export function installFaceSprite(doc = typeof document !== 'undefined' ? document : null) {
   if (!doc || installed || doc.getElementById('gf-sprite')) { installed = !!doc; return; }
   let sym = '';
   for (const s of SUITS) sym += `<symbol id="gf-${s}" viewBox="0 0 100 100"><path d="${SUIT_PATHS[s]}"/></symbol>`;
-  sym += `<symbol id="gf-aceS" viewBox="0 0 100 100">${ACE_SPADE}</symbol>`;
   for (const s of SUITS) {
-    sym += `<symbol id="gf-${s}1" viewBox="0 0 100 140">${aceArt(s)}</symbol>`;
-    for (let r = 2; r <= 10; r++) sym += `<symbol id="gf-${s}${r}" viewBox="0 0 100 140">${pipsArt(s, r)}</symbol>`;
-    for (let r = 11; r <= 13; r++) sym += `<symbol id="gf-${s}${r}" viewBox="0 0 100 140">${courtArt(s, r)}</symbol>`;
-    for (let r = 1; r <= 13; r++) sym += `<symbol id="gf-i-${s}${r}" viewBox="0 0 100 140">${indexArt(s, r)}</symbol>`;
     for (let r = 1; r <= 13; r++) sym += `<symbol id="gf-I-${s}${r}" viewBox="0 0 100 140">${bigIndexArt(s, r)}</symbol>`;
   }
   sym += `<defs>${STOCK}</defs>`;
   for (const [k, p] of Object.entries(PATCH)) sym += `<symbol id="gf-patch-${k}" viewBox="0 0 100 140">${patchArt(p)}</symbol>`;
   for (const [k, p] of Object.entries(CLEAN_PATCH)) sym += `<symbol id="gf-patch-c${k}" viewBox="0 0 100 140">${patchArt(p)}</symbol>`;
   sym += `<symbol id="gf-edge" viewBox="0 0 100 140">${edgeArt()}</symbol>`;
-  sym += `<symbol id="gf-fr" viewBox="0 0 100 140">${frameArt()}</symbol>` +
-    `<clipPath id="gf-cclip" clipPathUnits="userSpaceOnUse"><path d="${COURT_OUTLINE}"/></clipPath>` +
-    `<symbol id="gf-fr-r" viewBox="0 0 100 140">${frameArt(COURT_BOX)}</symbol>` +
-    `<clipPath id="gf-cclip-r" clipPathUnits="userSpaceOnUse"><path d="${COURT_BOX}"/></clipPath>`;
   const wrap = doc.createElement('div');
   wrap.innerHTML = `<svg id="gf-sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" ` +
     `style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">${sym}</svg>`;
   doc.body.insertBefore(wrap.firstChild, doc.body.firstChild);
   installed = true;
+  if (!PAINTED) installCodeSprite(doc);
   if (typeof Image === 'undefined') return;
   if (PAINTED) {
     // Fetch the atlas now; the court images are fetched only if it fails (then by the code faces themselves).
@@ -408,6 +429,7 @@ function patchHTML(card, small) {
 // opts.noIndex leaves out the small corner indexes (a Simple court, whose patch covers the corners). A court then
 // has no notch either: its frame and clip are the plain rectangle, and the image's own corner is blank paper.
 function codeHTML(card, opts) {
+  installCodeSprite();
   const s = card.suit, rank = card.rank;
   const red = s === 'H' || s === 'D';
   const court = rank > 10;
