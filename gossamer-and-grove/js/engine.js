@@ -161,11 +161,97 @@ export function isUseful(state, m) {
   return top.suit === card.suit && under.suit !== card.suit;
 }
 
-// No useful move and nothing left to deal.
+// Nothing left to deal and no progress within reach. A single useful move (isUseful) is taken as proof enough; only
+// when there is none does findProgress() look further. If that search runs out of time or states, the answer is
+// "not stuck": a missing notice does no harm, a false one does.
 export function isStuck(state) {
   if (isWon(state)) return false;
   if (state.stock.length) return false;
-  return !legalMoves(state).some(m => isUseful(state, m));
+  if (legalMoves(state).some(m => isUseful(state, m))) return false;
+  return findProgress(state).stuck === true;
+}
+
+// ---- progress search ------------------------------------------------------------------------------------------
+// Progress is a face-down card turning up or a finished K..A run leaving the table. Play never takes either back
+// (only Undo does), and a win needs eight runs removed, so with the stock empty a position from which no sequence of
+// moves reaches progress is lost. findProgress() searches breadth first over the legal moves, on its own copy of
+// the face-up cards (the game's state, history and move count are untouched), for the shortest such sequence.
+//   { path: [{ from, index, to }, ...] }  the moves, the last of which turns a card or removes a run
+//   { stuck: true }                       every reachable position was seen and none makes progress
+//   { unknown: true }                     the cap (maxStates positions or maxMs) came first
+// Face-down cards never change inside the search (turning one is the goal), so a column is its face-down count,
+// fixed, and its face-up cards. Columns with nothing face down are interchangeable, so a position's key sorts
+// them; the empty ones are tried as one destination, and a whole column is never moved into an empty one.
+const SUIT_CODE = { S: 0, H: 1, D: 2, C: 3 };
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+export function findProgress(state, { maxStates = 5000, maxMs = 20 } = {}) {
+  const t0 = now();
+  const fd = [], start = [];
+  for (const col of state.tableau) {
+    let k = 0;
+    while (k < col.length && !col[k].up) k++;
+    fd.push(k);
+    // a card is one character: 64 + suit * 16 + rank, so rank = code & 15 and suit = code >> 4
+    start.push(col.slice(k).map(c => 64 + SUIT_CODE[c.suit] * 16 + c.rank));
+  }
+  const keyOf = cols => {
+    let fixed = '';
+    const free = [];
+    for (let c = 0; c < 10; c++) {
+      const s = String.fromCharCode.apply(null, cols[c]);
+      if (fd[c]) fixed += s + '|'; else free.push(s);
+    }
+    return fixed + '/' + free.sort().join('|');
+  };
+  const pathTo = (node, last) => {
+    const path = [last];
+    for (let n = node; n.move; n = n.parent) path.push(n.move);
+    return { path: path.reverse() };
+  };
+  // does column d, with run added on top, end in K..A of one suit?
+  const finishes = (d, run) => {
+    if (d.length + run.length < 13 || (run[run.length - 1] & 15) !== 1) return false;
+    const all = d.concat(run), b = all.length - 13;
+    for (let k = 0; k < 13; k++) if ((all[b + k] & 15) !== 13 - k || all[b + k] >> 4 !== all[b] >> 4) return false;
+    return true;
+  };
+  const seen = new Set([keyOf(start)]);
+  const queue = [{ cols: start, parent: null, move: null }];
+  for (let head = 0; head < queue.length; head++) {
+    if ((head & 7) === 7 && now() - t0 > maxMs) return { unknown: true };
+    const node = queue[head], cols = node.cols;
+    for (let from = 0; from < 10; from++) {
+      const u = cols[from];
+      if (!u.length) continue;
+      let rs = u.length - 1;
+      while (rs > 0 && u[rs - 1] >> 4 === u[rs] >> 4 && (u[rs - 1] & 15) === (u[rs] & 15) + 1) rs--;
+      for (let i = rs; i < u.length; i++) {
+        const rank = u[i] & 15, whole = i === 0 && !fd[from];
+        let triedEmpty = false;
+        for (let to = 0; to < 10; to++) {
+          if (to === from) continue;
+          const d = cols[to];
+          if (!d.length) {
+            if (fd[to] || whole || triedEmpty) continue;
+            triedEmpty = true;
+          } else if ((d[d.length - 1] & 15) !== rank + 1) continue;
+          const move = { from, index: fd[from] + i, to };
+          const run = u.slice(i);
+          if ((i === 0 && fd[from]) || finishes(d, run)) return pathTo(node, move);
+          const next = cols.slice();
+          next[from] = u.slice(0, i);
+          next[to] = d.concat(run);
+          const key = keyOf(next);
+          if (seen.has(key)) continue;
+          if (seen.size >= maxStates) return { unknown: true };
+          seen.add(key);
+          queue.push({ cols: next, parent: node, move });
+        }
+      }
+    }
+  }
+  return { stuck: true };
 }
 
 // Where a tap on (from, index) sends the run: a same-suit card one higher, then any card one higher, then an empty

@@ -34,6 +34,10 @@ const TWO_GAIN = 1.3, PHONE_W = 500;
 // the screen (#table spans it), clear of Android's edge swipe for Back. The bottom row (taps only) isn't held to
 // it: in one row it stays under the columns, in two rows it keeps one row's places without the margin.
 const EDGE = 28;
+// The clear space from the bottom of the top bar's buttons to the top of the columns, so a finger reaching for the top
+// of a column doesn't catch a button: TOP_GAP on tablets and desktops, PHONE_TOP_GAP on phones. BAR_PAD of it is
+// #bar's bottom padding (style.css), which takes no touches; the rest is the table's own top margin.
+const TOP_GAP = 16, PHONE_TOP_GAP = 12, BAR_PAD = 3;
 // (a hidden webview can report a 0x0 screen: that isn't a phone)
 export const isPhone = () => {
   const m = typeof screen === 'undefined' ? 0 : Math.min(screen.width, screen.height);
@@ -169,9 +173,10 @@ export class Board {
     const portrait = H > W * 1.1;
     const fs = portrait ? 0.88 : 0.78;            // bottom-row cards against table cards
     const gap = Math.max(6, Math.round(H * 0.014));
+    const top = Math.max(pad, (isPhone() ? PHONE_TOP_GAP : TOP_GAP) - BAR_PAD);
     let colW = (W - 2 * side) / 10;
     const r = 0.34;                               // a table card's height against the height left for columns
-    const chMax = r * (H - pad - 2 * gap) / (1 + r * fs);
+    const chMax = r * (H - top - 2 * gap) / (1 + r * fs);
     let cw = Math.min(colW * 0.92, chMax / 1.4, 170);
     cw = Math.max(30, Math.floor(cw));
     colW = Math.min(colW, cw / 0.88);
@@ -183,7 +188,7 @@ export class Board {
     const right = left + 9 * colW + cw;           // right edge of column 9
     const fanOff = Math.min(fw * 0.3, (right - left - 8 * colW - fw) / 4);
     const stockX = Math.round(right - fw - 4 * fanOff);
-    return { W, H, pad, colW, cw, ch, left, top: pad, fs, fw, fh, by, bottom: by - gap, fanOff, stockX };
+    return { W, H, pad, colW, cw, ch, left, top, fs, fw, fh, by, bottom: by - gap, fanOff, stockX };
   }
 
   // Columns 1-5 over 6-10, or null unless that makes the cards TWO_GAIN times as wide as one row (g) does (force:

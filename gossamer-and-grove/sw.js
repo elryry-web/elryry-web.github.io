@@ -1,6 +1,6 @@
 // Gossamer & Grove service worker: network first for everything, the cache only when offline.
 // A network-first worker never leaves the game stuck on an old version.
-const CACHE = 'gossamer-v28';
+const CACHE = 'gossamer-v29';
 // The two 512 icons are left out: only installing to the home screen reads them, and that is done online.
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'css/cards.css',

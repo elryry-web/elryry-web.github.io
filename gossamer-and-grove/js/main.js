@@ -211,6 +211,12 @@ function hintMoves(s) {
     if (!dest.length) score -= 2;
     out.push({ ...m, score });
   }
+  // Nothing useful in one move and nothing to deal: the first move of the shortest plan that turns a card or
+  // finishes a run (E.findProgress), such as a run into an empty column so the card under it can follow.
+  if (!out.length && !s.stock.length) {
+    const r = E.findProgress(s);
+    if (r.path) out.push({ ...r.path[0], score: 0 });
+  }
   return out.sort((a, b) => b.score - a.score);
 }
 function doHint() {
@@ -225,8 +231,11 @@ function doHint() {
     board.pulseStock();
   } else if (s.stock.length) {
     notice('Every column needs a card before you can deal. Move a card into the empty space first.', 4500);
-  } else {
+  } else if (E.isStuck(s)) {
     showStuck();
+  } else {
+    // the search ran out of time before finding a plan; the position may still be fine
+    notice('The hint couldn’t find a helpful move here. Undo may help.', 4500);
   }
 }
 
