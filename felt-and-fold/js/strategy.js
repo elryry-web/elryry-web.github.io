@@ -437,7 +437,7 @@
   function oppResponse(ctx, actorRangeAfter, amount, oppCommitted, potAfter, hi) {
     // each opponent continues when its equity vs the actor's new range beats the price; a light MDF pull, as in facingPolicy.
     // hi: the actor's own combo. The opponent cannot hold its cards, so those combos count toward neither the fold nor the call share
-    var sp = ctx.spec, fAll = 1, calls = [], h1 = hi != null ? C1[hi] : -1, h2 = hi != null ? C2[hi] : -1;
+    var sp = ctx.spec, fAll = 1, calls = [], h1 = hi != null ? C1[hi] : -1, h2 = hi != null ? C2[hi] : -1, per = [];
     sp.opps.forEach(function (Wo, j) {
       var e = eqVs(actorRangeAfter, ctx.board), callAmt = Math.min(amount - oppCommitted, sp.oppStacks ? sp.oppStacks[j] : 1e9), need = callAmt / (potAfter + callAmt);
       var cont = new Float64Array(NC), tw = 0, cw = 0, list = [];
@@ -457,7 +457,29 @@
       var callW = new Float64Array(NC); for (k = 0; k < list.length; k++) { i = list[k]; callW[i] = Wo[i] * cont[i]; }
       fAll *= tw ? 1 - cw / tw : 1;
       calls.push(callW);
+      per.push({ Wo: Wo, e: e, list: list, tw: tw, cw: cw, r: r, need: need });
     });
+    // multiway: the same light pull on the combined fold share, toward the bet's break-even share (chips the actor adds
+    // over the pot after them). A bluff into two players otherwise got the fold equity of a value raise. Each live
+    // opponent's fold share takes the same scale, so their product lands on the target; each threshold is then found by
+    // the heads-up bisection, and its calling range is rebuilt to match.
+    var alpha = (potAfter - sp.pot) / potAfter, live = per.filter(function (o) { return o.tw > 0; });
+    if (ctx.nOpp > 1 && live.length && alpha > 0 && fAll > alpha) {
+      var tgt = fAll + (ctx.street === 'river' ? 0.55 : 0.35) * (alpha - fAll), sc = Math.pow(tgt / fAll, 1 / live.length);
+      fAll = 1;
+      per.forEach(function (o, j) {
+        if (!(o.tw > 0)) return;
+        var want = 1 - (1 - o.cw / o.tw) * sc, lo2 = 0, hi2 = o.need / o.r, k2, i2;
+        for (var it2 = 0; it2 < 24; it2++) {
+          var mid2 = (lo2 + hi2) / 2, cm2 = 0;
+          for (k2 = 0; k2 < o.list.length; k2++) { i2 = o.list[k2]; cm2 += o.Wo[i2] * sig((o.e[i2] - mid2) / 0.02); }
+          if (cm2 / o.tw > want) lo2 = mid2; else hi2 = mid2;
+        }
+        var cW = new Float64Array(NC), cw2 = 0;
+        for (k2 = 0; k2 < o.list.length; k2++) { i2 = o.list[k2]; cW[i2] = o.Wo[i2] * sig((o.e[i2] - lo2) / 0.02); cw2 += cW[i2]; }
+        calls[j] = cW; fAll *= 1 - cw2 / o.tw;
+      });
+    }
     return { fold: fAll, calls: calls };
   }
   function eqVsAll(calls, board, i) { var p = 1; calls.forEach(function (W) { var e = eqVs(W, board)[i]; p *= e === e ? e : 0.5; }); return p; }

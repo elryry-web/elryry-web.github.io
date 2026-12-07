@@ -231,15 +231,29 @@
     return p;
   }
   // Candidate library spots for a heads-up flop, nearest depth first after pickSpot.
-  // Tranche 2 spots (20/40bb, limped, heads-up, 4-bet pots) only count when index.json lists them;
-  // while it does not, every hand falls back exactly as before (tranche 1 spots, or no library answer).
-  var SPOT_3BP = { 'BTN>BB': ['3BP100_BBvBTN', '3BP40_BBvBTN'], 'BTN>SB': ['3BP100_SBvBTN', '3BP40_SBvBTN'], 'CO>BTN': ['3BP100_BTNvCO'] };
+  // Tranche 2 and 3 spots only count when index.json lists them; while it does not, every hand
+  // falls back exactly as before (an older spot, or no library answer).
+  // 3-bet pots: opener > 3-bettor; the opener calls. Ids name the 3-bettor first.
+  var SPOT_3BP = {
+    'BTN>BB': ['3BP100_BBvBTN', '3BP60_BBvBTN', '3BP40_BBvBTN'], 'BTN>SB': ['3BP100_SBvBTN', '3BP60_SBvBTN', '3BP40_SBvBTN'], 'CO>BTN': ['3BP100_BTNvCO'],
+    'UTG>HJ': ['3BP100_HJvUTG'], 'UTG>CO': ['3BP100_COvUTG'], 'UTG>BTN': ['3BP100_BTNvUTG'], 'UTG>SB': ['3BP100_SBvUTG'], 'UTG>BB': ['3BP100_BBvUTG'],
+    'HJ>CO': ['3BP100_COvHJ'], 'HJ>BTN': ['3BP100_BTNvHJ'], 'HJ>SB': ['3BP100_SBvHJ'], 'HJ>BB': ['3BP100_BBvHJ'],
+    'CO>SB': ['3BP100_SBvCO'], 'CO>BB': ['3BP100_BBvCO'], 'SB>BB': ['3BP100_BBvSB']
+  };
   var SPOT_4BP = { 'BTN>BB': ['4BP100_BBvBTN'] }; // opener > 3-bettor; the opener 4-bets, the 3-bettor calls
+  // single-raised pots, opener vs the BB at 150/100/60/40/25/20bb
   var SRP_IDS = {
-    UTG: ['SRP100_UTGvBB'], HJ: ['SRP100_HJvBB'],
-    CO: ['SRP100_COvBB', 'SRP40_COvBB', 'SRP25_COvBB', 'SRP20_COvBB'],
-    BTN: ['SRP100_BTNvBB', 'SRP40_BTNvBB', 'SRP25_BTNvBB', 'SRP20_BTNvBB'],
-    SB: ['SRP100_SBvBB', 'SRP40_SBvBB', 'SRP25_SBvBB', 'SRP20_SBvBB']
+    UTG: ['SRP150_UTGvBB', 'SRP100_UTGvBB', 'SRP60_UTGvBB'], HJ: ['SRP150_HJvBB', 'SRP100_HJvBB', 'SRP60_HJvBB'],
+    CO: ['SRP150_COvBB', 'SRP100_COvBB', 'SRP60_COvBB', 'SRP40_COvBB', 'SRP25_COvBB', 'SRP20_COvBB'],
+    BTN: ['SRP150_BTNvBB', 'SRP100_BTNvBB', 'SRP60_BTNvBB', 'SRP40_BTNvBB', 'SRP25_BTNvBB', 'SRP20_BTNvBB'],
+    SB: ['SRP150_SBvBB', 'SRP100_SBvBB', 'SRP60_SBvBB', 'SRP40_SBvBB', 'SRP25_SBvBB', 'SRP20_SBvBB']
+  };
+  // single-raised pots where a player other than the BB calls and everyone else folds (100bb). UTG v SB and
+  // BTN v SB are not built: the SB flat is under 2% of combos there.
+  var SRP_COLD = {
+    'UTG>HJ': ['SRP100_UTGvHJ'], 'UTG>CO': ['SRP100_UTGvCO'], 'UTG>BTN': ['SRP100_UTGvBTN'],
+    'HJ>CO': ['SRP100_HJvCO'], 'HJ>BTN': ['SRP100_HJvBTN'], 'HJ>SB': ['SRP100_HJvSB'],
+    'CO>BTN': ['SRP100_COvBTN'], 'CO>SB': ['SRP100_COvSB']
   };
   function libSpotIds(desc, h) {
     var pf = desc.actions.preflop.filter(function (a) { return a.type !== 'fold'; });
@@ -249,7 +263,7 @@
     if (!raises.length) { // limped: the small blind (heads-up, the button) completes and BB checks
       if (pf.length !== 2 || pf[0].type !== 'call' || pf[1].pos !== 'BB' || pf[1].type !== 'check') return [];
       if (hu && pf[0].pos === 'BTN') return ['LMPHU40_BTNvBB', 'LMPHU25_BTNvBB', 'LMPHU20_BTNvBB'];
-      if (!hu && pf[0].pos === 'SB') return ['LMP40_SBvBB', 'LMP25_SBvBB', 'LMP20_SBvBB'];
+      if (!hu && pf[0].pos === 'SB') return ['LMP100_SBvBB', 'LMP40_SBvBB', 'LMP25_SBvBB', 'LMP20_SBvBB'];
       return [];
     }
     if (pf[0].type === 'call') return []; // limp-raised pots
@@ -259,6 +273,7 @@
       return (SRP_IDS[o] || []).slice();
     }
     if (hu) return [];
+    if (raises.length === 1 && pf.length === 2 && pf[1].type === 'call') return (SRP_COLD[raises[0].pos + '>' + pf[1].pos] || []).slice();
     if (raises.length === 2 && pf.length === 3 && pf[2].type === 'call' && pf[2].seat === raises[0].seat) {
       return (SPOT_3BP[raises[0].pos + '>' + raises[1].pos] || []).slice();
     }
@@ -280,6 +295,34 @@
     if (potBB / sp.pot < 0.7 || potBB / sp.pot > 1.45) return null;
     return sp;
   }
+  // Every listed spot that fits the hand (depth ratio, seat, pot), nearest depth first.
+  function fitSpots(ix, ids, eff, potBB, heroPos) {
+    if (!ix || !ix.spots || !ids.length) return [];
+    var all = Array.isArray(ix.spots) ? ix.spots : Object.keys(ix.spots).map(function (k) { var s = ix.spots[k]; if (!s.id) s.id = k; return s; });
+    var depthOf = function (s) { return s.depth || (s.stack + s.pot / 2); };
+    return all.filter(function (sp) {
+      if (ids.indexOf(sp.id) < 0) return false;
+      var ratio = eff / depthOf(sp); if (ratio < 0.75 || ratio > 1.35) return false;
+      if (heroPos !== sp.oop && heroPos !== sp.ip) return false;
+      return !(potBB / sp.pot < 0.7 || potBB / sp.pot > 1.45);
+    }).sort(function (a, b) { return Math.abs(Math.log(eff / depthOf(a))) - Math.abs(Math.log(eff / depthOf(b))); });
+  }
+  // The (spot, flop) pairs to try, best first. Flop fidelity comes first: the nearest-depth spot that has the board's
+  // 184-class flop solved, then the nearest with the 95-class flop, then the 25-class flop. A spot still filling in
+  // never blocks a neighbour that has the flop. maps = FlopMap lookups for 184, 95 and 25 (null entries are skipped).
+  // A spot without a flops list (an old index) counts as having every flop.
+  function libChoices(ix, ids, eff, potBB, heroPos, maps) {
+    var spots = fitSpots(ix, ids, eff, potBB, heroPos), out = [], seen = {};
+    maps.forEach(function (m) {
+      if (!m) return;
+      spots.forEach(function (sp) {
+        var k = sp.id + '/' + m.name; if (seen[k]) return;
+        if (sp.flops && !sp.flops[m.name]) return;
+        seen[k] = 1; out.push({ sp: sp, map: m, file: sp.flops && sp.flops[m.name] && sp.flops[m.name].file });
+      });
+    });
+    return out;
+  }
   // how far an earlier bet or raise on the street may sit from the solved size it is matched to (ratio of the amounts)
   var VILL_LO = 2 / 3, VILL_HI = 1.5;
   function libraryLookup(desc, h) {
@@ -291,18 +334,16 @@
     return getIndex().then(function (ix) {
       if (!ix || !ix.spots || !ids.some(function (id) { return Array.isArray(ix.spots) ? ix.spots.some(function (s) { return s.id === id; }) : !!ix.spots[id]; })) return null;
       var si = streetInfo(h, desc), potBB = si.potStart / bb;
-      var sp = pickSpot(ix, ids, eff, potBB, desc.heroPos); if (!sp) return null;
-      var side = desc.heroPos === sp.oop ? 'oop' : 'ip';
-      var tries = [184, 95, 25].map(function (n) { return FF.FlopMap.lookup(desc.board, n); });
-      var seen = {};
+      var maps = [184, 95, 25].map(function (n) { return FF.FlopMap.lookup(desc.board, n); });
+      var choices = libChoices(ix, ids, eff, potBB, desc.heroPos, maps); if (!choices.length) return null;
       function next(k) {
-        if (k >= tries.length) return Promise.resolve(null);
-        var m = tries[k]; if (!m || seen[m.name]) return next(k + 1); seen[m.name] = 1;
-        var f = sp.flops && sp.flops[m.name];
-        return getLib(sp.id, m.name, f && f.file).then(function (lib) { return lib ? { lib: lib, map: m } : next(k + 1); });
+        if (k >= choices.length) return Promise.resolve(null);
+        var c = choices[k];
+        return getLib(c.sp.id, c.map.name, c.file).then(function (lib) { return lib ? { lib: lib, map: c.map, sp: c.sp } : next(k + 1); });
       }
       return next(0).then(function (got) {
         if (!got) return null;
+        var sp = got.sp, side = desc.heroPos === sp.oop ? 'oop' : 'ip';
         var lib = got.lib, map = got.map, scale = potBB / lib.pot;
         var w = walk(h, desc, si, bb), path = [];
         // follow the street's actions to the hero's node by kind and nearest size
@@ -350,7 +391,7 @@
     install: function () { if (S && S.setSolverProvider) S.setSolverProvider(provider); },
     remember: remember, provider: provider, stats: stats,
     liveEnabled: function () { return live; }, setLive: function (on) { live = !!on && !!FF.Solver; },
-    libSpotIds: libSpotIds, pickSpot: pickSpot,
+    libSpotIds: libSpotIds, pickSpot: pickSpot, fitSpots: fitSpots, libChoices: libChoices,
     _test: { sizes: sizes, walk: walk, answer: answer, translate: translate, pseudoHarmonic: pseudoHarmonic }
   };
 })(typeof self !== 'undefined' ? self : this);

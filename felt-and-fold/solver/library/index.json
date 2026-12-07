@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-12-05T04:50:37.953Z",
+ "generated": "2026-12-06T15:00:41.144Z",
  "format": "ffl",
  "sizes": [
   25,
@@ -34999,1295 +34999,1295 @@
    "stack": 30.8,
    "spr": 1.63,
    "oopCombos": 112.68,
-   "ipCombos": 197.488,
+   "ipCombos": 171.808,
    "flops": {
     "5c3c3d": {
      "file": "out/3BP40_BBvBTN/5c3c3d.ffl",
-     "bytes": 26157,
+     "bytes": 25651,
      "iterations": 40,
-     "exploit": 0.3127,
-     "seconds": 2.2
+     "exploit": 0.2345,
+     "seconds": 2
     },
     "5c3d2c": {
      "file": "out/3BP40_BBvBTN/5c3d2c.ffl",
-     "bytes": 26243,
+     "bytes": 25688,
      "iterations": 40,
-     "exploit": 0.2599,
+     "exploit": 0.2582,
      "seconds": 1.9
     },
     "5c3d3h": {
      "file": "out/3BP40_BBvBTN/5c3d3h.ffl",
-     "bytes": 26572,
+     "bytes": 26106,
      "iterations": 40,
-     "exploit": 0.4102,
+     "exploit": 0.324,
      "seconds": 1.9
     },
     "5c4d2d": {
      "file": "out/3BP40_BBvBTN/5c4d2d.ffl",
-     "bytes": 26191,
+     "bytes": 25664,
      "iterations": 40,
-     "exploit": 0.2637,
-     "seconds": 2.1
+     "exploit": 0.2634,
+     "seconds": 1.9
     },
     "5c4d2h": {
      "file": "out/3BP40_BBvBTN/5c4d2h.ffl",
-     "bytes": 26452,
+     "bytes": 25972,
      "iterations": 40,
-     "exploit": 0.3006,
+     "exploit": 0.2681,
      "seconds": 2.9
     },
     "5c5d2c": {
      "file": "out/3BP40_BBvBTN/5c5d2c.ffl",
-     "bytes": 25922,
+     "bytes": 25402,
      "iterations": 40,
-     "exploit": 0.3216,
-     "seconds": 1.9
+     "exploit": 0.2386,
+     "seconds": 1.8
     },
     "5c5d5h": {
      "file": "out/3BP40_BBvBTN/5c5d5h.ffl",
-     "bytes": 26091,
-     "iterations": 50,
-     "exploit": 0.2963,
-     "seconds": 1.2
+     "bytes": 25730,
+     "iterations": 40,
+     "exploit": 0.4595,
+     "seconds": 1
     },
     "6c4d2c": {
      "file": "out/3BP40_BBvBTN/6c4d2c.ffl",
-     "bytes": 26084,
+     "bytes": 25598,
      "iterations": 40,
-     "exploit": 0.3649,
-     "seconds": 2.2
+     "exploit": 0.3237,
+     "seconds": 1.8
     },
     "6c4d2h": {
      "file": "out/3BP40_BBvBTN/6c4d2h.ffl",
-     "bytes": 26310,
-     "iterations": 50,
-     "exploit": 0.2726,
-     "seconds": 3.5
+     "bytes": 25984,
+     "iterations": 40,
+     "exploit": 0.3732,
+     "seconds": 2.8
     },
     "6c5c4d": {
      "file": "out/3BP40_BBvBTN/6c5c4d.ffl",
-     "bytes": 25901,
+     "bytes": 25286,
      "iterations": 40,
-     "exploit": 0.3534,
+     "exploit": 0.373,
      "seconds": 1.9
     },
     "6c5d3h": {
      "file": "out/3BP40_BBvBTN/6c5d3h.ffl",
-     "bytes": 26281,
-     "iterations": 40,
-     "exploit": 0.3752,
-     "seconds": 3.2
+     "bytes": 25576,
+     "iterations": 50,
+     "exploit": 0.456,
+     "seconds": 3.4
     },
     "7c3d2h": {
      "file": "out/3BP40_BBvBTN/7c3d2h.ffl",
-     "bytes": 26385,
-     "iterations": 50,
-     "exploit": 0.3032,
-     "seconds": 3.5
+     "bytes": 25984,
+     "iterations": 40,
+     "exploit": 0.3417,
+     "seconds": 2.8
     },
     "7c4d2d": {
      "file": "out/3BP40_BBvBTN/7c4d2d.ffl",
-     "bytes": 25990,
+     "bytes": 25477,
      "iterations": 40,
-     "exploit": 0.3743,
-     "seconds": 1.9
+     "exploit": 0.4049,
+     "seconds": 1.8
     },
     "7c5c3c": {
      "file": "out/3BP40_BBvBTN/7c5c3c.ffl",
-     "bytes": 26192,
+     "bytes": 25747,
      "iterations": 50,
-     "exploit": 0.3912,
-     "seconds": 1.3
+     "exploit": 0.3358,
+     "seconds": 1.2
     },
     "7c5c3d": {
      "file": "out/3BP40_BBvBTN/7c5c3d.ffl",
-     "bytes": 25917,
+     "bytes": 25404,
      "iterations": 40,
-     "exploit": 0.367,
+     "exploit": 0.3278,
      "seconds": 1.9
     },
     "7c5d4c": {
      "file": "out/3BP40_BBvBTN/7c5d4c.ffl",
-     "bytes": 25687,
+     "bytes": 25046,
      "iterations": 40,
-     "exploit": 0.3303,
-     "seconds": 1.9
+     "exploit": 0.3621,
+     "seconds": 1.8
     },
     "7c6d4h": {
      "file": "out/3BP40_BBvBTN/7c6d4h.ffl",
-     "bytes": 25928,
+     "bytes": 25367,
      "iterations": 40,
-     "exploit": 0.3788,
-     "seconds": 2.9
+     "exploit": 0.3466,
+     "seconds": 3.1
     },
     "7c7d5c": {
      "file": "out/3BP40_BBvBTN/7c7d5c.ffl",
-     "bytes": 25752,
+     "bytes": 25232,
      "iterations": 40,
-     "exploit": 0.35,
-     "seconds": 1.9
+     "exploit": 0.2932,
+     "seconds": 1.8
     },
     "7c7d5h": {
      "file": "out/3BP40_BBvBTN/7c7d5h.ffl",
-     "bytes": 25916,
-     "iterations": 50,
-     "exploit": 0.2481,
-     "seconds": 2.2
+     "bytes": 25544,
+     "iterations": 40,
+     "exploit": 0.4366,
+     "seconds": 1.8
     },
     "8c4c4d": {
      "file": "out/3BP40_BBvBTN/8c4c4d.ffl",
-     "bytes": 25552,
+     "bytes": 25079,
      "iterations": 40,
-     "exploit": 0.3956,
+     "exploit": 0.3804,
      "seconds": 1.8
     },
     "8c4d4h": {
      "file": "out/3BP40_BBvBTN/8c4d4h.ffl",
-     "bytes": 25806,
-     "iterations": 40,
-     "exploit": 0.4894,
-     "seconds": 1.9
+     "bytes": 24678,
+     "iterations": 50,
+     "exploit": 0.3552,
+     "seconds": 2.2
     },
     "8c5c2c": {
      "file": "out/3BP40_BBvBTN/8c5c2c.ffl",
-     "bytes": 25726,
+     "bytes": 25246,
      "iterations": 50,
-     "exploit": 0.3753,
+     "exploit": 0.421,
      "seconds": 1.2
     },
     "8c5c2d": {
      "file": "out/3BP40_BBvBTN/8c5c2d.ffl",
-     "bytes": 25458,
+     "bytes": 24999,
      "iterations": 40,
-     "exploit": 0.4365,
-     "seconds": 1.9
+     "exploit": 0.4767,
+     "seconds": 1.8
     },
     "8c5d2h": {
      "file": "out/3BP40_BBvBTN/8c5d2h.ffl",
-     "bytes": 25726,
-     "iterations": 40,
-     "exploit": 0.4664,
-     "seconds": 3.2
+     "bytes": 24422,
+     "iterations": 60,
+     "exploit": 0.3781,
+     "seconds": 4.3
     },
     "8c6d2c": {
      "file": "out/3BP40_BBvBTN/8c6d2c.ffl",
-     "bytes": 25567,
+     "bytes": 25095,
      "iterations": 40,
-     "exploit": 0.4542,
-     "seconds": 1.9
+     "exploit": 0.469,
+     "seconds": 2
     },
     "8c6d4c": {
      "file": "out/3BP40_BBvBTN/8c6d4c.ffl",
-     "bytes": 25445,
+     "bytes": 24966,
      "iterations": 40,
-     "exploit": 0.4355,
-     "seconds": 2.1
+     "exploit": 0.4857,
+     "seconds": 1.9
     },
     "8c6d4h": {
      "file": "out/3BP40_BBvBTN/8c6d4h.ffl",
-     "bytes": 25686,
-     "iterations": 40,
-     "exploit": 0.3938,
-     "seconds": 2.8
+     "bytes": 24693,
+     "iterations": 50,
+     "exploit": 0.3862,
+     "seconds": 3.5
     },
     "8c7d5c": {
      "file": "out/3BP40_BBvBTN/8c7d5c.ffl",
-     "bytes": 25300,
+     "bytes": 24815,
      "iterations": 40,
-     "exploit": 0.4006,
-     "seconds": 2.2
+     "exploit": 0.3487,
+     "seconds": 1.9
     },
     "8c7d6c": {
      "file": "out/3BP40_BBvBTN/8c7d6c.ffl",
-     "bytes": 25475,
+     "bytes": 24955,
      "iterations": 40,
-     "exploit": 0.4194,
-     "seconds": 2.3
+     "exploit": 0.3747,
+     "seconds": 1.9
     },
     "8c8d3h": {
      "file": "out/3BP40_BBvBTN/8c8d3h.ffl",
-     "bytes": 25193,
-     "iterations": 40,
-     "exploit": 0.4839,
-     "seconds": 1.8
+     "bytes": 24748,
+     "iterations": 50,
+     "exploit": 0.2664,
+     "seconds": 2.2
     },
     "8c8d5c": {
      "file": "out/3BP40_BBvBTN/8c8d5c.ffl",
-     "bytes": 24851,
+     "bytes": 24364,
      "iterations": 40,
-     "exploit": 0.4007,
+     "exploit": 0.487,
      "seconds": 1.8
     },
     "9c4d2d": {
      "file": "out/3BP40_BBvBTN/9c4d2d.ffl",
-     "bytes": 25615,
+     "bytes": 25177,
      "iterations": 40,
-     "exploit": 0.4369,
-     "seconds": 2.1
+     "exploit": 0.4749,
+     "seconds": 1.9
     },
     "9c5d3h": {
      "file": "out/3BP40_BBvBTN/9c5d3h.ffl",
-     "bytes": 25682,
-     "iterations": 40,
-     "exploit": 0.4365,
-     "seconds": 2.9
+     "bytes": 24809,
+     "iterations": 50,
+     "exploit": 0.4296,
+     "seconds": 3.5
     },
     "9c6d3c": {
      "file": "out/3BP40_BBvBTN/9c6d3c.ffl",
-     "bytes": 25606,
-     "iterations": 50,
-     "exploit": 0.3089,
-     "seconds": 2.3
+     "bytes": 25160,
+     "iterations": 40,
+     "exploit": 0.4976,
+     "seconds": 1.9
     },
     "9c7c3d": {
      "file": "out/3BP40_BBvBTN/9c7c3d.ffl",
-     "bytes": 25704,
+     "bytes": 25120,
      "iterations": 40,
-     "exploit": 0.483,
+     "exploit": 0.4605,
      "seconds": 2
     },
     "9c7d3d": {
      "file": "out/3BP40_BBvBTN/9c7d3d.ffl",
-     "bytes": 25664,
+     "bytes": 25129,
      "iterations": 40,
-     "exploit": 0.4956,
-     "seconds": 2
+     "exploit": 0.4591,
+     "seconds": 1.9
     },
     "9c7d3h": {
      "file": "out/3BP40_BBvBTN/9c7d3h.ffl",
-     "bytes": 25593,
+     "bytes": 24951,
      "iterations": 50,
-     "exploit": 0.2965,
-     "seconds": 3.9
+     "exploit": 0.3145,
+     "seconds": 3.6
     },
     "9c7d5d": {
      "file": "out/3BP40_BBvBTN/9c7d5d.ffl",
-     "bytes": 25415,
-     "iterations": 50,
-     "exploit": 0.3007,
-     "seconds": 2.3
+     "bytes": 24802,
+     "iterations": 40,
+     "exploit": 0.4641,
+     "seconds": 2
     },
     "9c7d5h": {
      "file": "out/3BP40_BBvBTN/9c7d5h.ffl",
-     "bytes": 25446,
+     "bytes": 25074,
      "iterations": 40,
-     "exploit": 0.472,
-     "seconds": 3.2
+     "exploit": 0.465,
+     "seconds": 3
     },
     "9c7d6h": {
      "file": "out/3BP40_BBvBTN/9c7d6h.ffl",
-     "bytes": 25066,
-     "iterations": 50,
-     "exploit": 0.338,
-     "seconds": 3.6
+     "bytes": 24371,
+     "iterations": 40,
+     "exploit": 0.4542,
+     "seconds": 2.9
     },
     "9c9d5c": {
      "file": "out/3BP40_BBvBTN/9c9d5c.ffl",
-     "bytes": 25096,
+     "bytes": 24539,
      "iterations": 40,
-     "exploit": 0.437,
-     "seconds": 2
+     "exploit": 0.4181,
+     "seconds": 1.8
     },
     "9c9d7h": {
      "file": "out/3BP40_BBvBTN/9c9d7h.ffl",
-     "bytes": 25030,
+     "bytes": 24550,
      "iterations": 40,
-     "exploit": 0.4471,
-     "seconds": 1.9
+     "exploit": 0.4195,
+     "seconds": 1.8
     },
     "Ac4c3d": {
      "file": "out/3BP40_BBvBTN/Ac4c3d.ffl",
-     "bytes": 24638,
+     "bytes": 24278,
      "iterations": 50,
-     "exploit": 0.424,
-     "seconds": 2.5
+     "exploit": 0.4029,
+     "seconds": 2.3
     },
     "Ac4d2d": {
      "file": "out/3BP40_BBvBTN/Ac4d2d.ffl",
-     "bytes": 24598,
+     "bytes": 24245,
      "iterations": 60,
-     "exploit": 0.35,
-     "seconds": 2.9
+     "exploit": 0.3765,
+     "seconds": 2.8
     },
     "Ac4d2h": {
      "file": "out/3BP40_BBvBTN/Ac4d2h.ffl",
-     "bytes": 24612,
+     "bytes": 24252,
      "iterations": 60,
-     "exploit": 0.3868,
-     "seconds": 4.1
+     "exploit": 0.4036,
+     "seconds": 4.2
     },
     "Ac5d2c": {
      "file": "out/3BP40_BBvBTN/Ac5d2c.ffl",
-     "bytes": 24518,
+     "bytes": 24212,
      "iterations": 50,
-     "exploit": 0.428,
-     "seconds": 2.2
+     "exploit": 0.4577,
+     "seconds": 2.3
     },
     "Ac5d3h": {
      "file": "out/3BP40_BBvBTN/Ac5d3h.ffl",
-     "bytes": 24478,
-     "iterations": 60,
-     "exploit": 0.4375,
-     "seconds": 4.1
+     "bytes": 24118,
+     "iterations": 70,
+     "exploit": 0.4662,
+     "seconds": 4.8
     },
     "Ac6c6d": {
      "file": "out/3BP40_BBvBTN/Ac6c6d.ffl",
-     "bytes": 24438,
+     "bytes": 24024,
      "iterations": 60,
-     "exploit": 0.4146,
-     "seconds": 2.9
+     "exploit": 0.3372,
+     "seconds": 2.6
     },
     "Ac6d3h": {
      "file": "out/3BP40_BBvBTN/Ac6d3h.ffl",
-     "bytes": 24532,
+     "bytes": 24172,
      "iterations": 60,
-     "exploit": 0.3663,
-     "seconds": 4.2
+     "exploit": 0.4586,
+     "seconds": 4.1
     },
     "Ac7d5c": {
      "file": "out/3BP40_BBvBTN/Ac7d5c.ffl",
-     "bytes": 24304,
+     "bytes": 23937,
      "iterations": 50,
-     "exploit": 0.4863,
-     "seconds": 2.7
+     "exploit": 0.447,
+     "seconds": 2.3
     },
     "Ac7d5h": {
      "file": "out/3BP40_BBvBTN/Ac7d5h.ffl",
-     "bytes": 24224,
-     "iterations": 60,
-     "exploit": 0.3813,
-     "seconds": 4.6
+     "bytes": 23864,
+     "iterations": 50,
+     "exploit": 0.4967,
+     "seconds": 3.5
     },
     "Ac8c4d": {
      "file": "out/3BP40_BBvBTN/Ac8c4d.ffl",
-     "bytes": 23832,
-     "iterations": 60,
-     "exploit": 0.3338,
-     "seconds": 2.9
+     "bytes": 23472,
+     "iterations": 50,
+     "exploit": 0.3837,
+     "seconds": 2.2
     },
     "Ac8d3h": {
      "file": "out/3BP40_BBvBTN/Ac8d3h.ffl",
-     "bytes": 23886,
+     "bytes": 23526,
      "iterations": 60,
-     "exploit": 0.3682,
-     "seconds": 4.5
+     "exploit": 0.4855,
+     "seconds": 4.3
     },
     "Ac8d4d": {
      "file": "out/3BP40_BBvBTN/Ac8d4d.ffl",
-     "bytes": 23792,
+     "bytes": 23432,
      "iterations": 50,
-     "exploit": 0.4878,
+     "exploit": 0.3937,
      "seconds": 2.2
     },
     "Ac8d8h": {
      "file": "out/3BP40_BBvBTN/Ac8d8h.ffl",
-     "bytes": 23160,
+     "bytes": 22800,
      "iterations": 60,
-     "exploit": 0.3615,
-     "seconds": 2.5
+     "exploit": 0.3478,
+     "seconds": 2.6
     },
     "Ac9c5c": {
      "file": "out/3BP40_BBvBTN/Ac9c5c.ffl",
-     "bytes": 23811,
+     "bytes": 23472,
      "iterations": 60,
-     "exploit": 0.4124,
-     "seconds": 1.4
+     "exploit": 0.4218,
+     "seconds": 1.3
     },
     "Ac9c8d": {
      "file": "out/3BP40_BBvBTN/Ac9c8d.ffl",
-     "bytes": 23153,
+     "bytes": 22821,
      "iterations": 50,
-     "exploit": 0.4825,
+     "exploit": 0.4535,
      "seconds": 2.1
     },
     "Ac9d2c": {
      "file": "out/3BP40_BBvBTN/Ac9d2c.ffl",
-     "bytes": 24102,
+     "bytes": 23742,
      "iterations": 50,
-     "exploit": 0.4426,
-     "seconds": 2.4
+     "exploit": 0.4234,
+     "seconds": 2.3
     },
     "Ac9d5c": {
      "file": "out/3BP40_BBvBTN/Ac9d5c.ffl",
-     "bytes": 23874,
+     "bytes": 23514,
      "iterations": 50,
-     "exploit": 0.4339,
-     "seconds": 2.2
+     "exploit": 0.3811,
+     "seconds": 2.3
     },
     "Ac9d7h": {
      "file": "out/3BP40_BBvBTN/Ac9d7h.ffl",
-     "bytes": 23733,
+     "bytes": 23394,
      "iterations": 50,
-     "exploit": 0.4417,
-     "seconds": 3.3
+     "exploit": 0.4179,
+     "seconds": 3.4
     },
     "AcAd8h": {
      "file": "out/3BP40_BBvBTN/AcAd8h.ffl",
-     "bytes": 21872,
-     "iterations": 70,
-     "exploit": 0.445,
-     "seconds": 2.9
+     "bytes": 21632,
+     "iterations": 80,
+     "exploit": 0.3967,
+     "seconds": 3.4
     },
     "AcJc7d": {
      "file": "out/3BP40_BBvBTN/AcJc7d.ffl",
-     "bytes": 23075,
+     "bytes": 22742,
      "iterations": 60,
-     "exploit": 0.3604,
-     "seconds": 2.6
+     "exploit": 0.3668,
+     "seconds": 2.7
     },
     "AcJcJd": {
      "file": "out/3BP40_BBvBTN/AcJcJd.ffl",
-     "bytes": 22147,
-     "iterations": 60,
-     "exploit": 0.4328,
-     "seconds": 2.4
+     "bytes": 21864,
+     "iterations": 50,
+     "exploit": 0.4913,
+     "seconds": 2.1
     },
     "AcJd8h": {
      "file": "out/3BP40_BBvBTN/AcJd8h.ffl",
-     "bytes": 22598,
-     "iterations": 50,
-     "exploit": 0.432,
-     "seconds": 3.2
+     "bytes": 22049,
+     "iterations": 60,
+     "exploit": 0.3484,
+     "seconds": 4.1
     },
     "AcKcJd": {
      "file": "out/3BP40_BBvBTN/AcKcJd.ffl",
-     "bytes": 21919,
+     "bytes": 21713,
      "iterations": 50,
-     "exploit": 0.3617,
+     "exploit": 0.3396,
      "seconds": 2
     },
     "AcKd6h": {
      "file": "out/3BP40_BBvBTN/AcKd6h.ffl",
-     "bytes": 23033,
+     "bytes": 22760,
      "iterations": 50,
-     "exploit": 0.4414,
-     "seconds": 3.2
+     "exploit": 0.4218,
+     "seconds": 3.4
     },
     "AcKdJc": {
      "file": "out/3BP40_BBvBTN/AcKdJc.ffl",
-     "bytes": 21959,
+     "bytes": 21686,
      "iterations": 50,
-     "exploit": 0.3449,
-     "seconds": 2.3
+     "exploit": 0.3471,
+     "seconds": 2.2
     },
     "AcKdJh": {
      "file": "out/3BP40_BBvBTN/AcKdJh.ffl",
-     "bytes": 22020,
+     "bytes": 21740,
      "iterations": 50,
-     "exploit": 0.4179,
-     "seconds": 3.1
+     "exploit": 0.4066,
+     "seconds": 3.3
     },
     "AcQc3d": {
      "file": "out/3BP40_BBvBTN/AcQc3d.ffl",
-     "bytes": 23307,
+     "bytes": 22954,
      "iterations": 50,
-     "exploit": 0.4118,
-     "seconds": 2.1
+     "exploit": 0.411,
+     "seconds": 2.2
     },
     "AcQc5c": {
      "file": "out/3BP40_BBvBTN/AcQc5c.ffl",
-     "bytes": 23123,
+     "bytes": 22826,
      "iterations": 50,
-     "exploit": 0.4653,
+     "exploit": 0.4522,
      "seconds": 1.1
     },
     "AcQc7d": {
      "file": "out/3BP40_BBvBTN/AcQc7d.ffl",
-     "bytes": 23059,
+     "bytes": 22748,
      "iterations": 50,
-     "exploit": 0.405,
+     "exploit": 0.4649,
      "seconds": 2.1
     },
     "AcQd3c": {
      "file": "out/3BP40_BBvBTN/AcQd3c.ffl",
-     "bytes": 23401,
+     "bytes": 22960,
      "iterations": 50,
-     "exploit": 0.3926,
+     "exploit": 0.3961,
      "seconds": 2.2
     },
     "AcQd3d": {
      "file": "out/3BP40_BBvBTN/AcQd3d.ffl",
-     "bytes": 23341,
+     "bytes": 22900,
      "iterations": 50,
-     "exploit": 0.4346,
+     "exploit": 0.4627,
      "seconds": 2.1
     },
     "AcQd3h": {
      "file": "out/3BP40_BBvBTN/AcQd3h.ffl",
-     "bytes": 23327,
-     "iterations": 50,
-     "exploit": 0.4217,
-     "seconds": 3.6
+     "bytes": 22988,
+     "iterations": 60,
+     "exploit": 0.3773,
+     "seconds": 4
     },
     "AcQd7d": {
      "file": "out/3BP40_BBvBTN/AcQd7d.ffl",
-     "bytes": 23122,
+     "bytes": 22748,
      "iterations": 50,
-     "exploit": 0.4928,
-     "seconds": 2.4
+     "exploit": 0.4705,
+     "seconds": 2.1
     },
     "AcQd8c": {
      "file": "out/3BP40_BBvBTN/AcQd8c.ffl",
-     "bytes": 22432,
+     "bytes": 22040,
      "iterations": 50,
-     "exploit": 0.3488,
-     "seconds": 2.1
+     "exploit": 0.3578,
+     "seconds": 2.2
     },
     "AcQd8h": {
      "file": "out/3BP40_BBvBTN/AcQd8h.ffl",
-     "bytes": 22610,
+     "bytes": 22223,
      "iterations": 50,
-     "exploit": 0.4101,
-     "seconds": 3.7
+     "exploit": 0.3911,
+     "seconds": 3.4
     },
     "AcQdTd": {
      "file": "out/3BP40_BBvBTN/AcQdTd.ffl",
-     "bytes": 22263,
+     "bytes": 21903,
      "iterations": 50,
-     "exploit": 0.4781,
-     "seconds": 2.1
+     "exploit": 0.4002,
+     "seconds": 2
     },
     "AcQdTh": {
      "file": "out/3BP40_BBvBTN/AcQdTh.ffl",
-     "bytes": 22290,
+     "bytes": 21930,
      "iterations": 50,
-     "exploit": 0.4456,
-     "seconds": 3.5
+     "exploit": 0.496,
+     "seconds": 3.2
     },
     "AcTd4h": {
      "file": "out/3BP40_BBvBTN/AcTd4h.ffl",
-     "bytes": 23486,
+     "bytes": 23126,
      "iterations": 60,
-     "exploit": 0.376,
-     "seconds": 3.9
+     "exploit": 0.3743,
+     "seconds": 4.1
     },
     "AcTd7d": {
      "file": "out/3BP40_BBvBTN/AcTd7d.ffl",
-     "bytes": 23285,
+     "bytes": 22885,
      "iterations": 50,
-     "exploit": 0.4497,
+     "exploit": 0.3902,
      "seconds": 2.2
     },
     "Jc4c4d": {
      "file": "out/3BP40_BBvBTN/Jc4c4d.ffl",
-     "bytes": 24910,
+     "bytes": 24332,
      "iterations": 50,
-     "exploit": 0.3759,
-     "seconds": 2.6
+     "exploit": 0.3982,
+     "seconds": 2.4
     },
     "Jc4d2h": {
      "file": "out/3BP40_BBvBTN/Jc4d2h.ffl",
-     "bytes": 25242,
+     "bytes": 24496,
      "iterations": 50,
-     "exploit": 0.3807,
-     "seconds": 3.5
+     "exploit": 0.4424,
+     "seconds": 3.4
     },
     "Jc5d2c": {
      "file": "out/3BP40_BBvBTN/Jc5d2c.ffl",
-     "bytes": 24842,
+     "bytes": 24355,
      "iterations": 50,
-     "exploit": 0.3336,
+     "exploit": 0.3205,
      "seconds": 2.3
     },
     "Jc6c5d": {
      "file": "out/3BP40_BBvBTN/Jc6c5d.ffl",
-     "bytes": 24654,
+     "bytes": 24146,
      "iterations": 50,
-     "exploit": 0.3449,
-     "seconds": 2.6
+     "exploit": 0.3347,
+     "seconds": 2.4
     },
     "Jc6d3d": {
      "file": "out/3BP40_BBvBTN/Jc6d3d.ffl",
-     "bytes": 24973,
+     "bytes": 24423,
      "iterations": 50,
-     "exploit": 0.3502,
+     "exploit": 0.3728,
      "seconds": 2.3
     },
     "Jc6d3h": {
      "file": "out/3BP40_BBvBTN/Jc6d3h.ffl",
-     "bytes": 25211,
+     "bytes": 24738,
      "iterations": 50,
-     "exploit": 0.4179,
-     "seconds": 3.9
+     "exploit": 0.4914,
+     "seconds": 3.6
     },
     "Jc6d6h": {
      "file": "out/3BP40_BBvBTN/Jc6d6h.ffl",
-     "bytes": 25084,
+     "bytes": 24604,
      "iterations": 60,
-     "exploit": 0.4169,
-     "seconds": 3
+     "exploit": 0.4684,
+     "seconds": 2.8
     },
     "Jc7c3d": {
      "file": "out/3BP40_BBvBTN/Jc7c3d.ffl",
-     "bytes": 24823,
+     "bytes": 24280,
      "iterations": 50,
-     "exploit": 0.3624,
-     "seconds": 2.5
+     "exploit": 0.3473,
+     "seconds": 2.2
     },
     "Jc7d5h": {
      "file": "out/3BP40_BBvBTN/Jc7d5h.ffl",
-     "bytes": 24875,
+     "bytes": 24353,
      "iterations": 50,
-     "exploit": 0.3698,
+     "exploit": 0.3803,
      "seconds": 3.4
     },
     "Jc8d4c": {
      "file": "out/3BP40_BBvBTN/Jc8d4c.ffl",
-     "bytes": 24332,
+     "bytes": 23839,
      "iterations": 50,
-     "exploit": 0.382,
-     "seconds": 2.6
+     "exploit": 0.3905,
+     "seconds": 2.2
     },
     "Jc9c5d": {
      "file": "out/3BP40_BBvBTN/Jc9c5d.ffl",
-     "bytes": 24352,
+     "bytes": 23858,
      "iterations": 50,
-     "exploit": 0.3829,
+     "exploit": 0.3661,
      "seconds": 2.2
     },
     "Jc9d3h": {
      "file": "out/3BP40_BBvBTN/Jc9d3h.ffl",
-     "bytes": 24528,
+     "bytes": 24041,
      "iterations": 50,
-     "exploit": 0.4055,
-     "seconds": 3.8
+     "exploit": 0.3983,
+     "seconds": 3.5
     },
     "Jc9d5d": {
      "file": "out/3BP40_BBvBTN/Jc9d5d.ffl",
-     "bytes": 24258,
+     "bytes": 23820,
      "iterations": 50,
-     "exploit": 0.4033,
-     "seconds": 2.3
+     "exploit": 0.3784,
+     "seconds": 2.2
     },
     "Jc9d5h": {
      "file": "out/3BP40_BBvBTN/Jc9d5h.ffl",
-     "bytes": 24293,
+     "bytes": 23890,
      "iterations": 50,
-     "exploit": 0.4657,
-     "seconds": 3.4
+     "exploit": 0.4726,
+     "seconds": 3.6
     },
     "Jc9d7d": {
      "file": "out/3BP40_BBvBTN/Jc9d7d.ffl",
-     "bytes": 24176,
+     "bytes": 23602,
      "iterations": 50,
-     "exploit": 0.401,
+     "exploit": 0.4142,
      "seconds": 2.3
     },
     "Jc9d7h": {
      "file": "out/3BP40_BBvBTN/Jc9d7h.ffl",
-     "bytes": 24323,
+     "bytes": 23752,
      "iterations": 60,
-     "exploit": 0.3756,
-     "seconds": 4.1
+     "exploit": 0.3772,
+     "seconds": 4.3
     },
     "JcJd7c": {
      "file": "out/3BP40_BBvBTN/JcJd7c.ffl",
-     "bytes": 23815,
-     "iterations": 50,
-     "exploit": 0.458,
-     "seconds": 2.2
+     "bytes": 23349,
+     "iterations": 60,
+     "exploit": 0.3353,
+     "seconds": 2.5
     },
     "JcJd7h": {
      "file": "out/3BP40_BBvBTN/JcJd7h.ffl",
-     "bytes": 23850,
-     "iterations": 60,
-     "exploit": 0.4826,
-     "seconds": 2.7
+     "bytes": 23370,
+     "iterations": 70,
+     "exploit": 0.4168,
+     "seconds": 3.1
     },
     "JcTc3d": {
      "file": "out/3BP40_BBvBTN/JcTc3d.ffl",
-     "bytes": 24082,
+     "bytes": 23671,
      "iterations": 40,
-     "exploit": 0.4179,
+     "exploit": 0.4734,
      "seconds": 1.8
     },
     "JcTc8d": {
      "file": "out/3BP40_BBvBTN/JcTc8d.ffl",
-     "bytes": 23299,
+     "bytes": 22876,
      "iterations": 40,
-     "exploit": 0.3412,
-     "seconds": 1.8
+     "exploit": 0.3094,
+     "seconds": 1.9
     },
     "JcTd8h": {
      "file": "out/3BP40_BBvBTN/JcTd8h.ffl",
-     "bytes": 23224,
+     "bytes": 22912,
      "iterations": 50,
-     "exploit": 0.3767,
+     "exploit": 0.3278,
      "seconds": 3.3
     },
     "Kc4d2c": {
      "file": "out/3BP40_BBvBTN/Kc4d2c.ffl",
-     "bytes": 24985,
+     "bytes": 24474,
      "iterations": 40,
-     "exploit": 0.4358,
-     "seconds": 2.1
+     "exploit": 0.4382,
+     "seconds": 1.9
     },
     "Kc4d2h": {
      "file": "out/3BP40_BBvBTN/Kc4d2h.ffl",
-     "bytes": 25013,
-     "iterations": 50,
-     "exploit": 0.3058,
-     "seconds": 3.5
+     "bytes": 24734,
+     "iterations": 60,
+     "exploit": 0.4992,
+     "seconds": 4.1
     },
     "Kc4d4h": {
      "file": "out/3BP40_BBvBTN/Kc4d4h.ffl",
-     "bytes": 25040,
+     "bytes": 24680,
      "iterations": 60,
-     "exploit": 0.4478,
-     "seconds": 2.9
+     "exploit": 0.4373,
+     "seconds": 2.6
     },
     "Kc6c3c": {
      "file": "out/3BP40_BBvBTN/Kc6c3c.ffl",
-     "bytes": 24993,
+     "bytes": 24654,
      "iterations": 50,
-     "exploit": 0.4632,
+     "exploit": 0.4946,
      "seconds": 1.2
     },
     "Kc6c3d": {
      "file": "out/3BP40_BBvBTN/Kc6c3d.ffl",
-     "bytes": 24844,
+     "bytes": 24320,
      "iterations": 40,
-     "exploit": 0.4665,
-     "seconds": 1.9
+     "exploit": 0.366,
+     "seconds": 1.7
     },
     "Kc6d3c": {
      "file": "out/3BP40_BBvBTN/Kc6d3c.ffl",
-     "bytes": 24824,
+     "bytes": 24388,
      "iterations": 40,
-     "exploit": 0.4246,
-     "seconds": 2
+     "exploit": 0.4056,
+     "seconds": 1.8
     },
     "Kc6d3d": {
      "file": "out/3BP40_BBvBTN/Kc6d3d.ffl",
-     "bytes": 24797,
-     "iterations": 40,
-     "exploit": 0.4686,
-     "seconds": 1.8
+     "bytes": 24308,
+     "iterations": 50,
+     "exploit": 0.3182,
+     "seconds": 2.2
     },
     "Kc6d3h": {
      "file": "out/3BP40_BBvBTN/Kc6d3h.ffl",
-     "bytes": 25014,
+     "bytes": 24654,
      "iterations": 60,
-     "exploit": 0.4752,
-     "seconds": 4.5
+     "exploit": 0.3141,
+     "seconds": 3.9
     },
     "Kc7c3d": {
      "file": "out/3BP40_BBvBTN/Kc7c3d.ffl",
-     "bytes": 24837,
-     "iterations": 40,
-     "exploit": 0.4919,
-     "seconds": 2
+     "bytes": 24530,
+     "iterations": 50,
+     "exploit": 0.4855,
+     "seconds": 2.2
     },
     "Kc7c6d": {
      "file": "out/3BP40_BBvBTN/Kc7c6d.ffl",
-     "bytes": 24574,
+     "bytes": 24310,
      "iterations": 40,
-     "exploit": 0.4101,
+     "exploit": 0.4651,
      "seconds": 1.8
     },
     "Kc7d5d": {
      "file": "out/3BP40_BBvBTN/Kc7d5d.ffl",
-     "bytes": 24547,
-     "iterations": 50,
-     "exploit": 0.2476,
-     "seconds": 2.2
+     "bytes": 24268,
+     "iterations": 40,
+     "exploit": 0.4854,
+     "seconds": 1.8
     },
     "Kc7d5h": {
      "file": "out/3BP40_BBvBTN/Kc7d5h.ffl",
-     "bytes": 24706,
-     "iterations": 40,
-     "exploit": 0.4787,
-     "seconds": 2.6
+     "bytes": 24346,
+     "iterations": 60,
+     "exploit": 0.3276,
+     "seconds": 3.9
     },
     "Kc8d4c": {
      "file": "out/3BP40_BBvBTN/Kc8d4c.ffl",
-     "bytes": 24239,
+     "bytes": 23851,
      "iterations": 40,
-     "exploit": 0.4807,
+     "exploit": 0.3984,
      "seconds": 1.7
     },
     "Kc8d4h": {
      "file": "out/3BP40_BBvBTN/Kc8d4h.ffl",
-     "bytes": 24328,
+     "bytes": 23954,
      "iterations": 60,
-     "exploit": 0.3741,
-     "seconds": 3.9
+     "exploit": 0.4348,
+     "seconds": 4.2
     },
     "Kc9d2d": {
      "file": "out/3BP40_BBvBTN/Kc9d2d.ffl",
-     "bytes": 24396,
+     "bytes": 24063,
      "iterations": 40,
-     "exploit": 0.4849,
-     "seconds": 1.8
+     "exploit": 0.3237,
+     "seconds": 1.7
     },
     "Kc9d2h": {
      "file": "out/3BP40_BBvBTN/Kc9d2h.ffl",
-     "bytes": 24450,
+     "bytes": 24090,
      "iterations": 50,
-     "exploit": 0.3794,
-     "seconds": 3.6
+     "exploit": 0.4257,
+     "seconds": 3.4
     },
     "Kc9d7h": {
      "file": "out/3BP40_BBvBTN/Kc9d7h.ffl",
-     "bytes": 23979,
-     "iterations": 50,
-     "exploit": 0.3235,
-     "seconds": 3.4
+     "bytes": 23620,
+     "iterations": 40,
+     "exploit": 0.4978,
+     "seconds": 2.8
     },
     "KcJc4d": {
      "file": "out/3BP40_BBvBTN/KcJc4d.ffl",
-     "bytes": 23656,
+     "bytes": 23262,
      "iterations": 40,
-     "exploit": 0.4763,
-     "seconds": 1.8
+     "exploit": 0.4311,
+     "seconds": 1.9
     },
     "KcJc9c": {
      "file": "out/3BP40_BBvBTN/KcJc9c.ffl",
-     "bytes": 23308,
+     "bytes": 22990,
      "iterations": 50,
-     "exploit": 0.4034,
+     "exploit": 0.4245,
      "seconds": 1.1
     },
     "KcJc9d": {
      "file": "out/3BP40_BBvBTN/KcJc9d.ffl",
-     "bytes": 23054,
+     "bytes": 22680,
      "iterations": 40,
-     "exploit": 0.4723,
-     "seconds": 1.7
+     "exploit": 0.4698,
+     "seconds": 1.8
     },
     "KcJd4c": {
      "file": "out/3BP40_BBvBTN/KcJd4c.ffl",
-     "bytes": 23635,
-     "iterations": 50,
-     "exploit": 0.3172,
-     "seconds": 2.2
+     "bytes": 23336,
+     "iterations": 40,
+     "exploit": 0.4745,
+     "seconds": 1.7
     },
     "KcJd4d": {
      "file": "out/3BP40_BBvBTN/KcJd4d.ffl",
-     "bytes": 23642,
-     "iterations": 50,
-     "exploit": 0.2959,
-     "seconds": 2.2
+     "bytes": 23316,
+     "iterations": 40,
+     "exploit": 0.453,
+     "seconds": 1.8
     },
     "KcJd4h": {
      "file": "out/3BP40_BBvBTN/KcJd4h.ffl",
-     "bytes": 23799,
+     "bytes": 23439,
      "iterations": 50,
-     "exploit": 0.4127,
-     "seconds": 3.8
+     "exploit": 0.4551,
+     "seconds": 3.4
     },
     "KcJd7h": {
      "file": "out/3BP40_BBvBTN/KcJd7h.ffl",
-     "bytes": 23618,
+     "bytes": 23157,
      "iterations": 50,
-     "exploit": 0.4114,
-     "seconds": 3.3
+     "exploit": 0.4016,
+     "seconds": 3.4
     },
     "KcJd9h": {
      "file": "out/3BP40_BBvBTN/KcJd9h.ffl",
-     "bytes": 23162,
+     "bytes": 22802,
      "iterations": 50,
-     "exploit": 0.361,
-     "seconds": 3.3
+     "exploit": 0.3749,
+     "seconds": 3.6
     },
     "KcKd3h": {
      "file": "out/3BP40_BBvBTN/KcKd3h.ffl",
-     "bytes": 23656,
-     "iterations": 50,
-     "exploit": 0.4225,
-     "seconds": 2.1
+     "bytes": 23416,
+     "iterations": 60,
+     "exploit": 0.4953,
+     "seconds": 2.7
     },
     "KcKd4c": {
      "file": "out/3BP40_BBvBTN/KcKd4c.ffl",
-     "bytes": 23373,
-     "iterations": 50,
-     "exploit": 0.2825,
-     "seconds": 2
+     "bytes": 23295,
+     "iterations": 40,
+     "exploit": 0.4221,
+     "seconds": 1.7
     },
     "KcKd9c": {
      "file": "out/3BP40_BBvBTN/KcKd9c.ffl",
-     "bytes": 22877,
+     "bytes": 22745,
      "iterations": 50,
-     "exploit": 0.342,
-     "seconds": 2.3
+     "exploit": 0.3802,
+     "seconds": 2
     },
     "KcQd4h": {
      "file": "out/3BP40_BBvBTN/KcQd4h.ffl",
-     "bytes": 23757,
+     "bytes": 23161,
      "iterations": 50,
-     "exploit": 0.2813,
-     "seconds": 3.9
+     "exploit": 0.4174,
+     "seconds": 3.3
     },
     "KcQdTd": {
      "file": "out/3BP40_BBvBTN/KcQdTd.ffl",
-     "bytes": 22772,
+     "bytes": 22385,
      "iterations": 50,
-     "exploit": 0.4005,
-     "seconds": 2.4
+     "exploit": 0.3001,
+     "seconds": 2.2
     },
     "KcQdTh": {
      "file": "out/3BP40_BBvBTN/KcQdTh.ffl",
-     "bytes": 22718,
+     "bytes": 22358,
      "iterations": 60,
-     "exploit": 0.4006,
+     "exploit": 0.4759,
      "seconds": 3.8
     },
     "KcTc6d": {
      "file": "out/3BP40_BBvBTN/KcTc6d.ffl",
-     "bytes": 23663,
+     "bytes": 23330,
      "iterations": 40,
-     "exploit": 0.3297,
+     "exploit": 0.2891,
      "seconds": 1.8
     },
     "KcTd7c": {
      "file": "out/3BP40_BBvBTN/KcTd7c.ffl",
-     "bytes": 23611,
+     "bytes": 23258,
      "iterations": 40,
-     "exploit": 0.3421,
-     "seconds": 2
+     "exploit": 0.2694,
+     "seconds": 1.7
     },
     "KcTd7d": {
      "file": "out/3BP40_BBvBTN/KcTd7d.ffl",
-     "bytes": 23571,
+     "bytes": 23218,
      "iterations": 40,
-     "exploit": 0.3191,
-     "seconds": 2
+     "exploit": 0.2955,
+     "seconds": 1.8
     },
     "Qc2c2d": {
      "file": "out/3BP40_BBvBTN/Qc2c2d.ffl",
-     "bytes": 25244,
+     "bytes": 24861,
      "iterations": 50,
-     "exploit": 0.3502,
+     "exploit": 0.4847,
      "seconds": 2.3
     },
     "Qc4c2d": {
      "file": "out/3BP40_BBvBTN/Qc4c2d.ffl",
-     "bytes": 25007,
-     "iterations": 40,
-     "exploit": 0.4211,
-     "seconds": 1.8
+     "bytes": 24389,
+     "iterations": 50,
+     "exploit": 0.4453,
+     "seconds": 2.3
     },
     "Qc4d2h": {
      "file": "out/3BP40_BBvBTN/Qc4d2h.ffl",
-     "bytes": 25249,
-     "iterations": 60,
-     "exploit": 0.3971,
-     "seconds": 4
+     "bytes": 24668,
+     "iterations": 50,
+     "exploit": 0.3237,
+     "seconds": 3.4
     },
     "Qc6d3d": {
      "file": "out/3BP40_BBvBTN/Qc6d3d.ffl",
-     "bytes": 24845,
-     "iterations": 50,
-     "exploit": 0.3316,
-     "seconds": 2.3
+     "bytes": 24543,
+     "iterations": 40,
+     "exploit": 0.4853,
+     "seconds": 1.9
     },
     "Qc6d3h": {
      "file": "out/3BP40_BBvBTN/Qc6d3h.ffl",
-     "bytes": 25176,
+     "bytes": 24696,
      "iterations": 50,
-     "exploit": 0.361,
+     "exploit": 0.3621,
      "seconds": 3.4
     },
     "Qc6d4c": {
      "file": "out/3BP40_BBvBTN/Qc6d4c.ffl",
-     "bytes": 24756,
-     "iterations": 50,
-     "exploit": 0.3104,
-     "seconds": 2.4
+     "bytes": 24323,
+     "iterations": 40,
+     "exploit": 0.4428,
+     "seconds": 1.8
     },
     "Qc7d5h": {
      "file": "out/3BP40_BBvBTN/Qc7d5h.ffl",
-     "bytes": 24868,
+     "bytes": 24388,
      "iterations": 50,
-     "exploit": 0.3604,
+     "exploit": 0.378,
      "seconds": 3.4
     },
     "Qc8c4d": {
      "file": "out/3BP40_BBvBTN/Qc8c4d.ffl",
-     "bytes": 24247,
+     "bytes": 23892,
      "iterations": 40,
-     "exploit": 0.4297,
+     "exploit": 0.4329,
      "seconds": 1.8
     },
     "Qc8d2h": {
      "file": "out/3BP40_BBvBTN/Qc8d2h.ffl",
-     "bytes": 24584,
+     "bytes": 24104,
      "iterations": 50,
-     "exploit": 0.3725,
-     "seconds": 3.4
+     "exploit": 0.3471,
+     "seconds": 3.5
     },
     "Qc9c9d": {
      "file": "out/3BP40_BBvBTN/Qc9c9d.ffl",
-     "bytes": 23952,
+     "bytes": 23528,
      "iterations": 50,
-     "exploit": 0.3996,
-     "seconds": 2.2
+     "exploit": 0.436,
+     "seconds": 2.3
     },
     "Qc9d3c": {
      "file": "out/3BP40_BBvBTN/Qc9d3c.ffl",
-     "bytes": 24331,
-     "iterations": 50,
-     "exploit": 0.3102,
-     "seconds": 2.6
+     "bytes": 24071,
+     "iterations": 40,
+     "exploit": 0.4703,
+     "seconds": 2
     },
     "Qc9d5d": {
      "file": "out/3BP40_BBvBTN/Qc9d5d.ffl",
-     "bytes": 24231,
+     "bytes": 23751,
      "iterations": 40,
-     "exploit": 0.4954,
-     "seconds": 2
+     "exploit": 0.467,
+     "seconds": 1.8
     },
     "Qc9d6c": {
      "file": "out/3BP40_BBvBTN/Qc9d6c.ffl",
-     "bytes": 24185,
-     "iterations": 50,
-     "exploit": 0.3195,
-     "seconds": 2.3
+     "bytes": 23840,
+     "iterations": 40,
+     "exploit": 0.4828,
+     "seconds": 1.9
     },
     "Qc9d6h": {
      "file": "out/3BP40_BBvBTN/Qc9d6h.ffl",
-     "bytes": 24327,
+     "bytes": 23550,
      "iterations": 50,
-     "exploit": 0.3469,
-     "seconds": 3.9
+     "exploit": 0.3228,
+     "seconds": 3.5
     },
     "QcJc4d": {
      "file": "out/3BP40_BBvBTN/QcJc4d.ffl",
-     "bytes": 23804,
+     "bytes": 23372,
      "iterations": 40,
-     "exploit": 0.437,
-     "seconds": 2.1
+     "exploit": 0.4239,
+     "seconds": 1.8
     },
     "QcJd4d": {
      "file": "out/3BP40_BBvBTN/QcJd4d.ffl",
-     "bytes": 23804,
+     "bytes": 23345,
      "iterations": 40,
-     "exploit": 0.4495,
+     "exploit": 0.4703,
      "seconds": 1.8
     },
     "QcJd5c": {
      "file": "out/3BP40_BBvBTN/QcJd5c.ffl",
-     "bytes": 23657,
+     "bytes": 23190,
      "iterations": 40,
-     "exploit": 0.4495,
-     "seconds": 1.8
+     "exploit": 0.4688,
+     "seconds": 1.7
     },
     "QcJd5h": {
      "file": "out/3BP40_BBvBTN/QcJd5h.ffl",
-     "bytes": 23745,
+     "bytes": 23272,
      "iterations": 50,
-     "exploit": 0.3143,
-     "seconds": 3.8
+     "exploit": 0.3168,
+     "seconds": 3.6
     },
     "QcJd9c": {
      "file": "out/3BP40_BBvBTN/QcJd9c.ffl",
-     "bytes": 23145,
+     "bytes": 22562,
      "iterations": 50,
-     "exploit": 0.3514,
-     "seconds": 2.4
+     "exploit": 0.3678,
+     "seconds": 2.1
     },
     "QcJd9h": {
      "file": "out/3BP40_BBvBTN/QcJd9h.ffl",
-     "bytes": 23235,
+     "bytes": 22685,
      "iterations": 50,
-     "exploit": 0.4529,
-     "seconds": 3.3
+     "exploit": 0.4427,
+     "seconds": 3.4
     },
     "QcJdTc": {
      "file": "out/3BP40_BBvBTN/QcJdTc.ffl",
-     "bytes": 22895,
+     "bytes": 22388,
      "iterations": 30,
-     "exploit": 0.499,
-     "seconds": 1.4
+     "exploit": 0.306,
+     "seconds": 1.2
     },
     "QcQd9h": {
      "file": "out/3BP40_BBvBTN/QcQd9h.ffl",
-     "bytes": 23134,
-     "iterations": 50,
-     "exploit": 0.4535,
-     "seconds": 2.2
+     "bytes": 22276,
+     "iterations": 60,
+     "exploit": 0.3119,
+     "seconds": 2.6
     },
     "QcQdQh": {
      "file": "out/3BP40_BBvBTN/QcQdQh.ffl",
-     "bytes": 22664,
-     "iterations": 60,
-     "exploit": 0.4442,
-     "seconds": 1.3
+     "bytes": 21860,
+     "iterations": 70,
+     "exploit": 0.3315,
+     "seconds": 1.4
     },
     "QcTc5c": {
      "file": "out/3BP40_BBvBTN/QcTc5c.ffl",
-     "bytes": 23933,
+     "bytes": 23411,
      "iterations": 50,
-     "exploit": 0.3872,
-     "seconds": 1.3
+     "exploit": 0.3522,
+     "seconds": 1.2
     },
     "QcTd3h": {
      "file": "out/3BP40_BBvBTN/QcTd3h.ffl",
-     "bytes": 24034,
+     "bytes": 23609,
      "iterations": 40,
-     "exploit": 0.4886,
-     "seconds": 3.1
+     "exploit": 0.3612,
+     "seconds": 2.9
     },
     "QcTd8c": {
      "file": "out/3BP40_BBvBTN/QcTd8c.ffl",
-     "bytes": 23281,
+     "bytes": 22808,
      "iterations": 40,
-     "exploit": 0.3869,
-     "seconds": 1.7
+     "exploit": 0.3582,
+     "seconds": 1.8
     },
     "QcTd8h": {
      "file": "out/3BP40_BBvBTN/QcTd8h.ffl",
-     "bytes": 23397,
+     "bytes": 22924,
      "iterations": 40,
-     "exploit": 0.4402,
-     "seconds": 2.9
+     "exploit": 0.4495,
+     "seconds": 2.8
     },
     "Tc2d2h": {
      "file": "out/3BP40_BBvBTN/Tc2d2h.ffl",
-     "bytes": 25510,
+     "bytes": 25037,
      "iterations": 50,
-     "exploit": 0.3236,
-     "seconds": 2.6
+     "exploit": 0.4558,
+     "seconds": 2.4
     },
     "Tc4c3d": {
      "file": "out/3BP40_BBvBTN/Tc4c3d.ffl",
-     "bytes": 25083,
+     "bytes": 24672,
      "iterations": 50,
-     "exploit": 0.3082,
+     "exploit": 0.3686,
      "seconds": 2.3
     },
     "Tc4d2h": {
      "file": "out/3BP40_BBvBTN/Tc4d2h.ffl",
-     "bytes": 25145,
-     "iterations": 40,
-     "exploit": 0.4909,
-     "seconds": 3.1
+     "bytes": 24637,
+     "iterations": 50,
+     "exploit": 0.3333,
+     "seconds": 3.5
     },
     "Tc5d2c": {
      "file": "out/3BP40_BBvBTN/Tc5d2c.ffl",
-     "bytes": 24949,
+     "bytes": 24538,
      "iterations": 50,
-     "exploit": 0.3146,
-     "seconds": 2.6
+     "exploit": 0.3533,
+     "seconds": 2.3
     },
     "Tc6c3c": {
      "file": "out/3BP40_BBvBTN/Tc6c3c.ffl",
-     "bytes": 25296,
+     "bytes": 24816,
      "iterations": 50,
-     "exploit": 0.4354,
+     "exploit": 0.4815,
      "seconds": 1.1
     },
     "Tc6d3h": {
      "file": "out/3BP40_BBvBTN/Tc6d3h.ffl",
-     "bytes": 25380,
+     "bytes": 24683,
      "iterations": 50,
-     "exploit": 0.347,
-     "seconds": 3.5
+     "exploit": 0.4476,
+     "seconds": 3.9
     },
     "Tc7c3d": {
      "file": "out/3BP40_BBvBTN/Tc7c3d.ffl",
-     "bytes": 24943,
+     "bytes": 24484,
      "iterations": 50,
-     "exploit": 0.3844,
-     "seconds": 2.7
+     "exploit": 0.3893,
+     "seconds": 2.3
     },
     "Tc7c7d": {
      "file": "out/3BP40_BBvBTN/Tc7c7d.ffl",
-     "bytes": 24705,
+     "bytes": 24239,
      "iterations": 50,
-     "exploit": 0.3045,
+     "exploit": 0.3087,
      "seconds": 2.5
     },
     "Tc7d4d": {
      "file": "out/3BP40_BBvBTN/Tc7d4d.ffl",
-     "bytes": 24856,
+     "bytes": 24425,
      "iterations": 50,
-     "exploit": 0.3766,
-     "seconds": 2.3
+     "exploit": 0.4196,
+     "seconds": 2.5
     },
     "Tc8c6d": {
      "file": "out/3BP40_BBvBTN/Tc8c6d.ffl",
-     "bytes": 24411,
+     "bytes": 23973,
      "iterations": 50,
-     "exploit": 0.3952,
-     "seconds": 2.3
+     "exploit": 0.4137,
+     "seconds": 2.2
     },
     "Tc8c7c": {
      "file": "out/3BP40_BBvBTN/Tc8c7c.ffl",
-     "bytes": 24558,
+     "bytes": 24064,
      "iterations": 50,
-     "exploit": 0.4186,
+     "exploit": 0.4175,
      "seconds": 1.1
     },
     "Tc8c7d": {
      "file": "out/3BP40_BBvBTN/Tc8c7d.ffl",
-     "bytes": 24331,
+     "bytes": 23851,
      "iterations": 50,
-     "exploit": 0.4087,
+     "exploit": 0.3991,
      "seconds": 2.3
     },
     "Tc8d4c": {
      "file": "out/3BP40_BBvBTN/Tc8d4c.ffl",
-     "bytes": 24458,
+     "bytes": 24013,
      "iterations": 50,
-     "exploit": 0.4148,
-     "seconds": 2.5
+     "exploit": 0.3829,
+     "seconds": 2.2
     },
     "Tc8d4h": {
      "file": "out/3BP40_BBvBTN/Tc8d4h.ffl",
-     "bytes": 24542,
+     "bytes": 24055,
      "iterations": 50,
-     "exploit": 0.4087,
-     "seconds": 3.5
+     "exploit": 0.4628,
+     "seconds": 3.6
     },
     "Tc8d6c": {
      "file": "out/3BP40_BBvBTN/Tc8d6c.ffl",
-     "bytes": 24399,
+     "bytes": 23919,
      "iterations": 50,
-     "exploit": 0.4114,
-     "seconds": 2.3
+     "exploit": 0.438,
+     "seconds": 2.2
     },
     "Tc8d6h": {
      "file": "out/3BP40_BBvBTN/Tc8d6h.ffl",
-     "bytes": 24385,
+     "bytes": 23954,
      "iterations": 50,
-     "exploit": 0.4821,
+     "exploit": 0.4824,
      "seconds": 3.4
     },
     "Tc9d4h": {
      "file": "out/3BP40_BBvBTN/Tc9d4h.ffl",
-     "bytes": 24492,
+     "bytes": 23945,
      "iterations": 60,
-     "exploit": 0.3667,
-     "seconds": 5
+     "exploit": 0.3562,
+     "seconds": 4.3
     },
     "Tc9d7h": {
      "file": "out/3BP40_BBvBTN/Tc9d7h.ffl",
-     "bytes": 24394,
+     "bytes": 23914,
      "iterations": 50,
-     "exploit": 0.3503,
-     "seconds": 3.4
+     "exploit": 0.3505,
+     "seconds": 3.5
     },
     "Tc9d8d": {
      "file": "out/3BP40_BBvBTN/Tc9d8d.ffl",
-     "bytes": 23936,
+     "bytes": 23403,
      "iterations": 50,
-     "exploit": 0.36,
-     "seconds": 2.5
+     "exploit": 0.3436,
+     "seconds": 2.3
     },
     "TcTd5c": {
      "file": "out/3BP40_BBvBTN/TcTd5c.ffl",
-     "bytes": 23883,
+     "bytes": 23576,
      "iterations": 50,
-     "exploit": 0.308,
-     "seconds": 2.7
+     "exploit": 0.4038,
+     "seconds": 2.3
     },
     "TcTd6h": {
      "file": "out/3BP40_BBvBTN/TcTd6h.ffl",
-     "bytes": 24254,
-     "iterations": 50,
-     "exploit": 0.3594,
-     "seconds": 2.6
+     "bytes": 23495,
+     "iterations": 70,
+     "exploit": 0.3432,
+     "seconds": 3.2
     }
    },
    "tree": {
@@ -36337,1295 +36337,1295 @@
    "stack": 30.8,
    "spr": 1.588,
    "oopCombos": 199.36,
-   "ipCombos": 197.488,
+   "ipCombos": 171.808,
    "flops": {
     "5c3c3d": {
      "file": "out/3BP40_SBvBTN/5c3c3d.ffl",
-     "bytes": 28675,
+     "bytes": 28259,
      "iterations": 40,
-     "exploit": 0.4439,
-     "seconds": 2.3
+     "exploit": 0.4431,
+     "seconds": 2.2
     },
     "5c3d2c": {
      "file": "out/3BP40_SBvBTN/5c3d2c.ffl",
-     "bytes": 28580,
+     "bytes": 28204,
      "iterations": 40,
-     "exploit": 0.4389,
+     "exploit": 0.3854,
      "seconds": 2
     },
     "5c3d3h": {
      "file": "out/3BP40_SBvBTN/5c3d3h.ffl",
-     "bytes": 28794,
-     "iterations": 50,
-     "exploit": 0.3406,
-     "seconds": 2.5
+     "bytes": 28454,
+     "iterations": 40,
+     "exploit": 0.4402,
+     "seconds": 2.1
     },
     "5c4d2d": {
      "file": "out/3BP40_SBvBTN/5c4d2d.ffl",
-     "bytes": 28547,
+     "bytes": 28241,
      "iterations": 40,
-     "exploit": 0.4454,
-     "seconds": 2.2
+     "exploit": 0.4142,
+     "seconds": 2
     },
     "5c4d2h": {
      "file": "out/3BP40_SBvBTN/5c4d2h.ffl",
-     "bytes": 28798,
+     "bytes": 28339,
      "iterations": 40,
-     "exploit": 0.4223,
-     "seconds": 3.1
+     "exploit": 0.4204,
+     "seconds": 3.2
     },
     "5c5d2c": {
      "file": "out/3BP40_SBvBTN/5c5d2c.ffl",
-     "bytes": 28407,
+     "bytes": 27942,
      "iterations": 40,
-     "exploit": 0.4565,
+     "exploit": 0.4492,
      "seconds": 2
     },
     "5c5d5h": {
      "file": "out/3BP40_SBvBTN/5c5d5h.ffl",
-     "bytes": 28434,
+     "bytes": 27954,
      "iterations": 50,
-     "exploit": 0.3298,
-     "seconds": 1.3
+     "exploit": 0.3336,
+     "seconds": 1.4
     },
     "6c4d2c": {
      "file": "out/3BP40_SBvBTN/6c4d2c.ffl",
-     "bytes": 28576,
+     "bytes": 28043,
      "iterations": 40,
-     "exploit": 0.4583,
-     "seconds": 2.3
+     "exploit": 0.4238,
+     "seconds": 2.1
     },
     "6c4d2h": {
      "file": "out/3BP40_SBvBTN/6c4d2h.ffl",
-     "bytes": 28828,
-     "iterations": 50,
-     "exploit": 0.3296,
-     "seconds": 3.8
+     "bytes": 28348,
+     "iterations": 40,
+     "exploit": 0.4378,
+     "seconds": 3.2
     },
     "6c5c4d": {
      "file": "out/3BP40_SBvBTN/6c5c4d.ffl",
-     "bytes": 28362,
+     "bytes": 27896,
      "iterations": 40,
-     "exploit": 0.4565,
+     "exploit": 0.4568,
      "seconds": 2
     },
     "6c5d3h": {
      "file": "out/3BP40_SBvBTN/6c5d3h.ffl",
-     "bytes": 28532,
-     "iterations": 50,
-     "exploit": 0.3348,
-     "seconds": 4.2
+     "bytes": 28052,
+     "iterations": 40,
+     "exploit": 0.4486,
+     "seconds": 3.1
     },
     "7c3d2h": {
      "file": "out/3BP40_SBvBTN/7c3d2h.ffl",
-     "bytes": 28788,
-     "iterations": 50,
-     "exploit": 0.3165,
-     "seconds": 3.8
+     "bytes": 28308,
+     "iterations": 40,
+     "exploit": 0.4932,
+     "seconds": 3.1
     },
     "7c4d2d": {
      "file": "out/3BP40_SBvBTN/7c4d2d.ffl",
-     "bytes": 28594,
+     "bytes": 28116,
      "iterations": 40,
-     "exploit": 0.4874,
+     "exploit": 0.4122,
      "seconds": 2
     },
     "7c5c3c": {
      "file": "out/3BP40_SBvBTN/7c5c3c.ffl",
-     "bytes": 28345,
+     "bytes": 27991,
      "iterations": 50,
-     "exploit": 0.4943,
-     "seconds": 1.3
+     "exploit": 0.4747,
+     "seconds": 1.2
     },
     "7c5c3d": {
      "file": "out/3BP40_SBvBTN/7c5c3d.ffl",
-     "bytes": 28261,
+     "bytes": 27775,
      "iterations": 40,
-     "exploit": 0.473,
-     "seconds": 1.9
+     "exploit": 0.46,
+     "seconds": 2
     },
     "7c5d4c": {
      "file": "out/3BP40_SBvBTN/7c5d4c.ffl",
-     "bytes": 28174,
+     "bytes": 27827,
      "iterations": 40,
-     "exploit": 0.4628,
+     "exploit": 0.4009,
      "seconds": 2
     },
     "7c6d4h": {
      "file": "out/3BP40_SBvBTN/7c6d4h.ffl",
-     "bytes": 28358,
-     "iterations": 50,
-     "exploit": 0.327,
-     "seconds": 3.8
+     "bytes": 27878,
+     "iterations": 40,
+     "exploit": 0.479,
+     "seconds": 3.3
     },
     "7c7d5c": {
      "file": "out/3BP40_SBvBTN/7c7d5c.ffl",
-     "bytes": 28018,
-     "iterations": 50,
-     "exploit": 0.3071,
-     "seconds": 2.4
+     "bytes": 27622,
+     "iterations": 40,
+     "exploit": 0.4951,
+     "seconds": 2
     },
     "7c7d5h": {
      "file": "out/3BP40_SBvBTN/7c7d5h.ffl",
-     "bytes": 27993,
-     "iterations": 50,
-     "exploit": 0.3696,
-     "seconds": 2.5
+     "bytes": 27596,
+     "iterations": 40,
+     "exploit": 0.4956,
+     "seconds": 2.1
     },
     "8c4c4d": {
      "file": "out/3BP40_SBvBTN/8c4c4d.ffl",
-     "bytes": 28418,
+     "bytes": 27995,
      "iterations": 40,
-     "exploit": 0.4649,
-     "seconds": 2
+     "exploit": 0.4264,
+     "seconds": 1.9
     },
     "8c4d4h": {
      "file": "out/3BP40_SBvBTN/8c4d4h.ffl",
-     "bytes": 28614,
+     "bytes": 28053,
      "iterations": 50,
-     "exploit": 0.3598,
+     "exploit": 0.3233,
      "seconds": 2.5
     },
     "8c5c2c": {
      "file": "out/3BP40_SBvBTN/8c5c2c.ffl",
-     "bytes": 28206,
+     "bytes": 27677,
      "iterations": 50,
-     "exploit": 0.4733,
+     "exploit": 0.4752,
      "seconds": 1.2
     },
     "8c5c2d": {
      "file": "out/3BP40_SBvBTN/8c5c2d.ffl",
-     "bytes": 28115,
-     "iterations": 50,
-     "exploit": 0.3209,
-     "seconds": 2.5
+     "bytes": 27727,
+     "iterations": 40,
+     "exploit": 0.4526,
+     "seconds": 2
     },
     "8c5d2h": {
      "file": "out/3BP40_SBvBTN/8c5d2h.ffl",
-     "bytes": 28318,
+     "bytes": 27727,
      "iterations": 50,
-     "exploit": 0.3468,
-     "seconds": 4.3
+     "exploit": 0.2982,
+     "seconds": 4
     },
     "8c6d2c": {
      "file": "out/3BP40_SBvBTN/8c6d2c.ffl",
-     "bytes": 28096,
-     "iterations": 50,
-     "exploit": 0.3346,
+     "bytes": 27729,
+     "iterations": 40,
+     "exploit": 0.4781,
      "seconds": 2.4
     },
     "8c6d4c": {
      "file": "out/3BP40_SBvBTN/8c6d4c.ffl",
-     "bytes": 28056,
+     "bytes": 27716,
      "iterations": 40,
-     "exploit": 0.4876,
-     "seconds": 2.2
+     "exploit": 0.432,
+     "seconds": 2
     },
     "8c6d4h": {
      "file": "out/3BP40_SBvBTN/8c6d4h.ffl",
-     "bytes": 28105,
-     "iterations": 50,
-     "exploit": 0.396,
-     "seconds": 3.7
+     "bytes": 27744,
+     "iterations": 40,
+     "exploit": 0.4364,
+     "seconds": 3.1
     },
     "8c7d5c": {
      "file": "out/3BP40_SBvBTN/8c7d5c.ffl",
-     "bytes": 27715,
+     "bytes": 27270,
      "iterations": 40,
-     "exploit": 0.4835,
-     "seconds": 2.2
+     "exploit": 0.3899,
+     "seconds": 2
     },
     "8c7d6c": {
      "file": "out/3BP40_SBvBTN/8c7d6c.ffl",
-     "bytes": 27574,
+     "bytes": 27108,
      "iterations": 40,
-     "exploit": 0.4722,
-     "seconds": 2.3
+     "exploit": 0.4284,
+     "seconds": 2
     },
     "8c8d3h": {
      "file": "out/3BP40_SBvBTN/8c8d3h.ffl",
-     "bytes": 28116,
-     "iterations": 50,
-     "exploit": 0.37,
-     "seconds": 2.5
+     "bytes": 27664,
+     "iterations": 40,
+     "exploit": 0.472,
+     "seconds": 1.9
     },
     "8c8d5c": {
      "file": "out/3BP40_SBvBTN/8c8d5c.ffl",
-     "bytes": 27759,
+     "bytes": 27258,
      "iterations": 40,
-     "exploit": 0.4916,
-     "seconds": 1.9
+     "exploit": 0.4518,
+     "seconds": 2
     },
     "9c4d2d": {
      "file": "out/3BP40_SBvBTN/9c4d2d.ffl",
-     "bytes": 28117,
+     "bytes": 27644,
      "iterations": 40,
-     "exploit": 0.4703,
-     "seconds": 2.2
+     "exploit": 0.4358,
+     "seconds": 2
     },
     "9c5d3h": {
      "file": "out/3BP40_SBvBTN/9c5d3h.ffl",
-     "bytes": 27968,
+     "bytes": 27488,
      "iterations": 50,
-     "exploit": 0.3588,
+     "exploit": 0.3114,
      "seconds": 3.7
     },
     "9c6d3c": {
      "file": "out/3BP40_SBvBTN/9c6d3c.ffl",
-     "bytes": 27739,
-     "iterations": 50,
-     "exploit": 0.3247,
-     "seconds": 2.4
+     "bytes": 27420,
+     "iterations": 40,
+     "exploit": 0.4815,
+     "seconds": 2
     },
     "9c7c3d": {
      "file": "out/3BP40_SBvBTN/9c7c3d.ffl",
-     "bytes": 27748,
+     "bytes": 27352,
      "iterations": 40,
-     "exploit": 0.4993,
-     "seconds": 2.2
+     "exploit": 0.4546,
+     "seconds": 2.1
     },
     "9c7d3d": {
      "file": "out/3BP40_SBvBTN/9c7d3d.ffl",
-     "bytes": 27694,
-     "iterations": 50,
-     "exploit": 0.3168,
-     "seconds": 2.7
+     "bytes": 27298,
+     "iterations": 40,
+     "exploit": 0.4632,
+     "seconds": 2
     },
     "9c7d3h": {
      "file": "out/3BP40_SBvBTN/9c7d3h.ffl",
-     "bytes": 27834,
-     "iterations": 50,
-     "exploit": 0.3558,
-     "seconds": 4.1
+     "bytes": 27354,
+     "iterations": 40,
+     "exploit": 0.4942,
+     "seconds": 3
     },
     "9c7d5d": {
      "file": "out/3BP40_SBvBTN/9c7d5d.ffl",
-     "bytes": 27419,
-     "iterations": 50,
-     "exploit": 0.3265,
-     "seconds": 2.4
+     "bytes": 26974,
+     "iterations": 40,
+     "exploit": 0.4406,
+     "seconds": 2.1
     },
     "9c7d5h": {
      "file": "out/3BP40_SBvBTN/9c7d5h.ffl",
-     "bytes": 27428,
-     "iterations": 50,
-     "exploit": 0.3312,
-     "seconds": 4.1
+     "bytes": 27018,
+     "iterations": 40,
+     "exploit": 0.4568,
+     "seconds": 3.1
     },
     "9c7d6h": {
      "file": "out/3BP40_SBvBTN/9c7d6h.ffl",
-     "bytes": 27360,
+     "bytes": 26529,
      "iterations": 40,
-     "exploit": 0.492,
+     "exploit": 0.4503,
      "seconds": 2.9
     },
     "9c9d5c": {
      "file": "out/3BP40_SBvBTN/9c9d5c.ffl",
-     "bytes": 27003,
-     "iterations": 50,
-     "exploit": 0.3158,
-     "seconds": 2.6
+     "bytes": 26600,
+     "iterations": 40,
+     "exploit": 0.4475,
+     "seconds": 1.9
     },
     "9c9d7h": {
      "file": "out/3BP40_SBvBTN/9c9d7h.ffl",
-     "bytes": 26953,
-     "iterations": 50,
-     "exploit": 0.3228,
-     "seconds": 2.4
+     "bytes": 26494,
+     "iterations": 40,
+     "exploit": 0.4705,
+     "seconds": 1.9
     },
     "Ac4c3d": {
      "file": "out/3BP40_SBvBTN/Ac4c3d.ffl",
-     "bytes": 26838,
-     "iterations": 60,
-     "exploit": 0.3741,
-     "seconds": 3.1
+     "bytes": 26485,
+     "iterations": 50,
+     "exploit": 0.4469,
+     "seconds": 2.6
     },
     "Ac4d2d": {
      "file": "out/3BP40_SBvBTN/Ac4d2d.ffl",
-     "bytes": 26751,
-     "iterations": 60,
-     "exploit": 0.4087,
-     "seconds": 3.1
+     "bytes": 26398,
+     "iterations": 50,
+     "exploit": 0.4399,
+     "seconds": 2.3
     },
     "Ac4d2h": {
      "file": "out/3BP40_SBvBTN/Ac4d2h.ffl",
-     "bytes": 26772,
-     "iterations": 50,
-     "exploit": 0.4549,
-     "seconds": 3.6
+     "bytes": 26405,
+     "iterations": 60,
+     "exploit": 0.3545,
+     "seconds": 4.5
     },
     "Ac5d2c": {
      "file": "out/3BP40_SBvBTN/Ac5d2c.ffl",
-     "bytes": 26570,
+     "bytes": 26210,
      "iterations": 50,
-     "exploit": 0.4958,
-     "seconds": 2.3
+     "exploit": 0.4284,
+     "seconds": 2.4
     },
     "Ac5d3h": {
      "file": "out/3BP40_SBvBTN/Ac5d3h.ffl",
-     "bytes": 26476,
-     "iterations": 50,
-     "exploit": 0.4467,
-     "seconds": 3.6
+     "bytes": 26116,
+     "iterations": 60,
+     "exploit": 0.3719,
+     "seconds": 4.4
     },
     "Ac6c6d": {
      "file": "out/3BP40_SBvBTN/Ac6c6d.ffl",
-     "bytes": 26220,
+     "bytes": 25860,
      "iterations": 50,
-     "exploit": 0.4991,
-     "seconds": 2.5
+     "exploit": 0.4476,
+     "seconds": 2.3
     },
     "Ac6d3h": {
      "file": "out/3BP40_SBvBTN/Ac6d3h.ffl",
-     "bytes": 26422,
-     "iterations": 60,
-     "exploit": 0.3551,
-     "seconds": 4.6
+     "bytes": 26062,
+     "iterations": 50,
+     "exploit": 0.4367,
+     "seconds": 3.7
     },
     "Ac7d5c": {
      "file": "out/3BP40_SBvBTN/Ac7d5c.ffl",
-     "bytes": 26086,
-     "iterations": 50,
-     "exploit": 0.4999,
+     "bytes": 25719,
+     "iterations": 60,
+     "exploit": 0.3882,
      "seconds": 2.8
     },
     "Ac7d5h": {
      "file": "out/3BP40_SBvBTN/Ac7d5h.ffl",
-     "bytes": 25992,
-     "iterations": 60,
-     "exploit": 0.3899,
-     "seconds": 4.7
+     "bytes": 25646,
+     "iterations": 50,
+     "exploit": 0.4512,
+     "seconds": 3.8
     },
     "Ac8c4d": {
      "file": "out/3BP40_SBvBTN/Ac8c4d.ffl",
-     "bytes": 26227,
+     "bytes": 25874,
      "iterations": 50,
-     "exploit": 0.4939,
-     "seconds": 2.6
+     "exploit": 0.4566,
+     "seconds": 2.4
     },
     "Ac8d3h": {
      "file": "out/3BP40_SBvBTN/Ac8d3h.ffl",
-     "bytes": 26208,
-     "iterations": 60,
-     "exploit": 0.3762,
-     "seconds": 4.8
+     "bytes": 25848,
+     "iterations": 50,
+     "exploit": 0.4847,
+     "seconds": 3.9
     },
     "Ac8d4d": {
      "file": "out/3BP40_SBvBTN/Ac8d4d.ffl",
-     "bytes": 26126,
-     "iterations": 60,
-     "exploit": 0.3505,
-     "seconds": 2.8
+     "bytes": 25780,
+     "iterations": 50,
+     "exploit": 0.4721,
+     "seconds": 2.4
     },
     "Ac8d8h": {
      "file": "out/3BP40_SBvBTN/Ac8d8h.ffl",
-     "bytes": 25698,
+     "bytes": 25338,
      "iterations": 60,
-     "exploit": 0.4531,
+     "exploit": 0.3767,
      "seconds": 2.8
     },
     "Ac9c5c": {
      "file": "out/3BP40_SBvBTN/Ac9c5c.ffl",
-     "bytes": 25668,
-     "iterations": 50,
-     "exploit": 0.4861,
-     "seconds": 1.2
+     "bytes": 25308,
+     "iterations": 60,
+     "exploit": 0.3471,
+     "seconds": 1.4
     },
     "Ac9c8d": {
      "file": "out/3BP40_SBvBTN/Ac9c8d.ffl",
-     "bytes": 25320,
+     "bytes": 24932,
      "iterations": 50,
-     "exploit": 0.493,
+     "exploit": 0.4966,
      "seconds": 2.3
     },
     "Ac9d2c": {
      "file": "out/3BP40_SBvBTN/Ac9d2c.ffl",
-     "bytes": 26046,
-     "iterations": 60,
-     "exploit": 0.3747,
-     "seconds": 3
+     "bytes": 25686,
+     "iterations": 50,
+     "exploit": 0.4385,
+     "seconds": 2.4
     },
     "Ac9d5c": {
      "file": "out/3BP40_SBvBTN/Ac9d5c.ffl",
-     "bytes": 25668,
-     "iterations": 60,
-     "exploit": 0.3633,
-     "seconds": 2.8
+     "bytes": 25294,
+     "iterations": 50,
+     "exploit": 0.3988,
+     "seconds": 2.4
     },
     "Ac9d7h": {
      "file": "out/3BP40_SBvBTN/Ac9d7h.ffl",
-     "bytes": 25475,
+     "bytes": 25087,
      "iterations": 60,
-     "exploit": 0.4124,
+     "exploit": 0.3788,
      "seconds": 4.2
     },
     "AcAd8h": {
      "file": "out/3BP40_SBvBTN/AcAd8h.ffl",
-     "bytes": 23816,
+     "bytes": 23576,
      "iterations": 60,
-     "exploit": 0.4022,
+     "exploit": 0.4763,
      "seconds": 2.6
     },
     "AcJc7d": {
      "file": "out/3BP40_SBvBTN/AcJc7d.ffl",
-     "bytes": 24809,
-     "iterations": 50,
-     "exploit": 0.4126,
-     "seconds": 2.3
-    },
-    "AcJcJd": {
-     "file": "out/3BP40_SBvBTN/AcJcJd.ffl",
-     "bytes": 23922,
-     "iterations": 60,
-     "exploit": 0.389,
-     "seconds": 2.6
-    },
-    "AcJd8h": {
-     "file": "out/3BP40_SBvBTN/AcJd8h.ffl",
-     "bytes": 24758,
-     "iterations": 50,
-     "exploit": 0.4521,
-     "seconds": 3.5
-    },
-    "AcKcJd": {
-     "file": "out/3BP40_SBvBTN/AcKcJd.ffl",
-     "bytes": 23815,
-     "iterations": 50,
-     "exploit": 0.4257,
-     "seconds": 2.2
-    },
-    "AcKd6h": {
-     "file": "out/3BP40_SBvBTN/AcKd6h.ffl",
-     "bytes": 24869,
-     "iterations": 50,
-     "exploit": 0.4769,
-     "seconds": 3.4
-    },
-    "AcKdJc": {
-     "file": "out/3BP40_SBvBTN/AcKdJc.ffl",
-     "bytes": 23828,
-     "iterations": 50,
-     "exploit": 0.4456,
-     "seconds": 2.5
-    },
-    "AcKdJh": {
-     "file": "out/3BP40_SBvBTN/AcKdJh.ffl",
-     "bytes": 23861,
-     "iterations": 60,
-     "exploit": 0.3527,
-     "seconds": 4
-    },
-    "AcQc3d": {
-     "file": "out/3BP40_SBvBTN/AcQc3d.ffl",
-     "bytes": 25440,
-     "iterations": 50,
-     "exploit": 0.4968,
-     "seconds": 2.3
-    },
-    "AcQc5c": {
-     "file": "out/3BP40_SBvBTN/AcQc5c.ffl",
-     "bytes": 25135,
-     "iterations": 50,
-     "exploit": 0.4556,
-     "seconds": 1.2
-    },
-    "AcQc7d": {
-     "file": "out/3BP40_SBvBTN/AcQc7d.ffl",
-     "bytes": 24970,
-     "iterations": 50,
-     "exploit": 0.4191,
-     "seconds": 2.2
-    },
-    "AcQd3c": {
-     "file": "out/3BP40_SBvBTN/AcQd3c.ffl",
-     "bytes": 25534,
-     "iterations": 50,
-     "exploit": 0.4982,
-     "seconds": 2.3
-    },
-    "AcQd3d": {
-     "file": "out/3BP40_SBvBTN/AcQd3d.ffl",
-     "bytes": 25440,
-     "iterations": 60,
-     "exploit": 0.3743,
-     "seconds": 2.7
-    },
-    "AcQd3h": {
-     "file": "out/3BP40_SBvBTN/AcQd3h.ffl",
-     "bytes": 25398,
-     "iterations": 60,
-     "exploit": 0.4156,
-     "seconds": 4.6
-    },
-    "AcQd7d": {
-     "file": "out/3BP40_SBvBTN/AcQd7d.ffl",
-     "bytes": 24970,
-     "iterations": 50,
-     "exploit": 0.4155,
-     "seconds": 2.6
-    },
-    "AcQd8c": {
-     "file": "out/3BP40_SBvBTN/AcQd8c.ffl",
-     "bytes": 24861,
-     "iterations": 50,
-     "exploit": 0.3719,
-     "seconds": 2.3
-    },
-    "AcQd8h": {
-     "file": "out/3BP40_SBvBTN/AcQd8h.ffl",
-     "bytes": 24766,
-     "iterations": 50,
-     "exploit": 0.4856,
-     "seconds": 3.9
-    },
-    "AcQdTd": {
-     "file": "out/3BP40_SBvBTN/AcQdTd.ffl",
-     "bytes": 24281,
-     "iterations": 50,
-     "exploit": 0.4572,
-     "seconds": 2.2
-    },
-    "AcQdTh": {
-     "file": "out/3BP40_SBvBTN/AcQdTh.ffl",
-     "bytes": 24199,
-     "iterations": 60,
-     "exploit": 0.3806,
-     "seconds": 4.5
-    },
-    "AcTd4h": {
-     "file": "out/3BP40_SBvBTN/AcTd4h.ffl",
-     "bytes": 25484,
-     "iterations": 60,
-     "exploit": 0.3821,
-     "seconds": 4.2
-    },
-    "AcTd7d": {
-     "file": "out/3BP40_SBvBTN/AcTd7d.ffl",
-     "bytes": 25040,
-     "iterations": 50,
-     "exploit": 0.4479,
-     "seconds": 2.2
-    },
-    "Jc4c4d": {
-     "file": "out/3BP40_SBvBTN/Jc4c4d.ffl",
-     "bytes": 27527,
-     "iterations": 50,
-     "exploit": 0.3627,
-     "seconds": 2.7
-    },
-    "Jc4d2h": {
-     "file": "out/3BP40_SBvBTN/Jc4d2h.ffl",
-     "bytes": 27548,
-     "iterations": 50,
-     "exploit": 0.4084,
-     "seconds": 3.6
-    },
-    "Jc5d2c": {
-     "file": "out/3BP40_SBvBTN/Jc5d2c.ffl",
-     "bytes": 27133,
-     "iterations": 50,
-     "exploit": 0.3373,
-     "seconds": 2.3
-    },
-    "Jc6c5d": {
-     "file": "out/3BP40_SBvBTN/Jc6c5d.ffl",
-     "bytes": 26806,
-     "iterations": 50,
-     "exploit": 0.35,
-     "seconds": 2.7
-    },
-    "Jc6d3d": {
-     "file": "out/3BP40_SBvBTN/Jc6d3d.ffl",
-     "bytes": 27170,
-     "iterations": 50,
-     "exploit": 0.3696,
-     "seconds": 2.4
-    },
-    "Jc6d3h": {
-     "file": "out/3BP40_SBvBTN/Jc6d3h.ffl",
-     "bytes": 27324,
-     "iterations": 50,
-     "exploit": 0.4123,
-     "seconds": 4.1
-    },
-    "Jc6d6h": {
-     "file": "out/3BP40_SBvBTN/Jc6d6h.ffl",
-     "bytes": 27028,
-     "iterations": 50,
-     "exploit": 0.4041,
-     "seconds": 2.7
-    },
-    "Jc7c3d": {
-     "file": "out/3BP40_SBvBTN/Jc7c3d.ffl",
-     "bytes": 27034,
-     "iterations": 50,
-     "exploit": 0.3834,
-     "seconds": 2.6
-    },
-    "Jc7d5h": {
-     "file": "out/3BP40_SBvBTN/Jc7d5h.ffl",
-     "bytes": 26880,
-     "iterations": 50,
-     "exploit": 0.3656,
-     "seconds": 3.6
-    },
-    "Jc8d4c": {
-     "file": "out/3BP40_SBvBTN/Jc8d4c.ffl",
-     "bytes": 26944,
-     "iterations": 50,
-     "exploit": 0.3685,
-     "seconds": 2.8
-    },
-    "Jc9c5d": {
-     "file": "out/3BP40_SBvBTN/Jc9c5d.ffl",
-     "bytes": 26420,
-     "iterations": 50,
-     "exploit": 0.3736,
-     "seconds": 2.4
-    },
-    "Jc9d3h": {
-     "file": "out/3BP40_SBvBTN/Jc9d3h.ffl",
-     "bytes": 26669,
-     "iterations": 50,
-     "exploit": 0.433,
-     "seconds": 4
-    },
-    "Jc9d5d": {
-     "file": "out/3BP40_SBvBTN/Jc9d5d.ffl",
-     "bytes": 26333,
+     "bytes": 24491,
      "iterations": 50,
      "exploit": 0.3738,
      "seconds": 2.4
     },
+    "AcJcJd": {
+     "file": "out/3BP40_SBvBTN/AcJcJd.ffl",
+     "bytes": 23604,
+     "iterations": 50,
+     "exploit": 0.4771,
+     "seconds": 2.3
+    },
+    "AcJd8h": {
+     "file": "out/3BP40_SBvBTN/AcJd8h.ffl",
+     "bytes": 24398,
+     "iterations": 50,
+     "exploit": 0.3989,
+     "seconds": 3.5
+    },
+    "AcKcJd": {
+     "file": "out/3BP40_SBvBTN/AcKcJd.ffl",
+     "bytes": 23575,
+     "iterations": 50,
+     "exploit": 0.4016,
+     "seconds": 2.1
+    },
+    "AcKd6h": {
+     "file": "out/3BP40_SBvBTN/AcKd6h.ffl",
+     "bytes": 24596,
+     "iterations": 50,
+     "exploit": 0.4742,
+     "seconds": 3.8
+    },
+    "AcKdJc": {
+     "file": "out/3BP40_SBvBTN/AcKdJc.ffl",
+     "bytes": 23555,
+     "iterations": 50,
+     "exploit": 0.4114,
+     "seconds": 2.3
+    },
+    "AcKdJh": {
+     "file": "out/3BP40_SBvBTN/AcKdJh.ffl",
+     "bytes": 23588,
+     "iterations": 50,
+     "exploit": 0.4385,
+     "seconds": 3.5
+    },
+    "AcQc3d": {
+     "file": "out/3BP40_SBvBTN/AcQc3d.ffl",
+     "bytes": 25122,
+     "iterations": 50,
+     "exploit": 0.4591,
+     "seconds": 2.4
+    },
+    "AcQc5c": {
+     "file": "out/3BP40_SBvBTN/AcQc5c.ffl",
+     "bytes": 24810,
+     "iterations": 50,
+     "exploit": 0.4685,
+     "seconds": 1.2
+    },
+    "AcQc7d": {
+     "file": "out/3BP40_SBvBTN/AcQc7d.ffl",
+     "bytes": 24610,
+     "iterations": 50,
+     "exploit": 0.421,
+     "seconds": 2.3
+    },
+    "AcQd3c": {
+     "file": "out/3BP40_SBvBTN/AcQd3c.ffl",
+     "bytes": 25216,
+     "iterations": 50,
+     "exploit": 0.4705,
+     "seconds": 2.3
+    },
+    "AcQd3d": {
+     "file": "out/3BP40_SBvBTN/AcQd3d.ffl",
+     "bytes": 25122,
+     "iterations": 50,
+     "exploit": 0.4978,
+     "seconds": 2.3
+    },
+    "AcQd3h": {
+     "file": "out/3BP40_SBvBTN/AcQd3h.ffl",
+     "bytes": 25122,
+     "iterations": 60,
+     "exploit": 0.3904,
+     "seconds": 4.3
+    },
+    "AcQd7d": {
+     "file": "out/3BP40_SBvBTN/AcQd7d.ffl",
+     "bytes": 24624,
+     "iterations": 50,
+     "exploit": 0.4061,
+     "seconds": 2.2
+    },
+    "AcQd8c": {
+     "file": "out/3BP40_SBvBTN/AcQd8c.ffl",
+     "bytes": 24501,
+     "iterations": 50,
+     "exploit": 0.3806,
+     "seconds": 2.4
+    },
+    "AcQd8h": {
+     "file": "out/3BP40_SBvBTN/AcQd8h.ffl",
+     "bytes": 24427,
+     "iterations": 50,
+     "exploit": 0.4455,
+     "seconds": 3.6
+    },
+    "AcQdTd": {
+     "file": "out/3BP40_SBvBTN/AcQdTd.ffl",
+     "bytes": 23860,
+     "iterations": 50,
+     "exploit": 0.3929,
+     "seconds": 2.2
+    },
+    "AcQdTh": {
+     "file": "out/3BP40_SBvBTN/AcQdTh.ffl",
+     "bytes": 23874,
+     "iterations": 50,
+     "exploit": 0.4729,
+     "seconds": 3.4
+    },
+    "AcTd4h": {
+     "file": "out/3BP40_SBvBTN/AcTd4h.ffl",
+     "bytes": 25124,
+     "iterations": 50,
+     "exploit": 0.4861,
+     "seconds": 3.9
+    },
+    "AcTd7d": {
+     "file": "out/3BP40_SBvBTN/AcTd7d.ffl",
+     "bytes": 24667,
+     "iterations": 50,
+     "exploit": 0.3439,
+     "seconds": 2.2
+    },
+    "Jc4c4d": {
+     "file": "out/3BP40_SBvBTN/Jc4c4d.ffl",
+     "bytes": 27005,
+     "iterations": 50,
+     "exploit": 0.3605,
+     "seconds": 2.5
+    },
+    "Jc4d2h": {
+     "file": "out/3BP40_SBvBTN/Jc4d2h.ffl",
+     "bytes": 27054,
+     "iterations": 50,
+     "exploit": 0.3626,
+     "seconds": 3.7
+    },
+    "Jc5d2c": {
+     "file": "out/3BP40_SBvBTN/Jc5d2c.ffl",
+     "bytes": 26646,
+     "iterations": 50,
+     "exploit": 0.3224,
+     "seconds": 2.4
+    },
+    "Jc6c5d": {
+     "file": "out/3BP40_SBvBTN/Jc6c5d.ffl",
+     "bytes": 26298,
+     "iterations": 50,
+     "exploit": 0.3358,
+     "seconds": 2.5
+    },
+    "Jc6d3d": {
+     "file": "out/3BP40_SBvBTN/Jc6d3d.ffl",
+     "bytes": 26690,
+     "iterations": 50,
+     "exploit": 0.3646,
+     "seconds": 2.3
+    },
+    "Jc6d3h": {
+     "file": "out/3BP40_SBvBTN/Jc6d3h.ffl",
+     "bytes": 26753,
+     "iterations": 50,
+     "exploit": 0.4362,
+     "seconds": 3.7
+    },
+    "Jc6d6h": {
+     "file": "out/3BP40_SBvBTN/Jc6d6h.ffl",
+     "bytes": 26548,
+     "iterations": 50,
+     "exploit": 0.3633,
+     "seconds": 2.5
+    },
+    "Jc7c3d": {
+     "file": "out/3BP40_SBvBTN/Jc7c3d.ffl",
+     "bytes": 26575,
+     "iterations": 50,
+     "exploit": 0.3851,
+     "seconds": 2.3
+    },
+    "Jc7d5h": {
+     "file": "out/3BP40_SBvBTN/Jc7d5h.ffl",
+     "bytes": 26386,
+     "iterations": 50,
+     "exploit": 0.3789,
+     "seconds": 3.6
+    },
+    "Jc8d4c": {
+     "file": "out/3BP40_SBvBTN/Jc8d4c.ffl",
+     "bytes": 26422,
+     "iterations": 50,
+     "exploit": 0.3803,
+     "seconds": 2.3
+    },
+    "Jc9c5d": {
+     "file": "out/3BP40_SBvBTN/Jc9c5d.ffl",
+     "bytes": 25809,
+     "iterations": 50,
+     "exploit": 0.3525,
+     "seconds": 2.4
+    },
+    "Jc9d3h": {
+     "file": "out/3BP40_SBvBTN/Jc9d3h.ffl",
+     "bytes": 26189,
+     "iterations": 50,
+     "exploit": 0.4632,
+     "seconds": 3.7
+    },
+    "Jc9d5d": {
+     "file": "out/3BP40_SBvBTN/Jc9d5d.ffl",
+     "bytes": 25825,
+     "iterations": 50,
+     "exploit": 0.3721,
+     "seconds": 2.5
+    },
     "Jc9d5h": {
      "file": "out/3BP40_SBvBTN/Jc9d5h.ffl",
-     "bytes": 26354,
+     "bytes": 25881,
      "iterations": 50,
-     "exploit": 0.42,
-     "seconds": 3.6
+     "exploit": 0.4504,
+     "seconds": 3.8
     },
     "Jc9d7d": {
      "file": "out/3BP40_SBvBTN/Jc9d7d.ffl",
-     "bytes": 25967,
+     "bytes": 25302,
      "iterations": 50,
-     "exploit": 0.3567,
-     "seconds": 2.4
+     "exploit": 0.403,
+     "seconds": 2.5
     },
     "Jc9d7h": {
      "file": "out/3BP40_SBvBTN/Jc9d7h.ffl",
-     "bytes": 26122,
+     "bytes": 25534,
      "iterations": 50,
-     "exploit": 0.4241,
-     "seconds": 3.6
+     "exploit": 0.415,
+     "seconds": 3.8
     },
     "JcJd7c": {
      "file": "out/3BP40_SBvBTN/JcJd7c.ffl",
-     "bytes": 25759,
+     "bytes": 25211,
      "iterations": 50,
-     "exploit": 0.4487,
+     "exploit": 0.4209,
      "seconds": 2.3
     },
     "JcJd7h": {
      "file": "out/3BP40_SBvBTN/JcJd7h.ffl",
-     "bytes": 25794,
-     "iterations": 50,
-     "exploit": 0.4109,
-     "seconds": 2.4
+     "bytes": 25212,
+     "iterations": 60,
+     "exploit": 0.3566,
+     "seconds": 2.8
     },
     "JcTc3d": {
      "file": "out/3BP40_SBvBTN/JcTc3d.ffl",
-     "bytes": 26153,
+     "bytes": 25764,
      "iterations": 50,
-     "exploit": 0.3312,
+     "exploit": 0.3498,
      "seconds": 2.3
     },
     "JcTc8d": {
      "file": "out/3BP40_SBvBTN/JcTc8d.ffl",
-     "bytes": 25556,
+     "bytes": 25090,
      "iterations": 40,
-     "exploit": 0.3546,
-     "seconds": 1.8
+     "exploit": 0.3515,
+     "seconds": 2
     },
     "JcTd8h": {
      "file": "out/3BP40_SBvBTN/JcTd8h.ffl",
-     "bytes": 25460,
+     "bytes": 25001,
      "iterations": 40,
-     "exploit": 0.4467,
+     "exploit": 0.4829,
      "seconds": 2.8
     },
     "Kc4d2c": {
      "file": "out/3BP40_SBvBTN/Kc4d2c.ffl",
-     "bytes": 27495,
+     "bytes": 27060,
      "iterations": 40,
-     "exploit": 0.4694,
-     "seconds": 2.3
+     "exploit": 0.4142,
+     "seconds": 2.1
     },
     "Kc4d2h": {
      "file": "out/3BP40_SBvBTN/Kc4d2h.ffl",
-     "bytes": 27557,
+     "bytes": 27218,
      "iterations": 50,
-     "exploit": 0.3611,
-     "seconds": 4
+     "exploit": 0.362,
+     "seconds": 3.6
     },
     "Kc4d4h": {
      "file": "out/3BP40_SBvBTN/Kc4d4h.ffl",
-     "bytes": 27578,
-     "iterations": 50,
-     "exploit": 0.4327,
-     "seconds": 2.7
+     "bytes": 27218,
+     "iterations": 60,
+     "exploit": 0.3435,
+     "seconds": 2.9
     },
     "Kc6c3c": {
      "file": "out/3BP40_SBvBTN/Kc6c3c.ffl",
-     "bytes": 27207,
-     "iterations": 60,
-     "exploit": 0.382,
-     "seconds": 1.4
+     "bytes": 26868,
+     "iterations": 50,
+     "exploit": 0.4901,
+     "seconds": 1.2
     },
     "Kc6c3d": {
      "file": "out/3BP40_SBvBTN/Kc6c3d.ffl",
-     "bytes": 27179,
+     "bytes": 26799,
      "iterations": 40,
-     "exploit": 0.4463,
-     "seconds": 2.1
+     "exploit": 0.4153,
+     "seconds": 1.9
     },
     "Kc6d3c": {
      "file": "out/3BP40_SBvBTN/Kc6d3c.ffl",
-     "bytes": 27207,
+     "bytes": 26806,
      "iterations": 40,
-     "exploit": 0.4559,
-     "seconds": 2.1
+     "exploit": 0.4187,
+     "seconds": 2
     },
     "Kc6d3d": {
      "file": "out/3BP40_SBvBTN/Kc6d3d.ffl",
-     "bytes": 27200,
+     "bytes": 26840,
      "iterations": 40,
-     "exploit": 0.4535,
-     "seconds": 1.9
+     "exploit": 0.4548,
+     "seconds": 2
     },
     "Kc6d3h": {
      "file": "out/3BP40_SBvBTN/Kc6d3h.ffl",
-     "bytes": 27228,
+     "bytes": 26868,
      "iterations": 50,
-     "exploit": 0.3705,
-     "seconds": 4.2
+     "exploit": 0.3457,
+     "seconds": 3.9
     },
     "Kc7c3d": {
      "file": "out/3BP40_SBvBTN/Kc7c3d.ffl",
-     "bytes": 27153,
+     "bytes": 26779,
      "iterations": 40,
-     "exploit": 0.4796,
-     "seconds": 2.1
+     "exploit": 0.4652,
+     "seconds": 1.9
     },
     "Kc7c6d": {
      "file": "out/3BP40_SBvBTN/Kc7c6d.ffl",
-     "bytes": 26777,
+     "bytes": 26417,
      "iterations": 40,
-     "exploit": 0.4413,
-     "seconds": 1.9
+     "exploit": 0.3694,
+     "seconds": 2
     },
     "Kc7d5d": {
      "file": "out/3BP40_SBvBTN/Kc7d5d.ffl",
-     "bytes": 26824,
+     "bytes": 26464,
      "iterations": 40,
-     "exploit": 0.4136,
+     "exploit": 0.4166,
      "seconds": 1.9
     },
     "Kc7d5h": {
      "file": "out/3BP40_SBvBTN/Kc7d5h.ffl",
-     "bytes": 26812,
+     "bytes": 26452,
      "iterations": 50,
-     "exploit": 0.3646,
-     "seconds": 3.7
+     "exploit": 0.3071,
+     "seconds": 3.6
     },
     "Kc8d4c": {
      "file": "out/3BP40_SBvBTN/Kc8d4c.ffl",
-     "bytes": 26946,
+     "bytes": 26572,
      "iterations": 40,
-     "exploit": 0.4714,
+     "exploit": 0.4338,
      "seconds": 1.9
     },
     "Kc8d4h": {
      "file": "out/3BP40_SBvBTN/Kc8d4h.ffl",
-     "bytes": 26974,
+     "bytes": 26614,
      "iterations": 50,
-     "exploit": 0.3796,
-     "seconds": 3.7
+     "exploit": 0.3896,
+     "seconds": 3.8
     },
     "Kc9d2d": {
      "file": "out/3BP40_SBvBTN/Kc9d2d.ffl",
-     "bytes": 26643,
-     "iterations": 50,
-     "exploit": 0.3699,
-     "seconds": 2.4
-    },
-    "Kc9d2h": {
-     "file": "out/3BP40_SBvBTN/Kc9d2h.ffl",
-     "bytes": 26664,
-     "iterations": 50,
-     "exploit": 0.3881,
-     "seconds": 4
-    },
-    "Kc9d7h": {
-     "file": "out/3BP40_SBvBTN/Kc9d7h.ffl",
-     "bytes": 26187,
-     "iterations": 50,
-     "exploit": 0.3816,
-     "seconds": 3.7
-    },
-    "KcJc4d": {
-     "file": "out/3BP40_SBvBTN/KcJc4d.ffl",
-     "bytes": 25961,
-     "iterations": 50,
-     "exploit": 0.3618,
-     "seconds": 2.3
-    },
-    "KcJc9c": {
-     "file": "out/3BP40_SBvBTN/KcJc9c.ffl",
-     "bytes": 25402,
-     "iterations": 50,
-     "exploit": 0.4313,
-     "seconds": 1.2
-    },
-    "KcJc9d": {
-     "file": "out/3BP40_SBvBTN/KcJc9d.ffl",
-     "bytes": 25158,
-     "iterations": 50,
-     "exploit": 0.399,
-     "seconds": 2.3
-    },
-    "KcJd4c": {
-     "file": "out/3BP40_SBvBTN/KcJd4c.ffl",
-     "bytes": 25981,
-     "iterations": 50,
-     "exploit": 0.3777,
-     "seconds": 2.4
-    },
-    "KcJd4d": {
-     "file": "out/3BP40_SBvBTN/KcJd4d.ffl",
-     "bytes": 25995,
-     "iterations": 50,
-     "exploit": 0.3757,
-     "seconds": 2.4
-    },
-    "KcJd4h": {
-     "file": "out/3BP40_SBvBTN/KcJd4h.ffl",
-     "bytes": 26037,
-     "iterations": 50,
-     "exploit": 0.4716,
-     "seconds": 3.9
-    },
-    "KcJd7h": {
-     "file": "out/3BP40_SBvBTN/KcJd7h.ffl",
-     "bytes": 25642,
-     "iterations": 50,
-     "exploit": 0.4112,
-     "seconds": 3.6
-    },
-    "KcJd9h": {
-     "file": "out/3BP40_SBvBTN/KcJd9h.ffl",
-     "bytes": 25193,
-     "iterations": 50,
-     "exploit": 0.4704,
-     "seconds": 3.5
-    },
-    "KcKd3h": {
-     "file": "out/3BP40_SBvBTN/KcKd3h.ffl",
-     "bytes": 26032,
-     "iterations": 50,
-     "exploit": 0.4086,
-     "seconds": 2.3
-    },
-    "KcKd4c": {
-     "file": "out/3BP40_SBvBTN/KcKd4c.ffl",
-     "bytes": 25915,
-     "iterations": 50,
-     "exploit": 0.4085,
-     "seconds": 2.3
-    },
-    "KcKd9c": {
-     "file": "out/3BP40_SBvBTN/KcKd9c.ffl",
-     "bytes": 25137,
-     "iterations": 50,
-     "exploit": 0.453,
-     "seconds": 2.5
-    },
-    "KcQd4h": {
-     "file": "out/3BP40_SBvBTN/KcQd4h.ffl",
-     "bytes": 26220,
-     "iterations": 50,
-     "exploit": 0.4837,
-     "seconds": 4.3
-    },
-    "KcQdTd": {
-     "file": "out/3BP40_SBvBTN/KcQdTd.ffl",
-     "bytes": 25073,
-     "iterations": 50,
-     "exploit": 0.3799,
-     "seconds": 2.5
-    },
-    "KcQdTh": {
-     "file": "out/3BP40_SBvBTN/KcQdTh.ffl",
-     "bytes": 24942,
-     "iterations": 50,
-     "exploit": 0.4566,
-     "seconds": 3.4
-    },
-    "KcTc6d": {
-     "file": "out/3BP40_SBvBTN/KcTc6d.ffl",
-     "bytes": 25828,
-     "iterations": 50,
-     "exploit": 0.3448,
-     "seconds": 2.3
-    },
-    "KcTd7c": {
-     "file": "out/3BP40_SBvBTN/KcTd7c.ffl",
-     "bytes": 25622,
-     "iterations": 50,
-     "exploit": 0.3364,
-     "seconds": 2.6
-    },
-    "KcTd7d": {
-     "file": "out/3BP40_SBvBTN/KcTd7d.ffl",
-     "bytes": 25589,
-     "iterations": 50,
-     "exploit": 0.3316,
-     "seconds": 2.7
-    },
-    "Qc2c2d": {
-     "file": "out/3BP40_SBvBTN/Qc2c2d.ffl",
-     "bytes": 27776,
-     "iterations": 50,
-     "exploit": 0.4159,
-     "seconds": 2.3
-    },
-    "Qc4c2d": {
-     "file": "out/3BP40_SBvBTN/Qc4c2d.ffl",
-     "bytes": 27556,
-     "iterations": 50,
-     "exploit": 0.405,
-     "seconds": 2.3
-    },
-    "Qc4d2h": {
-     "file": "out/3BP40_SBvBTN/Qc4d2h.ffl",
-     "bytes": 27752,
-     "iterations": 50,
-     "exploit": 0.4111,
-     "seconds": 3.7
-    },
-    "Qc6d3d": {
-     "file": "out/3BP40_SBvBTN/Qc6d3d.ffl",
-     "bytes": 27290,
-     "iterations": 50,
-     "exploit": 0.4294,
-     "seconds": 2.3
-    },
-    "Qc6d3h": {
-     "file": "out/3BP40_SBvBTN/Qc6d3h.ffl",
-     "bytes": 27409,
-     "iterations": 50,
-     "exploit": 0.4265,
-     "seconds": 3.5
-    },
-    "Qc6d4c": {
-     "file": "out/3BP40_SBvBTN/Qc6d4c.ffl",
-     "bytes": 27215,
-     "iterations": 50,
-     "exploit": 0.4284,
-     "seconds": 2.5
-    },
-    "Qc7d5h": {
-     "file": "out/3BP40_SBvBTN/Qc7d5h.ffl",
-     "bytes": 26909,
-     "iterations": 50,
-     "exploit": 0.43,
-     "seconds": 3.5
-    },
-    "Qc8c4d": {
-     "file": "out/3BP40_SBvBTN/Qc8c4d.ffl",
-     "bytes": 27055,
-     "iterations": 50,
-     "exploit": 0.402,
-     "seconds": 2.3
-    },
-    "Qc8d2h": {
-     "file": "out/3BP40_SBvBTN/Qc8d2h.ffl",
-     "bytes": 27209,
-     "iterations": 50,
-     "exploit": 0.4855,
-     "seconds": 3.5
-    },
-    "Qc9c9d": {
-     "file": "out/3BP40_SBvBTN/Qc9c9d.ffl",
-     "bytes": 26093,
-     "iterations": 50,
-     "exploit": 0.4776,
-     "seconds": 2.3
-    },
-    "Qc9d3c": {
-     "file": "out/3BP40_SBvBTN/Qc9d3c.ffl",
-     "bytes": 26803,
-     "iterations": 50,
-     "exploit": 0.3967,
-     "seconds": 2.7
-    },
-    "Qc9d5d": {
-     "file": "out/3BP40_SBvBTN/Qc9d5d.ffl",
-     "bytes": 26460,
-     "iterations": 50,
-     "exploit": 0.3679,
-     "seconds": 2.6
-    },
-    "Qc9d6c": {
-     "file": "out/3BP40_SBvBTN/Qc9d6c.ffl",
-     "bytes": 26462,
+     "bytes": 26256,
      "iterations": 50,
      "exploit": 0.3673,
      "seconds": 2.4
     },
+    "Kc9d2h": {
+     "file": "out/3BP40_SBvBTN/Kc9d2h.ffl",
+     "bytes": 26304,
+     "iterations": 50,
+     "exploit": 0.3733,
+     "seconds": 3.7
+    },
+    "Kc9d7h": {
+     "file": "out/3BP40_SBvBTN/Kc9d7h.ffl",
+     "bytes": 25827,
+     "iterations": 50,
+     "exploit": 0.3274,
+     "seconds": 3.8
+    },
+    "KcJc4d": {
+     "file": "out/3BP40_SBvBTN/KcJc4d.ffl",
+     "bytes": 25698,
+     "iterations": 50,
+     "exploit": 0.3975,
+     "seconds": 2.6
+    },
+    "KcJc9c": {
+     "file": "out/3BP40_SBvBTN/KcJc9c.ffl",
+     "bytes": 25021,
+     "iterations": 50,
+     "exploit": 0.4324,
+     "seconds": 1.2
+    },
+    "KcJc9d": {
+     "file": "out/3BP40_SBvBTN/KcJc9d.ffl",
+     "bytes": 24784,
+     "iterations": 50,
+     "exploit": 0.4127,
+     "seconds": 2.4
+    },
+    "KcJd4c": {
+     "file": "out/3BP40_SBvBTN/KcJd4c.ffl",
+     "bytes": 25684,
+     "iterations": 50,
+     "exploit": 0.3963,
+     "seconds": 2.4
+    },
+    "KcJd4d": {
+     "file": "out/3BP40_SBvBTN/KcJd4d.ffl",
+     "bytes": 25691,
+     "iterations": 50,
+     "exploit": 0.3889,
+     "seconds": 2.4
+    },
+    "KcJd4h": {
+     "file": "out/3BP40_SBvBTN/KcJd4h.ffl",
+     "bytes": 25761,
+     "iterations": 50,
+     "exploit": 0.4111,
+     "seconds": 3.6
+    },
+    "KcJd7h": {
+     "file": "out/3BP40_SBvBTN/KcJd7h.ffl",
+     "bytes": 25303,
+     "iterations": 50,
+     "exploit": 0.3922,
+     "seconds": 3.6
+    },
+    "KcJd9h": {
+     "file": "out/3BP40_SBvBTN/KcJd9h.ffl",
+     "bytes": 24826,
+     "iterations": 50,
+     "exploit": 0.4268,
+     "seconds": 3.9
+    },
+    "KcKd3h": {
+     "file": "out/3BP40_SBvBTN/KcKd3h.ffl",
+     "bytes": 25757,
+     "iterations": 60,
+     "exploit": 0.3456,
+     "seconds": 2.8
+    },
+    "KcKd4c": {
+     "file": "out/3BP40_SBvBTN/KcKd4c.ffl",
+     "bytes": 25724,
+     "iterations": 50,
+     "exploit": 0.4357,
+     "seconds": 2.3
+    },
+    "KcKd9c": {
+     "file": "out/3BP40_SBvBTN/KcKd9c.ffl",
+     "bytes": 24884,
+     "iterations": 50,
+     "exploit": 0.3416,
+     "seconds": 2.3
+    },
+    "KcQd4h": {
+     "file": "out/3BP40_SBvBTN/KcQd4h.ffl",
+     "bytes": 25874,
+     "iterations": 50,
+     "exploit": 0.4653,
+     "seconds": 3.8
+    },
+    "KcQdTd": {
+     "file": "out/3BP40_SBvBTN/KcQdTd.ffl",
+     "bytes": 24692,
+     "iterations": 50,
+     "exploit": 0.3316,
+     "seconds": 2.4
+    },
+    "KcQdTh": {
+     "file": "out/3BP40_SBvBTN/KcQdTh.ffl",
+     "bytes": 24680,
+     "iterations": 50,
+     "exploit": 0.3791,
+     "seconds": 3.4
+    },
+    "KcTc6d": {
+     "file": "out/3BP40_SBvBTN/KcTc6d.ffl",
+     "bytes": 25409,
+     "iterations": 50,
+     "exploit": 0.342,
+     "seconds": 2.4
+    },
+    "KcTd7c": {
+     "file": "out/3BP40_SBvBTN/KcTd7c.ffl",
+     "bytes": 25330,
+     "iterations": 50,
+     "exploit": 0.3292,
+     "seconds": 2.4
+    },
+    "KcTd7d": {
+     "file": "out/3BP40_SBvBTN/KcTd7d.ffl",
+     "bytes": 25297,
+     "iterations": 50,
+     "exploit": 0.3659,
+     "seconds": 2.4
+    },
+    "Qc2c2d": {
+     "file": "out/3BP40_SBvBTN/Qc2c2d.ffl",
+     "bytes": 27317,
+     "iterations": 50,
+     "exploit": 0.3635,
+     "seconds": 2.4
+    },
+    "Qc4c2d": {
+     "file": "out/3BP40_SBvBTN/Qc4c2d.ffl",
+     "bytes": 27251,
+     "iterations": 50,
+     "exploit": 0.3278,
+     "seconds": 2.5
+    },
+    "Qc4d2h": {
+     "file": "out/3BP40_SBvBTN/Qc4d2h.ffl",
+     "bytes": 27293,
+     "iterations": 50,
+     "exploit": 0.396,
+     "seconds": 3.9
+    },
+    "Qc6d3d": {
+     "file": "out/3BP40_SBvBTN/Qc6d3d.ffl",
+     "bytes": 26929,
+     "iterations": 50,
+     "exploit": 0.3425,
+     "seconds": 2.5
+    },
+    "Qc6d3h": {
+     "file": "out/3BP40_SBvBTN/Qc6d3h.ffl",
+     "bytes": 26964,
+     "iterations": 50,
+     "exploit": 0.443,
+     "seconds": 3.7
+    },
+    "Qc6d4c": {
+     "file": "out/3BP40_SBvBTN/Qc6d4c.ffl",
+     "bytes": 26889,
+     "iterations": 50,
+     "exploit": 0.3677,
+     "seconds": 2.3
+    },
+    "Qc7d5h": {
+     "file": "out/3BP40_SBvBTN/Qc7d5h.ffl",
+     "bytes": 26548,
+     "iterations": 50,
+     "exploit": 0.3612,
+     "seconds": 3.6
+    },
+    "Qc8c4d": {
+     "file": "out/3BP40_SBvBTN/Qc8c4d.ffl",
+     "bytes": 26603,
+     "iterations": 50,
+     "exploit": 0.3913,
+     "seconds": 2.3
+    },
+    "Qc8d2h": {
+     "file": "out/3BP40_SBvBTN/Qc8d2h.ffl",
+     "bytes": 26687,
+     "iterations": 50,
+     "exploit": 0.4495,
+     "seconds": 3.9
+    },
+    "Qc9c9d": {
+     "file": "out/3BP40_SBvBTN/Qc9c9d.ffl",
+     "bytes": 25613,
+     "iterations": 50,
+     "exploit": 0.4934,
+     "seconds": 2.5
+    },
+    "Qc9d3c": {
+     "file": "out/3BP40_SBvBTN/Qc9d3c.ffl",
+     "bytes": 26295,
+     "iterations": 50,
+     "exploit": 0.4036,
+     "seconds": 2.6
+    },
+    "Qc9d5d": {
+     "file": "out/3BP40_SBvBTN/Qc9d5d.ffl",
+     "bytes": 25994,
+     "iterations": 50,
+     "exploit": 0.3982,
+     "seconds": 2.5
+    },
+    "Qc9d6c": {
+     "file": "out/3BP40_SBvBTN/Qc9d6c.ffl",
+     "bytes": 25900,
+     "iterations": 50,
+     "exploit": 0.3657,
+     "seconds": 2.5
+    },
     "Qc9d6h": {
      "file": "out/3BP40_SBvBTN/Qc9d6h.ffl",
-     "bytes": 26462,
+     "bytes": 26003,
      "iterations": 50,
-     "exploit": 0.419,
-     "seconds": 4
+     "exploit": 0.3982,
+     "seconds": 3.7
     },
     "QcJc4d": {
      "file": "out/3BP40_SBvBTN/QcJc4d.ffl",
-     "bytes": 26134,
+     "bytes": 25685,
      "iterations": 50,
-     "exploit": 0.3586,
-     "seconds": 2.7
+     "exploit": 0.365,
+     "seconds": 2.3
     },
     "QcJd4d": {
      "file": "out/3BP40_SBvBTN/QcJd4d.ffl",
-     "bytes": 26148,
+     "bytes": 25699,
      "iterations": 50,
-     "exploit": 0.3623,
-     "seconds": 2.4
+     "exploit": 0.3773,
+     "seconds": 2.3
     },
     "QcJd5c": {
      "file": "out/3BP40_SBvBTN/QcJd5c.ffl",
-     "bytes": 25866,
+     "bytes": 25396,
      "iterations": 50,
-     "exploit": 0.3496,
+     "exploit": 0.3618,
      "seconds": 2.3
     },
     "QcJd5h": {
      "file": "out/3BP40_SBvBTN/QcJd5h.ffl",
-     "bytes": 25964,
+     "bytes": 25498,
      "iterations": 50,
-     "exploit": 0.4137,
-     "seconds": 4
+     "exploit": 0.3835,
+     "seconds": 3.8
     },
     "QcJd9c": {
      "file": "out/3BP40_SBvBTN/QcJd9c.ffl",
-     "bytes": 25307,
+     "bytes": 24841,
      "iterations": 50,
-     "exploit": 0.408,
-     "seconds": 2.6
+     "exploit": 0.4208,
+     "seconds": 2.3
     },
     "QcJd9h": {
      "file": "out/3BP40_SBvBTN/QcJd9h.ffl",
-     "bytes": 25332,
+     "bytes": 24887,
      "iterations": 50,
-     "exploit": 0.414,
-     "seconds": 3.5
+     "exploit": 0.4028,
+     "seconds": 3.7
     },
     "QcJdTc": {
      "file": "out/3BP40_SBvBTN/QcJdTc.ffl",
-     "bytes": 25010,
-     "iterations": 50,
-     "exploit": 0.3637,
-     "seconds": 2.5
+     "bytes": 24635,
+     "iterations": 40,
+     "exploit": 0.4946,
+     "seconds": 2
     },
     "QcQd9h": {
      "file": "out/3BP40_SBvBTN/QcQd9h.ffl",
-     "bytes": 25426,
-     "iterations": 60,
-     "exploit": 0.3584,
-     "seconds": 2.9
+     "bytes": 25016,
+     "iterations": 50,
+     "exploit": 0.4024,
+     "seconds": 2.4
     },
     "QcQdQh": {
      "file": "out/3BP40_SBvBTN/QcQdQh.ffl",
-     "bytes": 25148,
+     "bytes": 24668,
      "iterations": 50,
-     "exploit": 0.4445,
+     "exploit": 0.3316,
      "seconds": 1.2
     },
     "QcTc5c": {
      "file": "out/3BP40_SBvBTN/QcTc5c.ffl",
-     "bytes": 26119,
+     "bytes": 25632,
      "iterations": 50,
-     "exploit": 0.4153,
-     "seconds": 1.4
+     "exploit": 0.4339,
+     "seconds": 1.2
     },
     "QcTd3h": {
      "file": "out/3BP40_SBvBTN/QcTd3h.ffl",
-     "bytes": 26401,
+     "bytes": 25963,
      "iterations": 50,
-     "exploit": 0.408,
-     "seconds": 4.1
+     "exploit": 0.3813,
+     "seconds": 3.6
     },
     "QcTd8c": {
      "file": "out/3BP40_SBvBTN/QcTd8c.ffl",
-     "bytes": 25781,
-     "iterations": 40,
-     "exploit": 0.4773,
-     "seconds": 1.9
+     "bytes": 25245,
+     "iterations": 50,
+     "exploit": 0.3163,
+     "seconds": 2.4
     },
     "QcTd8h": {
      "file": "out/3BP40_SBvBTN/QcTd8h.ffl",
-     "bytes": 25622,
+     "bytes": 25191,
      "iterations": 50,
-     "exploit": 0.3414,
-     "seconds": 4
+     "exploit": 0.3871,
+     "seconds": 3.8
     },
     "Tc2d2h": {
      "file": "out/3BP40_SBvBTN/Tc2d2h.ffl",
-     "bytes": 27916,
-     "iterations": 50,
-     "exploit": 0.3442,
-     "seconds": 2.7
+     "bytes": 27436,
+     "iterations": 40,
+     "exploit": 0.4645,
+     "seconds": 2.1
     },
     "Tc4c3d": {
      "file": "out/3BP40_SBvBTN/Tc4c3d.ffl",
-     "bytes": 27557,
-     "iterations": 50,
-     "exploit": 0.3094,
-     "seconds": 2.4
+     "bytes": 27140,
+     "iterations": 40,
+     "exploit": 0.4109,
+     "seconds": 1.9
     },
     "Tc4d2h": {
      "file": "out/3BP40_SBvBTN/Tc4d2h.ffl",
-     "bytes": 27815,
-     "iterations": 50,
-     "exploit": 0.3187,
-     "seconds": 4.1
+     "bytes": 27349,
+     "iterations": 40,
+     "exploit": 0.4507,
+     "seconds": 3.1
     },
     "Tc5d2c": {
      "file": "out/3BP40_SBvBTN/Tc5d2c.ffl",
-     "bytes": 27269,
-     "iterations": 50,
-     "exploit": 0.3191,
-     "seconds": 2.7
+     "bytes": 26878,
+     "iterations": 40,
+     "exploit": 0.4695,
+     "seconds": 1.9
     },
     "Tc6c3c": {
      "file": "out/3BP40_SBvBTN/Tc6c3c.ffl",
-     "bytes": 27346,
+     "bytes": 26873,
      "iterations": 50,
-     "exploit": 0.4632,
+     "exploit": 0.4695,
      "seconds": 1.2
     },
     "Tc6d3h": {
      "file": "out/3BP40_SBvBTN/Tc6d3h.ffl",
-     "bytes": 27465,
+     "bytes": 26999,
      "iterations": 50,
-     "exploit": 0.3484,
-     "seconds": 3.7
+     "exploit": 0.3491,
+     "seconds": 3.8
     },
     "Tc7c3d": {
      "file": "out/3BP40_SBvBTN/Tc7c3d.ffl",
-     "bytes": 27224,
+     "bytes": 26758,
      "iterations": 50,
-     "exploit": 0.3513,
-     "seconds": 2.7
+     "exploit": 0.3763,
+     "seconds": 2.4
     },
     "Tc7c7d": {
      "file": "out/3BP40_SBvBTN/Tc7c7d.ffl",
-     "bytes": 26884,
-     "iterations": 50,
-     "exploit": 0.3406,
-     "seconds": 2.6
+     "bytes": 26418,
+     "iterations": 40,
+     "exploit": 0.4709,
+     "seconds": 2
     },
     "Tc7d4d": {
      "file": "out/3BP40_SBvBTN/Tc7d4d.ffl",
-     "bytes": 27184,
+     "bytes": 26704,
      "iterations": 50,
-     "exploit": 0.3624,
-     "seconds": 2.4
+     "exploit": 0.3602,
+     "seconds": 2.6
     },
     "Tc8c6d": {
      "file": "out/3BP40_SBvBTN/Tc8c6d.ffl",
-     "bytes": 26620,
+     "bytes": 26196,
      "iterations": 50,
-     "exploit": 0.3098,
+     "exploit": 0.3132,
      "seconds": 2.3
     },
     "Tc8c7c": {
      "file": "out/3BP40_SBvBTN/Tc8c7c.ffl",
-     "bytes": 26761,
+     "bytes": 26309,
      "iterations": 50,
-     "exploit": 0.356,
+     "exploit": 0.3677,
      "seconds": 1.2
     },
     "Tc8c7d": {
      "file": "out/3BP40_SBvBTN/Tc8c7d.ffl",
-     "bytes": 26772,
+     "bytes": 26285,
      "iterations": 40,
-     "exploit": 0.4983,
-     "seconds": 1.9
+     "exploit": 0.4758,
+     "seconds": 2.1
     },
     "Tc8d4c": {
      "file": "out/3BP40_SBvBTN/Tc8d4c.ffl",
-     "bytes": 27134,
+     "bytes": 26620,
      "iterations": 50,
-     "exploit": 0.3564,
-     "seconds": 2.6
+     "exploit": 0.3479,
+     "seconds": 2.4
     },
     "Tc8d4h": {
      "file": "out/3BP40_SBvBTN/Tc8d4h.ffl",
-     "bytes": 27183,
+     "bytes": 26738,
      "iterations": 50,
-     "exploit": 0.3803,
-     "seconds": 3.6
+     "exploit": 0.3677,
+     "seconds": 3.8
     },
     "Tc8d6c": {
      "file": "out/3BP40_SBvBTN/Tc8d6c.ffl",
-     "bytes": 26580,
+     "bytes": 26210,
      "iterations": 50,
-     "exploit": 0.3095,
+     "exploit": 0.3159,
      "seconds": 2.4
     },
     "Tc8d6h": {
      "file": "out/3BP40_SBvBTN/Tc8d6h.ffl",
-     "bytes": 26827,
+     "bytes": 26158,
      "iterations": 50,
-     "exploit": 0.3498,
-     "seconds": 3.5
+     "exploit": 0.3698,
+     "seconds": 3.6
     },
     "Tc9d4h": {
      "file": "out/3BP40_SBvBTN/Tc9d4h.ffl",
-     "bytes": 26791,
+     "bytes": 26311,
      "iterations": 40,
-     "exploit": 0.4838,
-     "seconds": 3.4
+     "exploit": 0.4509,
+     "seconds": 3
     },
     "Tc9d7h": {
      "file": "out/3BP40_SBvBTN/Tc9d7h.ffl",
-     "bytes": 26396,
+     "bytes": 25944,
      "iterations": 40,
-     "exploit": 0.3429,
-     "seconds": 2.9
+     "exploit": 0.3472,
+     "seconds": 3
     },
     "Tc9d8d": {
      "file": "out/3BP40_SBvBTN/Tc9d8d.ffl",
-     "bytes": 26349,
+     "bytes": 25827,
      "iterations": 40,
-     "exploit": 0.4522,
-     "seconds": 2.1
+     "exploit": 0.4806,
+     "seconds": 1.9
     },
     "TcTd5c": {
      "file": "out/3BP40_SBvBTN/TcTd5c.ffl",
-     "bytes": 26175,
-     "iterations": 50,
-     "exploit": 0.3279,
-     "seconds": 2.8
+     "bytes": 25592,
+     "iterations": 40,
+     "exploit": 0.4395,
+     "seconds": 2
     },
     "TcTd6h": {
      "file": "out/3BP40_SBvBTN/TcTd6h.ffl",
-     "bytes": 26198,
+     "bytes": 25718,
      "iterations": 50,
-     "exploit": 0.349,
-     "seconds": 2.7
+     "exploit": 0.3297,
+     "seconds": 2.5
     }
    },
    "tree": {
@@ -39001,14 +39001,2632 @@
     "donk": false
    },
    "complete": 184
+  },
+  "SRP60_UTGvBB": {
+   "id": "SRP60_UTGvBB",
+   "kind": "SRP",
+   "depth": 60,
+   "label": "UTG opens, BB calls",
+   "oop": "BB",
+   "ip": "UTG",
+   "pot": 5.1,
+   "stack": 57.7,
+   "spr": 11.314,
+   "oopCombos": 452.74,
+   "ipCombos": 234.2,
+   "flops": {
+    "5c4d2d": {
+     "file": "out/SRP60_UTGvBB/5c4d2d.ffl",
+     "bytes": 50028,
+     "iterations": 200,
+     "exploit": 0.4566,
+     "seconds": 70.3
+    },
+    "6c4d2h": {
+     "file": "out/SRP60_UTGvBB/6c4d2h.ffl",
+     "bytes": 51326,
+     "iterations": 200,
+     "exploit": 0.4901,
+     "seconds": 109.8
+    },
+    "7c5c3c": {
+     "file": "out/SRP60_UTGvBB/7c5c3c.ffl",
+     "bytes": 50104,
+     "iterations": 210,
+     "exploit": 0.4997,
+     "seconds": 36.1
+    },
+    "7c5d4c": {
+     "file": "out/SRP60_UTGvBB/7c5d4c.ffl",
+     "bytes": 49814,
+     "iterations": 230,
+     "exploit": 0.4569,
+     "seconds": 81.7
+    },
+    "7c6d4h": {
+     "file": "out/SRP60_UTGvBB/7c6d4h.ffl",
+     "bytes": 49932,
+     "iterations": 230,
+     "exploit": 0.4963,
+     "seconds": 130
+    },
+    "8c4c4d": {
+     "file": "out/SRP60_UTGvBB/8c4c4d.ffl",
+     "bytes": 50712,
+     "iterations": 190,
+     "exploit": 0.4546,
+     "seconds": 64.5
+    },
+    "8c4d4h": {
+     "file": "out/SRP60_UTGvBB/8c4d4h.ffl",
+     "bytes": 50754,
+     "iterations": 260,
+     "exploit": 0.4735,
+     "seconds": 91.5
+    },
+    "8c5c2d": {
+     "file": "out/SRP60_UTGvBB/8c5c2d.ffl",
+     "bytes": 50158,
+     "iterations": 190,
+     "exploit": 0.4544,
+     "seconds": 66.2
+    },
+    "8c5d2h": {
+     "file": "out/SRP60_UTGvBB/8c5d2h.ffl",
+     "bytes": 50868,
+     "iterations": 190,
+     "exploit": 0.4908,
+     "seconds": 104.8
+    },
+    "8c6d2c": {
+     "file": "out/SRP60_UTGvBB/8c6d2c.ffl",
+     "bytes": 50052,
+     "iterations": 200,
+     "exploit": 0.4581,
+     "seconds": 70.9
+    },
+    "9c4d2d": {
+     "file": "out/SRP60_UTGvBB/9c4d2d.ffl",
+     "bytes": 49764,
+     "iterations": 180,
+     "exploit": 0.4817,
+     "seconds": 63.8
+    },
+    "9c7d5d": {
+     "file": "out/SRP60_UTGvBB/9c7d5d.ffl",
+     "bytes": 47962,
+     "iterations": 220,
+     "exploit": 0.4789,
+     "seconds": 77.6
+    },
+    "9c7d6h": {
+     "file": "out/SRP60_UTGvBB/9c7d6h.ffl",
+     "bytes": 48024,
+     "iterations": 230,
+     "exploit": 0.4884,
+     "seconds": 127
+    },
+    "Ac4d2d": {
+     "file": "out/SRP60_UTGvBB/Ac4d2d.ffl",
+     "bytes": 47678,
+     "iterations": 220,
+     "exploit": 0.4585,
+     "seconds": 77.9
+    },
+    "Ac4d2h": {
+     "file": "out/SRP60_UTGvBB/Ac4d2h.ffl",
+     "bytes": 47510,
+     "iterations": 220,
+     "exploit": 0.4752,
+     "seconds": 121.8
+    },
+    "Ac6c6d": {
+     "file": "out/SRP60_UTGvBB/Ac6c6d.ffl",
+     "bytes": 47070,
+     "iterations": 220,
+     "exploit": 0.4906,
+     "seconds": 73.6
+    },
+    "Ac7d5h": {
+     "file": "out/SRP60_UTGvBB/Ac7d5h.ffl",
+     "bytes": 46450,
+     "iterations": 210,
+     "exploit": 0.4842,
+     "seconds": 118
+    },
+    "Ac8d4d": {
+     "file": "out/SRP60_UTGvBB/Ac8d4d.ffl",
+     "bytes": 46504,
+     "iterations": 200,
+     "exploit": 0.4915,
+     "seconds": 70.5
+    },
+    "Ac9c5c": {
+     "file": "out/SRP60_UTGvBB/Ac9c5c.ffl",
+     "bytes": 46142,
+     "iterations": 210,
+     "exploit": 0.4552,
+     "seconds": 34.9
+    },
+    "Ac9d5c": {
+     "file": "out/SRP60_UTGvBB/Ac9d5c.ffl",
+     "bytes": 44636,
+     "iterations": 210,
+     "exploit": 0.4565,
+     "seconds": 74.5
+    },
+    "AcAd8h": {
+     "file": "out/SRP60_UTGvBB/AcAd8h.ffl",
+     "bytes": 44456,
+     "iterations": 190,
+     "exploit": 0.4847,
+     "seconds": 56.7
+    },
+    "AcJc7d": {
+     "file": "out/SRP60_UTGvBB/AcJc7d.ffl",
+     "bytes": 43860,
+     "iterations": 190,
+     "exploit": 0.4573,
+     "seconds": 63.9
+    },
+    "AcQc3d": {
+     "file": "out/SRP60_UTGvBB/AcQc3d.ffl",
+     "bytes": 44898,
+     "iterations": 170,
+     "exploit": 0.4681,
+     "seconds": 54.8
+    },
+    "AcQd3h": {
+     "file": "out/SRP60_UTGvBB/AcQd3h.ffl",
+     "bytes": 45374,
+     "iterations": 170,
+     "exploit": 0.4919,
+     "seconds": 82.8
+    },
+    "AcQd7d": {
+     "file": "out/SRP60_UTGvBB/AcQd7d.ffl",
+     "bytes": 44194,
+     "iterations": 170,
+     "exploit": 0.4628,
+     "seconds": 54.4
+    },
+    "AcQdTd": {
+     "file": "out/SRP60_UTGvBB/AcQdTd.ffl",
+     "bytes": 42838,
+     "iterations": 140,
+     "exploit": 0.4441,
+     "seconds": 42.6
+    },
+    "AcTd4h": {
+     "file": "out/SRP60_UTGvBB/AcTd4h.ffl",
+     "bytes": 43192,
+     "iterations": 210,
+     "exploit": 0.4594,
+     "seconds": 109.1
+    },
+    "Jc5d2c": {
+     "file": "out/SRP60_UTGvBB/Jc5d2c.ffl",
+     "bytes": 47680,
+     "iterations": 160,
+     "exploit": 0.4672,
+     "seconds": 59.3
+    },
+    "Jc9d5h": {
+     "file": "out/SRP60_UTGvBB/Jc9d5h.ffl",
+     "bytes": 44808,
+     "iterations": 210,
+     "exploit": 0.4505,
+     "seconds": 107.2
+    },
+    "Jc9d7h": {
+     "file": "out/SRP60_UTGvBB/Jc9d7h.ffl",
+     "bytes": 45690,
+     "iterations": 170,
+     "exploit": 0.4906,
+     "seconds": 89.9
+    },
+    "JcJd7c": {
+     "file": "out/SRP60_UTGvBB/JcJd7c.ffl",
+     "bytes": 47386,
+     "iterations": 180,
+     "exploit": 0.4843,
+     "seconds": 61.8
+    },
+    "JcJd7h": {
+     "file": "out/SRP60_UTGvBB/JcJd7h.ffl",
+     "bytes": 46514,
+     "iterations": 230,
+     "exploit": 0.4785,
+     "seconds": 79.1
+    },
+    "JcTc8d": {
+     "file": "out/SRP60_UTGvBB/JcTc8d.ffl",
+     "bytes": 44488,
+     "iterations": 170,
+     "exploit": 0.4868,
+     "seconds": 60.2
+    },
+    "Kc4d4h": {
+     "file": "out/SRP60_UTGvBB/Kc4d4h.ffl",
+     "bytes": 49476,
+     "iterations": 190,
+     "exploit": 0.4467,
+     "seconds": 66.4
+    },
+    "Kc6d3c": {
+     "file": "out/SRP60_UTGvBB/Kc6d3c.ffl",
+     "bytes": 48264,
+     "iterations": 180,
+     "exploit": 0.4623,
+     "seconds": 65.1
+    },
+    "Kc6d3d": {
+     "file": "out/SRP60_UTGvBB/Kc6d3d.ffl",
+     "bytes": 48236,
+     "iterations": 170,
+     "exploit": 0.4818,
+     "seconds": 60.5
+    },
+    "Kc7c3d": {
+     "file": "out/SRP60_UTGvBB/Kc7c3d.ffl",
+     "bytes": 48212,
+     "iterations": 160,
+     "exploit": 0.4845,
+     "seconds": 56.8
+    },
+    "Kc8d4h": {
+     "file": "out/SRP60_UTGvBB/Kc8d4h.ffl",
+     "bytes": 48138,
+     "iterations": 180,
+     "exploit": 0.466,
+     "seconds": 89.7
+    },
+    "KcJd4c": {
+     "file": "out/SRP60_UTGvBB/KcJd4c.ffl",
+     "bytes": 44612,
+     "iterations": 160,
+     "exploit": 0.4893,
+     "seconds": 51.7
+    },
+    "KcJd4d": {
+     "file": "out/SRP60_UTGvBB/KcJd4d.ffl",
+     "bytes": 44370,
+     "iterations": 160,
+     "exploit": 0.4465,
+     "seconds": 54.1
+    },
+    "KcJd4h": {
+     "file": "out/SRP60_UTGvBB/KcJd4h.ffl",
+     "bytes": 42746,
+     "iterations": 180,
+     "exploit": 0.4829,
+     "seconds": 88.2
+    },
+    "KcJd7h": {
+     "file": "out/SRP60_UTGvBB/KcJd7h.ffl",
+     "bytes": 44448,
+     "iterations": 160,
+     "exploit": 0.4837,
+     "seconds": 81.5
+    },
+    "KcJd9h": {
+     "file": "out/SRP60_UTGvBB/KcJd9h.ffl",
+     "bytes": 44808,
+     "iterations": 180,
+     "exploit": 0.4572,
+     "seconds": 97.7
+    },
+    "KcKd9c": {
+     "file": "out/SRP60_UTGvBB/KcKd9c.ffl",
+     "bytes": 44394,
+     "iterations": 210,
+     "exploit": 0.4844,
+     "seconds": 69.1
+    },
+    "Qc4d2h": {
+     "file": "out/SRP60_UTGvBB/Qc4d2h.ffl",
+     "bytes": 50004,
+     "iterations": 160,
+     "exploit": 0.4506,
+     "seconds": 84.3
+    },
+    "Qc6d3h": {
+     "file": "out/SRP60_UTGvBB/Qc6d3h.ffl",
+     "bytes": 48290,
+     "iterations": 210,
+     "exploit": 0.4809,
+     "seconds": 114.4
+    },
+    "Qc8c4d": {
+     "file": "out/SRP60_UTGvBB/Qc8c4d.ffl",
+     "bytes": 46744,
+     "iterations": 190,
+     "exploit": 0.4774,
+     "seconds": 66.5
+    },
+    "Qc9c9d": {
+     "file": "out/SRP60_UTGvBB/Qc9c9d.ffl",
+     "bytes": 46360,
+     "iterations": 220,
+     "exploit": 0.463,
+     "seconds": 75.7
+    },
+    "Qc9d5d": {
+     "file": "out/SRP60_UTGvBB/Qc9d5d.ffl",
+     "bytes": 45380,
+     "iterations": 190,
+     "exploit": 0.4999,
+     "seconds": 63.9
+    },
+    "Qc9d6c": {
+     "file": "out/SRP60_UTGvBB/Qc9d6c.ffl",
+     "bytes": 45670,
+     "iterations": 190,
+     "exploit": 0.4845,
+     "seconds": 65.1
+    },
+    "Qc9d6h": {
+     "file": "out/SRP60_UTGvBB/Qc9d6h.ffl",
+     "bytes": 46184,
+     "iterations": 180,
+     "exploit": 0.4994,
+     "seconds": 96.2
+    },
+    "QcJd9c": {
+     "file": "out/SRP60_UTGvBB/QcJd9c.ffl",
+     "bytes": 44408,
+     "iterations": 170,
+     "exploit": 0.4726,
+     "seconds": 57
+    },
+    "QcQd9h": {
+     "file": "out/SRP60_UTGvBB/QcQd9h.ffl",
+     "bytes": 47026,
+     "iterations": 260,
+     "exploit": 0.497,
+     "seconds": 89.4
+    },
+    "Tc4d2h": {
+     "file": "out/SRP60_UTGvBB/Tc4d2h.ffl",
+     "bytes": 49588,
+     "iterations": 170,
+     "exploit": 0.4633,
+     "seconds": 91.7
+    },
+    "Tc6c3c": {
+     "file": "out/SRP60_UTGvBB/Tc6c3c.ffl",
+     "bytes": 48708,
+     "iterations": 190,
+     "exploit": 0.497,
+     "seconds": 33.2
+    },
+    "Tc6d3h": {
+     "file": "out/SRP60_UTGvBB/Tc6d3h.ffl",
+     "bytes": 48980,
+     "iterations": 170,
+     "exploit": 0.445,
+     "seconds": 101.2
+    },
+    "Tc7c3d": {
+     "file": "out/SRP60_UTGvBB/Tc7c3d.ffl",
+     "bytes": 45754,
+     "iterations": 260,
+     "exploit": 0.4572,
+     "seconds": 89.9
+    },
+    "Tc7d4d": {
+     "file": "out/SRP60_UTGvBB/Tc7d4d.ffl",
+     "bytes": 47862,
+     "iterations": 200,
+     "exploit": 0.495,
+     "seconds": 69.7
+    },
+    "Tc8c7d": {
+     "file": "out/SRP60_UTGvBB/Tc8c7d.ffl",
+     "bytes": 47666,
+     "iterations": 180,
+     "exploit": 0.4813,
+     "seconds": 63.8
+    },
+    "Tc8d4c": {
+     "file": "out/SRP60_UTGvBB/Tc8d4c.ffl",
+     "bytes": 47570,
+     "iterations": 190,
+     "exploit": 0.4643,
+     "seconds": 67.9
+    }
+   },
+   "tree": {
+    "flop": {
+     "bet": [
+      0.33,
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "turn": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "river": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "max_raises": 1,
+    "allin_threshold": 0.67,
+    "allin_spr": 0.5,
+    "donk": false
+   },
+   "complete": 25
+  },
+  "SRP60_HJvBB": {
+   "id": "SRP60_HJvBB",
+   "kind": "SRP",
+   "depth": 60,
+   "label": "HJ opens, BB calls",
+   "oop": "BB",
+   "ip": "HJ",
+   "pot": 5.1,
+   "stack": 57.7,
+   "spr": 11.314,
+   "oopCombos": 528.14,
+   "ipCombos": 297.4,
+   "flops": {
+    "5c4d2d": {
+     "file": "out/SRP60_HJvBB/5c4d2d.ffl",
+     "bytes": 61324,
+     "iterations": 200,
+     "exploit": 0.4854,
+     "seconds": 82.5
+    },
+    "6c4d2h": {
+     "file": "out/SRP60_HJvBB/6c4d2h.ffl",
+     "bytes": 61550,
+     "iterations": 210,
+     "exploit": 0.4661,
+     "seconds": 138
+    },
+    "7c5c3c": {
+     "file": "out/SRP60_HJvBB/7c5c3c.ffl",
+     "bytes": 59316,
+     "iterations": 220,
+     "exploit": 0.4559,
+     "seconds": 43.4
+    },
+    "7c5d4c": {
+     "file": "out/SRP60_HJvBB/7c5d4c.ffl",
+     "bytes": 60204,
+     "iterations": 210,
+     "exploit": 0.4867,
+     "seconds": 86.8
+    },
+    "7c6d4h": {
+     "file": "out/SRP60_HJvBB/7c6d4h.ffl",
+     "bytes": 60080,
+     "iterations": 230,
+     "exploit": 0.4789,
+     "seconds": 147.7
+    },
+    "8c4c4d": {
+     "file": "out/SRP60_HJvBB/8c4c4d.ffl",
+     "bytes": 60024,
+     "iterations": 250,
+     "exploit": 0.4963,
+     "seconds": 100.7
+    },
+    "8c4d4h": {
+     "file": "out/SRP60_HJvBB/8c4d4h.ffl",
+     "bytes": 60416,
+     "iterations": 220,
+     "exploit": 0.4732,
+     "seconds": 89.1
+    },
+    "8c5c2d": {
+     "file": "out/SRP60_HJvBB/8c5c2d.ffl",
+     "bytes": 59202,
+     "iterations": 210,
+     "exploit": 0.4649,
+     "seconds": 83.9
+    },
+    "8c5d2h": {
+     "file": "out/SRP60_HJvBB/8c5d2h.ffl",
+     "bytes": 59982,
+     "iterations": 210,
+     "exploit": 0.4996,
+     "seconds": 130.6
+    },
+    "8c6d2c": {
+     "file": "out/SRP60_HJvBB/8c6d2c.ffl",
+     "bytes": 59652,
+     "iterations": 220,
+     "exploit": 0.4771,
+     "seconds": 89.2
+    },
+    "9c4d2d": {
+     "file": "out/SRP60_HJvBB/9c4d2d.ffl",
+     "bytes": 59394,
+     "iterations": 190,
+     "exploit": 0.4714,
+     "seconds": 75.4
+    },
+    "9c7d5d": {
+     "file": "out/SRP60_HJvBB/9c7d5d.ffl",
+     "bytes": 57702,
+     "iterations": 250,
+     "exploit": 0.4524,
+     "seconds": 100.1
+    },
+    "9c7d6h": {
+     "file": "out/SRP60_HJvBB/9c7d6h.ffl",
+     "bytes": 57802,
+     "iterations": 250,
+     "exploit": 0.4711,
+     "seconds": 153.6
+    },
+    "Ac4d2d": {
+     "file": "out/SRP60_HJvBB/Ac4d2d.ffl",
+     "bytes": 57326,
+     "iterations": 200,
+     "exploit": 0.479,
+     "seconds": 80.7
+    },
+    "Ac4d2h": {
+     "file": "out/SRP60_HJvBB/Ac4d2h.ffl",
+     "bytes": 57560,
+     "iterations": 210,
+     "exploit": 0.4932,
+     "seconds": 132.2
+    },
+    "Ac6c6d": {
+     "file": "out/SRP60_HJvBB/Ac6c6d.ffl",
+     "bytes": 57868,
+     "iterations": 230,
+     "exploit": 0.4654,
+     "seconds": 87.3
+    },
+    "Ac7d5h": {
+     "file": "out/SRP60_HJvBB/Ac7d5h.ffl",
+     "bytes": 55868,
+     "iterations": 220,
+     "exploit": 0.4626,
+     "seconds": 132.1
+    },
+    "Ac8d4d": {
+     "file": "out/SRP60_HJvBB/Ac8d4d.ffl",
+     "bytes": 55404,
+     "iterations": 200,
+     "exploit": 0.4821,
+     "seconds": 76.5
+    },
+    "Ac9c5c": {
+     "file": "out/SRP60_HJvBB/Ac9c5c.ffl",
+     "bytes": 55590,
+     "iterations": 200,
+     "exploit": 0.4693,
+     "seconds": 36.4
+    },
+    "Ac9d5c": {
+     "file": "out/SRP60_HJvBB/Ac9d5c.ffl",
+     "bytes": 55306,
+     "iterations": 180,
+     "exploit": 0.4933,
+     "seconds": 68.6
+    },
+    "AcAd8h": {
+     "file": "out/SRP60_HJvBB/AcAd8h.ffl",
+     "bytes": 52888,
+     "iterations": 190,
+     "exploit": 0.4391,
+     "seconds": 66
+    },
+    "AcJc7d": {
+     "file": "out/SRP60_HJvBB/AcJc7d.ffl",
+     "bytes": 52036,
+     "iterations": 200,
+     "exploit": 0.4481,
+     "seconds": 74.3
+    },
+    "AcQc3d": {
+     "file": "out/SRP60_HJvBB/AcQc3d.ffl",
+     "bytes": 55674,
+     "iterations": 190,
+     "exploit": 0.4915,
+     "seconds": 71.3
+    },
+    "AcQd3h": {
+     "file": "out/SRP60_HJvBB/AcQd3h.ffl",
+     "bytes": 53672,
+     "iterations": 200,
+     "exploit": 0.4985,
+     "seconds": 115.8
+    },
+    "AcQd7d": {
+     "file": "out/SRP60_HJvBB/AcQd7d.ffl",
+     "bytes": 53402,
+     "iterations": 180,
+     "exploit": 0.4458,
+     "seconds": 64.3
+    },
+    "AcQdTd": {
+     "file": "out/SRP60_HJvBB/AcQdTd.ffl",
+     "bytes": 50906,
+     "iterations": 150,
+     "exploit": 0.4766,
+     "seconds": 48.6
+    },
+    "AcTd4h": {
+     "file": "out/SRP60_HJvBB/AcTd4h.ffl",
+     "bytes": 54210,
+     "iterations": 180,
+     "exploit": 0.4679,
+     "seconds": 103.9
+    },
+    "Jc5d2c": {
+     "file": "out/SRP60_HJvBB/Jc5d2c.ffl",
+     "bytes": 57692,
+     "iterations": 170,
+     "exploit": 0.4809,
+     "seconds": 66.3
+    },
+    "Jc9d5h": {
+     "file": "out/SRP60_HJvBB/Jc9d5h.ffl",
+     "bytes": 54662,
+     "iterations": 180,
+     "exploit": 0.4936,
+     "seconds": 103.1
+    },
+    "Jc9d7h": {
+     "file": "out/SRP60_HJvBB/Jc9d7h.ffl",
+     "bytes": 54944,
+     "iterations": 170,
+     "exploit": 0.4621,
+     "seconds": 104
+    },
+    "JcJd7c": {
+     "file": "out/SRP60_HJvBB/JcJd7c.ffl",
+     "bytes": 57018,
+     "iterations": 210,
+     "exploit": 0.4894,
+     "seconds": 79.9
+    },
+    "JcJd7h": {
+     "file": "out/SRP60_HJvBB/JcJd7h.ffl",
+     "bytes": 56664,
+     "iterations": 240,
+     "exploit": 0.4883,
+     "seconds": 92
+    },
+    "JcTc8d": {
+     "file": "out/SRP60_HJvBB/JcTc8d.ffl",
+     "bytes": 54778,
+     "iterations": 160,
+     "exploit": 0.4876,
+     "seconds": 63
+    },
+    "Kc4d4h": {
+     "file": "out/SRP60_HJvBB/Kc4d4h.ffl",
+     "bytes": 58946,
+     "iterations": 210,
+     "exploit": 0.4902,
+     "seconds": 83.5
+    },
+    "Kc6d3c": {
+     "file": "out/SRP60_HJvBB/Kc6d3c.ffl",
+     "bytes": 57830,
+     "iterations": 170,
+     "exploit": 0.4462,
+     "seconds": 68
+    },
+    "Kc6d3d": {
+     "file": "out/SRP60_HJvBB/Kc6d3d.ffl",
+     "bytes": 58012,
+     "iterations": 160,
+     "exploit": 0.4733,
+     "seconds": 64.7
+    },
+    "Kc7c3d": {
+     "file": "out/SRP60_HJvBB/Kc7c3d.ffl",
+     "bytes": 57672,
+     "iterations": 160,
+     "exploit": 0.4805,
+     "seconds": 61.4
+    },
+    "Kc8d4h": {
+     "file": "out/SRP60_HJvBB/Kc8d4h.ffl",
+     "bytes": 57310,
+     "iterations": 180,
+     "exploit": 0.4854,
+     "seconds": 99.9
+    },
+    "KcJd4c": {
+     "file": "out/SRP60_HJvBB/KcJd4c.ffl",
+     "bytes": 54160,
+     "iterations": 160,
+     "exploit": 0.463,
+     "seconds": 59.6
+    },
+    "KcJd4d": {
+     "file": "out/SRP60_HJvBB/KcJd4d.ffl",
+     "bytes": 54100,
+     "iterations": 160,
+     "exploit": 0.4476,
+     "seconds": 60.4
+    },
+    "KcJd4h": {
+     "file": "out/SRP60_HJvBB/KcJd4h.ffl",
+     "bytes": 54520,
+     "iterations": 160,
+     "exploit": 0.454,
+     "seconds": 85.4
+    },
+    "KcJd7h": {
+     "file": "out/SRP60_HJvBB/KcJd7h.ffl",
+     "bytes": 53134,
+     "iterations": 160,
+     "exploit": 0.4639,
+     "seconds": 93.8
+    },
+    "KcJd9h": {
+     "file": "out/SRP60_HJvBB/KcJd9h.ffl",
+     "bytes": 54864,
+     "iterations": 160,
+     "exploit": 0.4777,
+     "seconds": 94.2
+    },
+    "KcKd9c": {
+     "file": "out/SRP60_HJvBB/KcKd9c.ffl",
+     "bytes": 54592,
+     "iterations": 220,
+     "exploit": 0.4746,
+     "seconds": 78.7
+    },
+    "Qc4d2h": {
+     "file": "out/SRP60_HJvBB/Qc4d2h.ffl",
+     "bytes": 58846,
+     "iterations": 150,
+     "exploit": 0.4908,
+     "seconds": 93.3
+    },
+    "Qc6d3h": {
+     "file": "out/SRP60_HJvBB/Qc6d3h.ffl",
+     "bytes": 57318,
+     "iterations": 180,
+     "exploit": 0.4437,
+     "seconds": 105.9
+    },
+    "Qc8c4d": {
+     "file": "out/SRP60_HJvBB/Qc8c4d.ffl",
+     "bytes": 55514,
+     "iterations": 200,
+     "exploit": 0.4543,
+     "seconds": 78.8
+    },
+    "Qc9c9d": {
+     "file": "out/SRP60_HJvBB/Qc9c9d.ffl",
+     "bytes": 55916,
+     "iterations": 210,
+     "exploit": 0.4972,
+     "seconds": 79.6
+    },
+    "Qc9d5d": {
+     "file": "out/SRP60_HJvBB/Qc9d5d.ffl",
+     "bytes": 54026,
+     "iterations": 190,
+     "exploit": 0.4515,
+     "seconds": 73.4
+    },
+    "Qc9d6c": {
+     "file": "out/SRP60_HJvBB/Qc9d6c.ffl",
+     "bytes": 54662,
+     "iterations": 180,
+     "exploit": 0.4586,
+     "seconds": 69.6
+    },
+    "Qc9d6h": {
+     "file": "out/SRP60_HJvBB/Qc9d6h.ffl",
+     "bytes": 55190,
+     "iterations": 170,
+     "exploit": 0.4881,
+     "seconds": 100.7
+    },
+    "QcJd9c": {
+     "file": "out/SRP60_HJvBB/QcJd9c.ffl",
+     "bytes": 53996,
+     "iterations": 180,
+     "exploit": 0.4986,
+     "seconds": 66.6
+    },
+    "QcQd9h": {
+     "file": "out/SRP60_HJvBB/QcQd9h.ffl",
+     "bytes": 55364,
+     "iterations": 200,
+     "exploit": 0.4505,
+     "seconds": 76.6
+    },
+    "Tc4d2h": {
+     "file": "out/SRP60_HJvBB/Tc4d2h.ffl",
+     "bytes": 57106,
+     "iterations": 140,
+     "exploit": 0.4997,
+     "seconds": 80.9
+    },
+    "Tc6c3c": {
+     "file": "out/SRP60_HJvBB/Tc6c3c.ffl",
+     "bytes": 58078,
+     "iterations": 200,
+     "exploit": 0.4492,
+     "seconds": 39.1
+    },
+    "Tc6d3h": {
+     "file": "out/SRP60_HJvBB/Tc6d3h.ffl",
+     "bytes": 58014,
+     "iterations": 150,
+     "exploit": 0.4987,
+     "seconds": 94.5
+    },
+    "Tc7c3d": {
+     "file": "out/SRP60_HJvBB/Tc7c3d.ffl",
+     "bytes": 56302,
+     "iterations": 190,
+     "exploit": 0.4684,
+     "seconds": 73.2
+    },
+    "Tc7d4d": {
+     "file": "out/SRP60_HJvBB/Tc7d4d.ffl",
+     "bytes": 56410,
+     "iterations": 190,
+     "exploit": 0.4712,
+     "seconds": 75.7
+    },
+    "Tc8c7d": {
+     "file": "out/SRP60_HJvBB/Tc8c7d.ffl",
+     "bytes": 56522,
+     "iterations": 180,
+     "exploit": 0.4848,
+     "seconds": 70.8
+    },
+    "Tc8d4c": {
+     "file": "out/SRP60_HJvBB/Tc8d4c.ffl",
+     "bytes": 55286,
+     "iterations": 190,
+     "exploit": 0.4931,
+     "seconds": 72.4
+    }
+   },
+   "tree": {
+    "flop": {
+     "bet": [
+      0.33,
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "turn": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "river": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "max_raises": 1,
+    "allin_threshold": 0.67,
+    "allin_spr": 0.5,
+    "donk": false
+   },
+   "complete": 25
+  },
+  "SRP60_COvBB": {
+   "id": "SRP60_COvBB",
+   "kind": "SRP",
+   "depth": 60,
+   "label": "CO opens, BB calls",
+   "oop": "BB",
+   "ip": "CO",
+   "pot": 5.1,
+   "stack": 57.7,
+   "spr": 11.314,
+   "oopCombos": 617.32,
+   "ipCombos": 376.2,
+   "flops": {
+    "5c4d2d": {
+     "file": "out/SRP60_COvBB/5c4d2d.ffl",
+     "bytes": 68564,
+     "iterations": 200,
+     "exploit": 0.4578,
+     "seconds": 93.4
+    },
+    "6c4d2h": {
+     "file": "out/SRP60_COvBB/6c4d2h.ffl",
+     "bytes": 68284,
+     "iterations": 220,
+     "exploit": 0.4991,
+     "seconds": 156.1
+    },
+    "7c5c3c": {
+     "file": "out/SRP60_COvBB/7c5c3c.ffl",
+     "bytes": 66378,
+     "iterations": 220,
+     "exploit": 0.4709,
+     "seconds": 48
+    },
+    "7c5d4c": {
+     "file": "out/SRP60_COvBB/7c5d4c.ffl",
+     "bytes": 66318,
+     "iterations": 220,
+     "exploit": 0.4704,
+     "seconds": 97.9
+    },
+    "7c6d4h": {
+     "file": "out/SRP60_COvBB/7c6d4h.ffl",
+     "bytes": 66028,
+     "iterations": 220,
+     "exploit": 0.4893,
+     "seconds": 155
+    },
+    "8c4c4d": {
+     "file": "out/SRP60_COvBB/8c4c4d.ffl",
+     "bytes": 66702,
+     "iterations": 230,
+     "exploit": 0.455,
+     "seconds": 103
+    },
+    "8c4d4h": {
+     "file": "out/SRP60_COvBB/8c4d4h.ffl",
+     "bytes": 66880,
+     "iterations": 230,
+     "exploit": 0.4605,
+     "seconds": 103.7
+    },
+    "8c5c2d": {
+     "file": "out/SRP60_COvBB/8c5c2d.ffl",
+     "bytes": 65666,
+     "iterations": 230,
+     "exploit": 0.4842,
+     "seconds": 104.4
+    },
+    "8c5d2h": {
+     "file": "out/SRP60_COvBB/8c5d2h.ffl",
+     "bytes": 66544,
+     "iterations": 260,
+     "exploit": 0.4806,
+     "seconds": 181
+    },
+    "8c6d2c": {
+     "file": "out/SRP60_COvBB/8c6d2c.ffl",
+     "bytes": 66020,
+     "iterations": 230,
+     "exploit": 0.4905,
+     "seconds": 103.3
+    },
+    "9c4d2d": {
+     "file": "out/SRP60_COvBB/9c4d2d.ffl",
+     "bytes": 66466,
+     "iterations": 180,
+     "exploit": 0.4761,
+     "seconds": 79.1
+    },
+    "9c7d5d": {
+     "file": "out/SRP60_COvBB/9c7d5d.ffl",
+     "bytes": 63984,
+     "iterations": 210,
+     "exploit": 0.4532,
+     "seconds": 92.7
+    },
+    "9c7d6h": {
+     "file": "out/SRP60_COvBB/9c7d6h.ffl",
+     "bytes": 64404,
+     "iterations": 200,
+     "exploit": 0.4624,
+     "seconds": 141.1
+    },
+    "Ac4d2d": {
+     "file": "out/SRP60_COvBB/Ac4d2d.ffl",
+     "bytes": 64408,
+     "iterations": 200,
+     "exploit": 0.4925,
+     "seconds": 87.1
+    },
+    "Ac4d2h": {
+     "file": "out/SRP60_COvBB/Ac4d2h.ffl",
+     "bytes": 64740,
+     "iterations": 190,
+     "exploit": 0.4939,
+     "seconds": 131.1
+    },
+    "Ac6c6d": {
+     "file": "out/SRP60_COvBB/Ac6c6d.ffl",
+     "bytes": 63740,
+     "iterations": 240,
+     "exploit": 0.4958,
+     "seconds": 100.5
+    },
+    "Ac7d5h": {
+     "file": "out/SRP60_COvBB/Ac7d5h.ffl",
+     "bytes": 62860,
+     "iterations": 200,
+     "exploit": 0.4505,
+     "seconds": 136.4
+    },
+    "Ac8d4d": {
+     "file": "out/SRP60_COvBB/Ac8d4d.ffl",
+     "bytes": 61850,
+     "iterations": 190,
+     "exploit": 0.4526,
+     "seconds": 80.7
+    },
+    "Ac9c5c": {
+     "file": "out/SRP60_COvBB/Ac9c5c.ffl",
+     "bytes": 61466,
+     "iterations": 210,
+     "exploit": 0.4709,
+     "seconds": 43.2
+    },
+    "Ac9d5c": {
+     "file": "out/SRP60_COvBB/Ac9d5c.ffl",
+     "bytes": 61476,
+     "iterations": 180,
+     "exploit": 0.47,
+     "seconds": 75
+    },
+    "AcAd8h": {
+     "file": "out/SRP60_COvBB/AcAd8h.ffl",
+     "bytes": 60148,
+     "iterations": 280,
+     "exploit": 0.481,
+     "seconds": 112.6
+    },
+    "AcJc7d": {
+     "file": "out/SRP60_COvBB/AcJc7d.ffl",
+     "bytes": 59500,
+     "iterations": 170,
+     "exploit": 0.4859,
+     "seconds": 68.3
+    },
+    "AcQc3d": {
+     "file": "out/SRP60_COvBB/AcQc3d.ffl",
+     "bytes": 61610,
+     "iterations": 170,
+     "exploit": 0.4472,
+     "seconds": 71.2
+    },
+    "AcQd3h": {
+     "file": "out/SRP60_COvBB/AcQd3h.ffl",
+     "bytes": 62034,
+     "iterations": 170,
+     "exploit": 0.4881,
+     "seconds": 112.5
+    },
+    "AcQd7d": {
+     "file": "out/SRP60_COvBB/AcQd7d.ffl",
+     "bytes": 60536,
+     "iterations": 180,
+     "exploit": 0.4715,
+     "seconds": 72.7
+    },
+    "AcQdTd": {
+     "file": "out/SRP60_COvBB/AcQdTd.ffl",
+     "bytes": 55238,
+     "iterations": 200,
+     "exploit": 0.4649,
+     "seconds": 71.4
+    },
+    "AcTd4h": {
+     "file": "out/SRP60_COvBB/AcTd4h.ffl",
+     "bytes": 61274,
+     "iterations": 180,
+     "exploit": 0.4679,
+     "seconds": 117.5
+    },
+    "Jc5d2c": {
+     "file": "out/SRP60_COvBB/Jc5d2c.ffl",
+     "bytes": 65670,
+     "iterations": 150,
+     "exploit": 0.4902,
+     "seconds": 64.8
+    },
+    "Jc9d5h": {
+     "file": "out/SRP60_COvBB/Jc9d5h.ffl",
+     "bytes": 60980,
+     "iterations": 190,
+     "exploit": 0.4498,
+     "seconds": 132.5
+    },
+    "Jc9d7h": {
+     "file": "out/SRP60_COvBB/Jc9d7h.ffl",
+     "bytes": 62384,
+     "iterations": 180,
+     "exploit": 0.4714,
+     "seconds": 125.2
+    },
+    "JcJd7c": {
+     "file": "out/SRP60_COvBB/JcJd7c.ffl",
+     "bytes": 63726,
+     "iterations": 190,
+     "exploit": 0.4839,
+     "seconds": 80.9
+    },
+    "JcJd7h": {
+     "file": "out/SRP60_COvBB/JcJd7h.ffl",
+     "bytes": 64436,
+     "iterations": 220,
+     "exploit": 0.4567,
+     "seconds": 97.5
+    },
+    "JcTc8d": {
+     "file": "out/SRP60_COvBB/JcTc8d.ffl",
+     "bytes": 62306,
+     "iterations": 170,
+     "exploit": 0.4637,
+     "seconds": 72.6
+    },
+    "Kc4d4h": {
+     "file": "out/SRP60_COvBB/Kc4d4h.ffl",
+     "bytes": 66298,
+     "iterations": 220,
+     "exploit": 0.4815,
+     "seconds": 99.1
+    },
+    "Kc6d3c": {
+     "file": "out/SRP60_COvBB/Kc6d3c.ffl",
+     "bytes": 64622,
+     "iterations": 170,
+     "exploit": 0.4457,
+     "seconds": 74.6
+    },
+    "Kc6d3d": {
+     "file": "out/SRP60_COvBB/Kc6d3d.ffl",
+     "bytes": 64972,
+     "iterations": 160,
+     "exploit": 0.4975,
+     "seconds": 70.3
+    },
+    "Kc7c3d": {
+     "file": "out/SRP60_COvBB/Kc7c3d.ffl",
+     "bytes": 64296,
+     "iterations": 170,
+     "exploit": 0.4846,
+     "seconds": 73
+    },
+    "KcJd4c": {
+     "file": "out/SRP60_COvBB/KcJd4c.ffl",
+     "bytes": 62268,
+     "iterations": 160,
+     "exploit": 0.4499,
+     "seconds": 69.5
+    },
+    "KcJd4d": {
+     "file": "out/SRP60_COvBB/KcJd4d.ffl",
+     "bytes": 62026,
+     "iterations": 160,
+     "exploit": 0.4683,
+     "seconds": 67
+    },
+    "KcJd4h": {
+     "file": "out/SRP60_COvBB/KcJd4h.ffl",
+     "bytes": 63464,
+     "iterations": 150,
+     "exploit": 0.4369,
+     "seconds": 93
+    },
+    "KcJd7h": {
+     "file": "out/SRP60_COvBB/KcJd7h.ffl",
+     "bytes": 61782,
+     "iterations": 160,
+     "exploit": 0.4711,
+     "seconds": 98.3
+    },
+    "KcJd9h": {
+     "file": "out/SRP60_COvBB/KcJd9h.ffl",
+     "bytes": 61414,
+     "iterations": 160,
+     "exploit": 0.4529,
+     "seconds": 107.5
+    },
+    "KcKd9c": {
+     "file": "out/SRP60_COvBB/KcKd9c.ffl",
+     "bytes": 59466,
+     "iterations": 220,
+     "exploit": 0.4696,
+     "seconds": 90.5
+    },
+    "Qc4d2h": {
+     "file": "out/SRP60_COvBB/Qc4d2h.ffl",
+     "bytes": 66270,
+     "iterations": 170,
+     "exploit": 0.4505,
+     "seconds": 113.2
+    },
+    "Qc6d3h": {
+     "file": "out/SRP60_COvBB/Qc6d3h.ffl",
+     "bytes": 66092,
+     "iterations": 150,
+     "exploit": 0.4837,
+     "seconds": 100.9
+    },
+    "Qc8c4d": {
+     "file": "out/SRP60_COvBB/Qc8c4d.ffl",
+     "bytes": 63254,
+     "iterations": 190,
+     "exploit": 0.4677,
+     "seconds": 82.3
+    },
+    "Qc9c9d": {
+     "file": "out/SRP60_COvBB/Qc9c9d.ffl",
+     "bytes": 62782,
+     "iterations": 230,
+     "exploit": 0.4788,
+     "seconds": 96.9
+    },
+    "Qc9d5d": {
+     "file": "out/SRP60_COvBB/Qc9d5d.ffl",
+     "bytes": 62810,
+     "iterations": 170,
+     "exploit": 0.4526,
+     "seconds": 71.7
+    },
+    "Qc9d6c": {
+     "file": "out/SRP60_COvBB/Qc9d6c.ffl",
+     "bytes": 62198,
+     "iterations": 160,
+     "exploit": 0.4845,
+     "seconds": 68.1
+    },
+    "Qc9d6h": {
+     "file": "out/SRP60_COvBB/Qc9d6h.ffl",
+     "bytes": 62082,
+     "iterations": 170,
+     "exploit": 0.4934,
+     "seconds": 115.3
+    },
+    "QcJd9c": {
+     "file": "out/SRP60_COvBB/QcJd9c.ffl",
+     "bytes": 61576,
+     "iterations": 200,
+     "exploit": 0.4656,
+     "seconds": 83.7
+    },
+    "QcQd9h": {
+     "file": "out/SRP60_COvBB/QcQd9h.ffl",
+     "bytes": 63240,
+     "iterations": 190,
+     "exploit": 0.476,
+     "seconds": 81.7
+    },
+    "Tc4d2h": {
+     "file": "out/SRP60_COvBB/Tc4d2h.ffl",
+     "bytes": 64326,
+     "iterations": 140,
+     "exploit": 0.4354,
+     "seconds": 95.5
+    },
+    "Tc6c3c": {
+     "file": "out/SRP60_COvBB/Tc6c3c.ffl",
+     "bytes": 65388,
+     "iterations": 230,
+     "exploit": 0.4604,
+     "seconds": 51
+    },
+    "Tc6d3h": {
+     "file": "out/SRP60_COvBB/Tc6d3h.ffl",
+     "bytes": 65002,
+     "iterations": 160,
+     "exploit": 0.4692,
+     "seconds": 109.9
+    },
+    "Tc7c3d": {
+     "file": "out/SRP60_COvBB/Tc7c3d.ffl",
+     "bytes": 63952,
+     "iterations": 180,
+     "exploit": 0.4909,
+     "seconds": 78
+    },
+    "Tc7d4d": {
+     "file": "out/SRP60_COvBB/Tc7d4d.ffl",
+     "bytes": 63204,
+     "iterations": 190,
+     "exploit": 0.4687,
+     "seconds": 82.7
+    },
+    "Tc8c7d": {
+     "file": "out/SRP60_COvBB/Tc8c7d.ffl",
+     "bytes": 63422,
+     "iterations": 180,
+     "exploit": 0.452,
+     "seconds": 77.6
+    },
+    "Tc8d4c": {
+     "file": "out/SRP60_COvBB/Tc8d4c.ffl",
+     "bytes": 62524,
+     "iterations": 180,
+     "exploit": 0.4769,
+     "seconds": 75.3
+    }
+   },
+   "tree": {
+    "flop": {
+     "bet": [
+      0.33,
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "turn": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "river": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "max_raises": 1,
+    "allin_threshold": 0.67,
+    "allin_spr": 0.5,
+    "donk": false
+   },
+   "complete": 25
+  },
+  "SRP60_BTNvBB": {
+   "id": "SRP60_BTNvBB",
+   "kind": "SRP",
+   "depth": 60,
+   "label": "BTN opens, BB calls",
+   "oop": "BB",
+   "ip": "BTN",
+   "pot": 5.1,
+   "stack": 57.7,
+   "spr": 11.314,
+   "oopCombos": 729.68,
+   "ipCombos": 565.4,
+   "flops": {
+    "5c4d2d": {
+     "file": "out/SRP60_BTNvBB/5c4d2d.ffl",
+     "bytes": 84178,
+     "iterations": 200,
+     "exploit": 0.4654,
+     "seconds": 113.5
+    },
+    "6c4d2h": {
+     "file": "out/SRP60_BTNvBB/6c4d2h.ffl",
+     "bytes": 84024,
+     "iterations": 220,
+     "exploit": 0.4831,
+     "seconds": 202.8
+    },
+    "7c5c3c": {
+     "file": "out/SRP60_BTNvBB/7c5c3c.ffl",
+     "bytes": 81690,
+     "iterations": 200,
+     "exploit": 0.4962,
+     "seconds": 53.1
+    },
+    "7c5d4c": {
+     "file": "out/SRP60_BTNvBB/7c5d4c.ffl",
+     "bytes": 82241,
+     "iterations": 200,
+     "exploit": 0.4863,
+     "seconds": 111.7
+    },
+    "7c6d4h": {
+     "file": "out/SRP60_BTNvBB/7c6d4h.ffl",
+     "bytes": 81602,
+     "iterations": 220,
+     "exploit": 0.4781,
+     "seconds": 197.8
+    },
+    "8c4c4d": {
+     "file": "out/SRP60_BTNvBB/8c4c4d.ffl",
+     "bytes": 82986,
+     "iterations": 240,
+     "exploit": 0.4724,
+     "seconds": 136.2
+    },
+    "8c4d4h": {
+     "file": "out/SRP60_BTNvBB/8c4d4h.ffl",
+     "bytes": 83080,
+     "iterations": 250,
+     "exploit": 0.4927,
+     "seconds": 149.2
+    },
+    "8c5c2d": {
+     "file": "out/SRP60_BTNvBB/8c5c2d.ffl",
+     "bytes": 82716,
+     "iterations": 200,
+     "exploit": 0.4816,
+     "seconds": 112.1
+    },
+    "8c5d2h": {
+     "file": "out/SRP60_BTNvBB/8c5d2h.ffl",
+     "bytes": 82946,
+     "iterations": 200,
+     "exploit": 0.4835,
+     "seconds": 177.7
+    },
+    "8c6d2c": {
+     "file": "out/SRP60_BTNvBB/8c6d2c.ffl",
+     "bytes": 82230,
+     "iterations": 210,
+     "exploit": 0.4623,
+     "seconds": 119.3
+    },
+    "9c4d2d": {
+     "file": "out/SRP60_BTNvBB/9c4d2d.ffl",
+     "bytes": 83018,
+     "iterations": 160,
+     "exploit": 0.4907,
+     "seconds": 87.7
+    },
+    "9c7d5d": {
+     "file": "out/SRP60_BTNvBB/9c7d5d.ffl",
+     "bytes": 79838,
+     "iterations": 210,
+     "exploit": 0.4676,
+     "seconds": 116.9
+    },
+    "9c7d6h": {
+     "file": "out/SRP60_BTNvBB/9c7d6h.ffl",
+     "bytes": 79968,
+     "iterations": 200,
+     "exploit": 0.4744,
+     "seconds": 173
+    },
+    "Ac4d2d": {
+     "file": "out/SRP60_BTNvBB/Ac4d2d.ffl",
+     "bytes": 80434,
+     "iterations": 160,
+     "exploit": 0.4867,
+     "seconds": 88.3
+    },
+    "Ac4d2h": {
+     "file": "out/SRP60_BTNvBB/Ac4d2h.ffl",
+     "bytes": 80514,
+     "iterations": 160,
+     "exploit": 0.4391,
+     "seconds": 141.2
+    },
+    "Ac6c6d": {
+     "file": "out/SRP60_BTNvBB/Ac6c6d.ffl",
+     "bytes": 79666,
+     "iterations": 250,
+     "exploit": 0.4634,
+     "seconds": 129.7
+    },
+    "Ac7d5h": {
+     "file": "out/SRP60_BTNvBB/Ac7d5h.ffl",
+     "bytes": 78114,
+     "iterations": 180,
+     "exploit": 0.4684,
+     "seconds": 160.4
+    },
+    "Ac8d4d": {
+     "file": "out/SRP60_BTNvBB/Ac8d4d.ffl",
+     "bytes": 76698,
+     "iterations": 180,
+     "exploit": 0.4454,
+     "seconds": 96.5
+    },
+    "Ac9c5c": {
+     "file": "out/SRP60_BTNvBB/Ac9c5c.ffl",
+     "bytes": 78546,
+     "iterations": 230,
+     "exploit": 0.4788,
+     "seconds": 59.8
+    },
+    "Ac9d5c": {
+     "file": "out/SRP60_BTNvBB/Ac9d5c.ffl",
+     "bytes": 75630,
+     "iterations": 170,
+     "exploit": 0.4941,
+     "seconds": 89.8
+    },
+    "AcAd8h": {
+     "file": "out/SRP60_BTNvBB/AcAd8h.ffl",
+     "bytes": 75232,
+     "iterations": 200,
+     "exploit": 0.4706,
+     "seconds": 107.5
+    },
+    "AcJc7d": {
+     "file": "out/SRP60_BTNvBB/AcJc7d.ffl",
+     "bytes": 75448,
+     "iterations": 170,
+     "exploit": 0.4729,
+     "seconds": 88.9
+    },
+    "AcQc3d": {
+     "file": "out/SRP60_BTNvBB/AcQc3d.ffl",
+     "bytes": 77016,
+     "iterations": 160,
+     "exploit": 0.4601,
+     "seconds": 85.3
+    },
+    "AcQd3h": {
+     "file": "out/SRP60_BTNvBB/AcQd3h.ffl",
+     "bytes": 76764,
+     "iterations": 150,
+     "exploit": 0.4855,
+     "seconds": 125.3
+    },
+    "AcQd7d": {
+     "file": "out/SRP60_BTNvBB/AcQd7d.ffl",
+     "bytes": 74380,
+     "iterations": 180,
+     "exploit": 0.4609,
+     "seconds": 93.3
+    },
+    "AcQdTd": {
+     "file": "out/SRP60_BTNvBB/AcQdTd.ffl",
+     "bytes": 72228,
+     "iterations": 160,
+     "exploit": 0.4389,
+     "seconds": 76.3
+    },
+    "AcTd4h": {
+     "file": "out/SRP60_BTNvBB/AcTd4h.ffl",
+     "bytes": 79044,
+     "iterations": 160,
+     "exploit": 0.4662,
+     "seconds": 135.2
+    },
+    "Jc5d2c": {
+     "file": "out/SRP60_BTNvBB/Jc5d2c.ffl",
+     "bytes": 81800,
+     "iterations": 240,
+     "exploit": 0.4847,
+     "seconds": 132.3
+    },
+    "Jc9d5h": {
+     "file": "out/SRP60_BTNvBB/Jc9d5h.ffl",
+     "bytes": 80090,
+     "iterations": 160,
+     "exploit": 0.4984,
+     "seconds": 151
+    },
+    "Jc9d7h": {
+     "file": "out/SRP60_BTNvBB/Jc9d7h.ffl",
+     "bytes": 78482,
+     "iterations": 190,
+     "exploit": 0.4926,
+     "seconds": 166.3
+    },
+    "JcJd7c": {
+     "file": "out/SRP60_BTNvBB/JcJd7c.ffl",
+     "bytes": 79482,
+     "iterations": 200,
+     "exploit": 0.4832,
+     "seconds": 111
+    },
+    "JcJd7h": {
+     "file": "out/SRP60_BTNvBB/JcJd7h.ffl",
+     "bytes": 80598,
+     "iterations": 230,
+     "exploit": 0.4752,
+     "seconds": 126.3
+    },
+    "JcTc8d": {
+     "file": "out/SRP60_BTNvBB/JcTc8d.ffl",
+     "bytes": 79068,
+     "iterations": 170,
+     "exploit": 0.49,
+     "seconds": 91.9
+    },
+    "Kc4d4h": {
+     "file": "out/SRP60_BTNvBB/Kc4d4h.ffl",
+     "bytes": 82390,
+     "iterations": 280,
+     "exploit": 0.493,
+     "seconds": 154.2
+    },
+    "Kc6d3c": {
+     "file": "out/SRP60_BTNvBB/Kc6d3c.ffl",
+     "bytes": 81020,
+     "iterations": 180,
+     "exploit": 0.4935,
+     "seconds": 100.6
+    },
+    "Kc6d3d": {
+     "file": "out/SRP60_BTNvBB/Kc6d3d.ffl",
+     "bytes": 81076,
+     "iterations": 190,
+     "exploit": 0.4504,
+     "seconds": 107.5
+    },
+    "Kc7c3d": {
+     "file": "out/SRP60_BTNvBB/Kc7c3d.ffl",
+     "bytes": 80302,
+     "iterations": 190,
+     "exploit": 0.4858,
+     "seconds": 107.5
+    },
+    "KcJd4c": {
+     "file": "out/SRP60_BTNvBB/KcJd4c.ffl",
+     "bytes": 79876,
+     "iterations": 160,
+     "exploit": 0.458,
+     "seconds": 86.1
+    },
+    "KcJd4d": {
+     "file": "out/SRP60_BTNvBB/KcJd4d.ffl",
+     "bytes": 80226,
+     "iterations": 160,
+     "exploit": 0.4949,
+     "seconds": 86.6
+    },
+    "KcJd4h": {
+     "file": "out/SRP60_BTNvBB/KcJd4h.ffl",
+     "bytes": 80558,
+     "iterations": 160,
+     "exploit": 0.4875,
+     "seconds": 139.6
+    },
+    "KcJd7h": {
+     "file": "out/SRP60_BTNvBB/KcJd7h.ffl",
+     "bytes": 78762,
+     "iterations": 170,
+     "exploit": 0.4917,
+     "seconds": 142.7
+    },
+    "KcJd9h": {
+     "file": "out/SRP60_BTNvBB/KcJd9h.ffl",
+     "bytes": 78512,
+     "iterations": 160,
+     "exploit": 0.4739,
+     "seconds": 133.8
+    },
+    "KcKd9c": {
+     "file": "out/SRP60_BTNvBB/KcKd9c.ffl",
+     "bytes": 77420,
+     "iterations": 230,
+     "exploit": 0.4982,
+     "seconds": 122.9
+    },
+    "Qc4d2h": {
+     "file": "out/SRP60_BTNvBB/Qc4d2h.ffl",
+     "bytes": 83544,
+     "iterations": 170,
+     "exploit": 0.4782,
+     "seconds": 147.4
+    },
+    "Qc6d3h": {
+     "file": "out/SRP60_BTNvBB/Qc6d3h.ffl",
+     "bytes": 81808,
+     "iterations": 180,
+     "exploit": 0.4826,
+     "seconds": 159.8
+    },
+    "Qc8c4d": {
+     "file": "out/SRP60_BTNvBB/Qc8c4d.ffl",
+     "bytes": 80180,
+     "iterations": 170,
+     "exploit": 0.4865,
+     "seconds": 92.6
+    },
+    "Qc9c9d": {
+     "file": "out/SRP60_BTNvBB/Qc9c9d.ffl",
+     "bytes": 79278,
+     "iterations": 210,
+     "exploit": 0.4983,
+     "seconds": 111.1
+    },
+    "Qc9d5d": {
+     "file": "out/SRP60_BTNvBB/Qc9d5d.ffl",
+     "bytes": 78872,
+     "iterations": 170,
+     "exploit": 0.4527,
+     "seconds": 90.3
+    },
+    "Qc9d6c": {
+     "file": "out/SRP60_BTNvBB/Qc9d6c.ffl",
+     "bytes": 77858,
+     "iterations": 170,
+     "exploit": 0.4588,
+     "seconds": 92.3
+    },
+    "Qc9d6h": {
+     "file": "out/SRP60_BTNvBB/Qc9d6h.ffl",
+     "bytes": 78246,
+     "iterations": 170,
+     "exploit": 0.4821,
+     "seconds": 142.9
+    },
+    "QcJd9c": {
+     "file": "out/SRP60_BTNvBB/QcJd9c.ffl",
+     "bytes": 78906,
+     "iterations": 180,
+     "exploit": 0.4555,
+     "seconds": 95.6
+    },
+    "QcQd9h": {
+     "file": "out/SRP60_BTNvBB/QcQd9h.ffl",
+     "bytes": 78936,
+     "iterations": 210,
+     "exploit": 0.4464,
+     "seconds": 113.4
+    },
+    "Tc4d2h": {
+     "file": "out/SRP60_BTNvBB/Tc4d2h.ffl",
+     "bytes": 84056,
+     "iterations": 170,
+     "exploit": 0.4991,
+     "seconds": 149.9
+    },
+    "Tc6c3c": {
+     "file": "out/SRP60_BTNvBB/Tc6c3c.ffl",
+     "bytes": 81716,
+     "iterations": 200,
+     "exploit": 0.4995,
+     "seconds": 53
+    },
+    "Tc6d3h": {
+     "file": "out/SRP60_BTNvBB/Tc6d3h.ffl",
+     "bytes": 81924,
+     "iterations": 190,
+     "exploit": 0.4712,
+     "seconds": 197.2
+    },
+    "Tc7c3d": {
+     "file": "out/SRP60_BTNvBB/Tc7c3d.ffl",
+     "bytes": 81540,
+     "iterations": 180,
+     "exploit": 0.4985,
+     "seconds": 102.1
+    },
+    "Tc7d4d": {
+     "file": "out/SRP60_BTNvBB/Tc7d4d.ffl",
+     "bytes": 81022,
+     "iterations": 210,
+     "exploit": 0.4988,
+     "seconds": 115.4
+    },
+    "Tc8c7d": {
+     "file": "out/SRP60_BTNvBB/Tc8c7d.ffl",
+     "bytes": 78882,
+     "iterations": 180,
+     "exploit": 0.4674,
+     "seconds": 99.2
+    },
+    "Tc8d4c": {
+     "file": "out/SRP60_BTNvBB/Tc8d4c.ffl",
+     "bytes": 80790,
+     "iterations": 170,
+     "exploit": 0.4763,
+     "seconds": 94.2
+    }
+   },
+   "tree": {
+    "flop": {
+     "bet": [
+      0.33,
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "turn": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "river": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "max_raises": 1,
+    "allin_threshold": 0.67,
+    "allin_spr": 0.5,
+    "donk": false
+   },
+   "complete": 25
+  },
+  "SRP60_SBvBB": {
+   "id": "SRP60_SBvBB",
+   "kind": "SRP",
+   "depth": 60,
+   "label": "SB opens, BB calls",
+   "oop": "SB",
+   "ip": "BB",
+   "pot": 6,
+   "stack": 57,
+   "spr": 9.5,
+   "oopCombos": 164.8,
+   "ipCombos": 681.16,
+   "flops": {
+    "5c4d2d": {
+     "file": "out/SRP60_SBvBB/5c4d2d.ffl",
+     "bytes": 50838,
+     "iterations": 210,
+     "exploit": 0.4607,
+     "seconds": 64.1
+    },
+    "6c4d2h": {
+     "file": "out/SRP60_SBvBB/6c4d2h.ffl",
+     "bytes": 50448,
+     "iterations": 200,
+     "exploit": 0.4509,
+     "seconds": 95.3
+    },
+    "7c5c3c": {
+     "file": "out/SRP60_SBvBB/7c5c3c.ffl",
+     "bytes": 50244,
+     "iterations": 180,
+     "exploit": 0.4767,
+     "seconds": 26.8
+    },
+    "7c5d4c": {
+     "file": "out/SRP60_SBvBB/7c5d4c.ffl",
+     "bytes": 49678,
+     "iterations": 180,
+     "exploit": 0.4632,
+     "seconds": 56.6
+    },
+    "7c6d4h": {
+     "file": "out/SRP60_SBvBB/7c6d4h.ffl",
+     "bytes": 49454,
+     "iterations": 170,
+     "exploit": 0.4854,
+     "seconds": 78.5
+    },
+    "8c4c4d": {
+     "file": "out/SRP60_SBvBB/8c4c4d.ffl",
+     "bytes": 49002,
+     "iterations": 140,
+     "exploit": 0.4237,
+     "seconds": 41.7
+    },
+    "8c4d4h": {
+     "file": "out/SRP60_SBvBB/8c4d4h.ffl",
+     "bytes": 48329,
+     "iterations": 130,
+     "exploit": 0.484,
+     "seconds": 38.3
+    },
+    "8c5c2d": {
+     "file": "out/SRP60_SBvBB/8c5c2d.ffl",
+     "bytes": 49621,
+     "iterations": 180,
+     "exploit": 0.4891,
+     "seconds": 53.6
+    },
+    "8c5d2h": {
+     "file": "out/SRP60_SBvBB/8c5d2h.ffl",
+     "bytes": 49633,
+     "iterations": 220,
+     "exploit": 0.4581,
+     "seconds": 107.1
+    },
+    "8c6d2c": {
+     "file": "out/SRP60_SBvBB/8c6d2c.ffl",
+     "bytes": 49617,
+     "iterations": 200,
+     "exploit": 0.4902,
+     "seconds": 61.2
+    },
+    "9c4d2d": {
+     "file": "out/SRP60_SBvBB/9c4d2d.ffl",
+     "bytes": 49851,
+     "iterations": 170,
+     "exploit": 0.4745,
+     "seconds": 51.8
+    },
+    "9c7d5d": {
+     "file": "out/SRP60_SBvBB/9c7d5d.ffl",
+     "bytes": 48754,
+     "iterations": 150,
+     "exploit": 0.4569,
+     "seconds": 43.4
+    },
+    "9c7d6h": {
+     "file": "out/SRP60_SBvBB/9c7d6h.ffl",
+     "bytes": 48396,
+     "iterations": 190,
+     "exploit": 0.4869,
+     "seconds": 87.1
+    },
+    "Ac4d2d": {
+     "file": "out/SRP60_SBvBB/Ac4d2d.ffl",
+     "bytes": 48700,
+     "iterations": 180,
+     "exploit": 0.4498,
+     "seconds": 52.9
+    },
+    "Ac4d2h": {
+     "file": "out/SRP60_SBvBB/Ac4d2h.ffl",
+     "bytes": 48159,
+     "iterations": 180,
+     "exploit": 0.4991,
+     "seconds": 82.8
+    },
+    "Ac6c6d": {
+     "file": "out/SRP60_SBvBB/Ac6c6d.ffl",
+     "bytes": 47202,
+     "iterations": 310,
+     "exploit": 0.4726,
+     "seconds": 86.7
+    },
+    "Ac7d5h": {
+     "file": "out/SRP60_SBvBB/Ac7d5h.ffl",
+     "bytes": 47142,
+     "iterations": 170,
+     "exploit": 0.4585,
+     "seconds": 77.8
+    },
+    "Ac8d4d": {
+     "file": "out/SRP60_SBvBB/Ac8d4d.ffl",
+     "bytes": 47238,
+     "iterations": 140,
+     "exploit": 0.4935,
+     "seconds": 40.3
+    },
+    "Ac9c5c": {
+     "file": "out/SRP60_SBvBB/Ac9c5c.ffl",
+     "bytes": 47078,
+     "iterations": 220,
+     "exploit": 0.4652,
+     "seconds": 32.2
+    },
+    "Ac9d5c": {
+     "file": "out/SRP60_SBvBB/Ac9d5c.ffl",
+     "bytes": 46793,
+     "iterations": 150,
+     "exploit": 0.4507,
+     "seconds": 42.6
+    },
+    "AcAd8h": {
+     "file": "out/SRP60_SBvBB/AcAd8h.ffl",
+     "bytes": 44664,
+     "iterations": 150,
+     "exploit": 0.459,
+     "seconds": 40.5
+    },
+    "AcJc7d": {
+     "file": "out/SRP60_SBvBB/AcJc7d.ffl",
+     "bytes": 46502,
+     "iterations": 150,
+     "exploit": 0.444,
+     "seconds": 43.9
+    },
+    "AcQc3d": {
+     "file": "out/SRP60_SBvBB/AcQc3d.ffl",
+     "bytes": 46944,
+     "iterations": 180,
+     "exploit": 0.4835,
+     "seconds": 51.5
+    },
+    "AcQd3h": {
+     "file": "out/SRP60_SBvBB/AcQd3h.ffl",
+     "bytes": 46977,
+     "iterations": 170,
+     "exploit": 0.4866,
+     "seconds": 75.6
+    },
+    "AcQd7d": {
+     "file": "out/SRP60_SBvBB/AcQd7d.ffl",
+     "bytes": 45813,
+     "iterations": 140,
+     "exploit": 0.469,
+     "seconds": 41.3
+    },
+    "AcQdTd": {
+     "file": "out/SRP60_SBvBB/AcQdTd.ffl",
+     "bytes": 45568,
+     "iterations": 110,
+     "exploit": 0.4825,
+     "seconds": 30.3
+    },
+    "AcTd4h": {
+     "file": "out/SRP60_SBvBB/AcTd4h.ffl",
+     "bytes": 47379,
+     "iterations": 150,
+     "exploit": 0.4583,
+     "seconds": 68.6
+    },
+    "Jc5d2c": {
+     "file": "out/SRP60_SBvBB/Jc5d2c.ffl",
+     "bytes": 49577,
+     "iterations": 150,
+     "exploit": 0.4575,
+     "seconds": 44.7
+    },
+    "Jc9d5h": {
+     "file": "out/SRP60_SBvBB/Jc9d5h.ffl",
+     "bytes": 48186,
+     "iterations": 220,
+     "exploit": 0.459,
+     "seconds": 101.3
+    },
+    "Jc9d7h": {
+     "file": "out/SRP60_SBvBB/Jc9d7h.ffl",
+     "bytes": 48103,
+     "iterations": 180,
+     "exploit": 0.4856,
+     "seconds": 83
+    },
+    "JcJd7c": {
+     "file": "out/SRP60_SBvBB/JcJd7c.ffl",
+     "bytes": 48332,
+     "iterations": 220,
+     "exploit": 0.4728,
+     "seconds": 63.2
+    },
+    "JcJd7h": {
+     "file": "out/SRP60_SBvBB/JcJd7h.ffl",
+     "bytes": 48212,
+     "iterations": 180,
+     "exploit": 0.4798,
+     "seconds": 53.1
+    },
+    "JcTc8d": {
+     "file": "out/SRP60_SBvBB/JcTc8d.ffl",
+     "bytes": 47940,
+     "iterations": 140,
+     "exploit": 0.4773,
+     "seconds": 41.1
+    },
+    "Kc4d4h": {
+     "file": "out/SRP60_SBvBB/Kc4d4h.ffl",
+     "bytes": 48258,
+     "iterations": 130,
+     "exploit": 0.4361,
+     "seconds": 38.7
+    },
+    "Kc6d3c": {
+     "file": "out/SRP60_SBvBB/Kc6d3c.ffl",
+     "bytes": 48437,
+     "iterations": 150,
+     "exploit": 0.4908,
+     "seconds": 44.8
+    },
+    "Kc6d3d": {
+     "file": "out/SRP60_SBvBB/Kc6d3d.ffl",
+     "bytes": 48412,
+     "iterations": 140,
+     "exploit": 0.495,
+     "seconds": 41.3
+    },
+    "Kc7c3d": {
+     "file": "out/SRP60_SBvBB/Kc7c3d.ffl",
+     "bytes": 48253,
+     "iterations": 150,
+     "exploit": 0.4662,
+     "seconds": 43.9
+    },
+    "KcJd4c": {
+     "file": "out/SRP60_SBvBB/KcJd4c.ffl",
+     "bytes": 47511,
+     "iterations": 140,
+     "exploit": 0.4901,
+     "seconds": 40.6
+    },
+    "KcJd4d": {
+     "file": "out/SRP60_SBvBB/KcJd4d.ffl",
+     "bytes": 47689,
+     "iterations": 140,
+     "exploit": 0.4541,
+     "seconds": 41.9
+    },
+    "KcJd4h": {
+     "file": "out/SRP60_SBvBB/KcJd4h.ffl",
+     "bytes": 46950,
+     "iterations": 120,
+     "exploit": 0.4973,
+     "seconds": 54.1
+    },
+    "KcJd7h": {
+     "file": "out/SRP60_SBvBB/KcJd7h.ffl",
+     "bytes": 47428,
+     "iterations": 140,
+     "exploit": 0.4403,
+     "seconds": 63.2
+    },
+    "KcJd9h": {
+     "file": "out/SRP60_SBvBB/KcJd9h.ffl",
+     "bytes": 46643,
+     "iterations": 140,
+     "exploit": 0.4763,
+     "seconds": 63.8
+    },
+    "KcKd9c": {
+     "file": "out/SRP60_SBvBB/KcKd9c.ffl",
+     "bytes": 45465,
+     "iterations": 150,
+     "exploit": 0.4429,
+     "seconds": 41
+    },
+    "Qc4d2h": {
+     "file": "out/SRP60_SBvBB/Qc4d2h.ffl",
+     "bytes": 47641,
+     "iterations": 130,
+     "exploit": 0.4812,
+     "seconds": 61.2
+    },
+    "Qc6d3h": {
+     "file": "out/SRP60_SBvBB/Qc6d3h.ffl",
+     "bytes": 48392,
+     "iterations": 150,
+     "exploit": 0.473,
+     "seconds": 67.9
+    },
+    "Qc8c4d": {
+     "file": "out/SRP60_SBvBB/Qc8c4d.ffl",
+     "bytes": 48246,
+     "iterations": 170,
+     "exploit": 0.4858,
+     "seconds": 49.7
+    },
+    "Qc9c9d": {
+     "file": "out/SRP60_SBvBB/Qc9c9d.ffl",
+     "bytes": 47091,
+     "iterations": 180,
+     "exploit": 0.4873,
+     "seconds": 52
+    },
+    "Qc9d5d": {
+     "file": "out/SRP60_SBvBB/Qc9d5d.ffl",
+     "bytes": 47464,
+     "iterations": 180,
+     "exploit": 0.4845,
+     "seconds": 51.9
+    },
+    "Qc9d6c": {
+     "file": "out/SRP60_SBvBB/Qc9d6c.ffl",
+     "bytes": 47593,
+     "iterations": 190,
+     "exploit": 0.4589,
+     "seconds": 53.6
+    },
+    "Qc9d6h": {
+     "file": "out/SRP60_SBvBB/Qc9d6h.ffl",
+     "bytes": 47783,
+     "iterations": 190,
+     "exploit": 0.4938,
+     "seconds": 85.7
+    },
+    "QcJd9c": {
+     "file": "out/SRP60_SBvBB/QcJd9c.ffl",
+     "bytes": 47238,
+     "iterations": 160,
+     "exploit": 0.4355,
+     "seconds": 44.7
+    },
+    "QcQd9h": {
+     "file": "out/SRP60_SBvBB/QcQd9h.ffl",
+     "bytes": 46770,
+     "iterations": 160,
+     "exploit": 0.4377,
+     "seconds": 43.7
+    },
+    "Tc4d2h": {
+     "file": "out/SRP60_SBvBB/Tc4d2h.ffl",
+     "bytes": 50267,
+     "iterations": 170,
+     "exploit": 0.4963,
+     "seconds": 82.7
+    },
+    "Tc6c3c": {
+     "file": "out/SRP60_SBvBB/Tc6c3c.ffl",
+     "bytes": 50280,
+     "iterations": 180,
+     "exploit": 0.4752,
+     "seconds": 25.8
+    },
+    "Tc6d3h": {
+     "file": "out/SRP60_SBvBB/Tc6d3h.ffl",
+     "bytes": 49685,
+     "iterations": 210,
+     "exploit": 0.4863,
+     "seconds": 98
+    },
+    "Tc7c3d": {
+     "file": "out/SRP60_SBvBB/Tc7c3d.ffl",
+     "bytes": 50096,
+     "iterations": 180,
+     "exploit": 0.4601,
+     "seconds": 53.7
+    },
+    "Tc7d4d": {
+     "file": "out/SRP60_SBvBB/Tc7d4d.ffl",
+     "bytes": 49728,
+     "iterations": 190,
+     "exploit": 0.4902,
+     "seconds": 59.1
+    },
+    "Tc8c7d": {
+     "file": "out/SRP60_SBvBB/Tc8c7d.ffl",
+     "bytes": 48776,
+     "iterations": 180,
+     "exploit": 0.4817,
+     "seconds": 54.3
+    },
+    "Tc8d4c": {
+     "file": "out/SRP60_SBvBB/Tc8d4c.ffl",
+     "bytes": 49598,
+     "iterations": 190,
+     "exploit": 0.4565,
+     "seconds": 58.1
+    }
+   },
+   "tree": {
+    "flop": {
+     "bet": [
+      0.33,
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "turn": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "river": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "max_raises": 1,
+    "allin_threshold": 0.67,
+    "allin_spr": 0.5,
+    "donk": false
+   },
+   "complete": 25
+  },
+  "SRP150_HJvBB": {
+   "id": "SRP150_HJvBB",
+   "kind": "SRP",
+   "depth": 150,
+   "label": "HJ opens, BB calls",
+   "oop": "BB",
+   "ip": "HJ",
+   "pot": 5.5,
+   "stack": 147.5,
+   "spr": 26.818,
+   "oopCombos": 541.9,
+   "ipCombos": 308.2,
+   "flops": {
+    "KcJd7h": {
+     "file": "out/SRP150_HJvBB/KcJd7h.ffl",
+     "bytes": 50810,
+     "iterations": 310,
+     "exploit": 0.4771,
+     "seconds": 220.3
+    }
+   },
+   "tree": {
+    "flop": {
+     "bet": [
+      0.33,
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "turn": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "river": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "max_raises": 1,
+    "allin_threshold": 0.67,
+    "allin_spr": 0,
+    "donk": false
+   },
+   "complete": 0
+  },
+  "SRP150_BTNvBB": {
+   "id": "SRP150_BTNvBB",
+   "kind": "SRP",
+   "depth": 150,
+   "label": "BTN opens, BB calls",
+   "oop": "BB",
+   "ip": "BTN",
+   "pot": 5.5,
+   "stack": 147.5,
+   "spr": 26.818,
+   "oopCombos": 742.2,
+   "ipCombos": 595,
+   "flops": {
+    "KcJd7h": {
+     "file": "out/SRP150_BTNvBB/KcJd7h.ffl",
+     "bytes": 77306,
+     "iterations": 370,
+     "exploit": 0.478,
+     "seconds": 406.8
+    }
+   },
+   "tree": {
+    "flop": {
+     "bet": [
+      0.33,
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "turn": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "river": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "max_raises": 1,
+    "allin_threshold": 0.67,
+    "allin_spr": 0,
+    "donk": false
+   },
+   "complete": 0
+  },
+  "SRP100_COvBTN": {
+   "id": "SRP100_COvBTN",
+   "kind": "SRP",
+   "depth": 100,
+   "label": "CO opens, BTN calls, the rest fold",
+   "oop": "CO",
+   "ip": "BTN",
+   "pot": 6.5,
+   "stack": 97.5,
+   "spr": 15,
+   "oopCombos": 393,
+   "ipCombos": 153.8,
+   "flops": {
+    "KcJd7h": {
+     "file": "out/SRP100_COvBTN/KcJd7h.ffl",
+     "bytes": 38430,
+     "iterations": 260,
+     "exploit": 0.4764,
+     "seconds": 115.6
+    }
+   },
+   "tree": {
+    "flop": {
+     "bet": [
+      0.33,
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "turn": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "river": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "max_raises": 1,
+    "allin_threshold": 0.67,
+    "allin_spr": 0,
+    "donk": false
+   },
+   "complete": 0
+  },
+  "3BP60_SBvBTN": {
+   "id": "3BP60_SBvBTN",
+   "kind": "3BP",
+   "depth": 60,
+   "label": "SB 3-bets BTN, BTN calls",
+   "oop": "SB",
+   "ip": "BTN",
+   "pot": 19.4,
+   "stack": 50.8,
+   "spr": 2.619,
+   "oopCombos": 199.36,
+   "ipCombos": 171.808,
+   "flops": {
+    "KcJd7h": {
+     "file": "out/3BP60_SBvBTN/KcJd7h.ffl",
+     "bytes": 28675,
+     "iterations": 70,
+     "exploit": 0.4089,
+     "seconds": 9.4
+    }
+   },
+   "tree": {
+    "flop": {
+     "bet": [
+      0.33,
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "turn": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "river": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "max_raises": 1,
+    "allin_threshold": 0.67,
+    "allin_spr": 0.5,
+    "donk": false
+   },
+   "complete": 0
+  },
+  "3BP100_SBvCO": {
+   "id": "3BP100_SBvCO",
+   "kind": "3BP",
+   "depth": 100,
+   "label": "SB 3-bets CO, CO calls",
+   "oop": "SB",
+   "ip": "CO",
+   "pot": 21,
+   "stack": 90,
+   "spr": 4.286,
+   "oopCombos": 138.2,
+   "ipCombos": 146.8,
+   "flops": {
+    "KcJd7h": {
+     "file": "out/3BP100_SBvCO/KcJd7h.ffl",
+     "bytes": 21970,
+     "iterations": 120,
+     "exploit": 0.4713,
+     "seconds": 19.3
+    }
+   },
+   "tree": {
+    "flop": {
+     "bet": [
+      0.33,
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "turn": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "river": {
+     "bet": [
+      0.75
+     ],
+     "raise": [
+      0.75
+     ],
+     "allin": true
+    },
+    "max_raises": 1,
+    "allin_threshold": 0.67,
+    "allin_spr": 0,
+    "donk": false
+   },
+   "complete": 0
   }
  },
  "skipped": [
   {
+   "id": "SRP100_UTGvSB",
+   "reason": "SB flat vs UTG is 1.78% of combos (< 2%)"
+  },
+  {
    "id": "SRP100_BTNvSB",
-   "reason": "the game maps no BTN-open, SB-call pot to the library (SB flat is 1.58% of combos)"
+   "reason": "SB flat vs BTN is 1.58% of combos (< 2%)"
   }
  ],
- "files": 5336,
- "bytes": 318181222
+ "files": 5638,
+ "bytes": 335768190
 }

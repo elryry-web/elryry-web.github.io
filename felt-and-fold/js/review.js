@@ -586,6 +586,23 @@
     mixPct(d.mix || []).forEach(function (r) { if (r.m.action === a || (isAgg(a) && isAgg(r.m.action))) s += r.pct; });
     return s;
   }
+  // the Estimate's EV (bb) for a bet or raise with its fold share capped at the break-even share: the chips added over
+  // the pot before them plus those chips. The lower of the size d.ev quotes and the hero's own size (info.hero).
+  // Null when the parts are missing or the EVs come from a solve.
+  function foldCappedEV(d) {
+    if (d.source === 'Solved' || d.source === 'Library') return null;
+    var inf = d.info || {}, bb = (inf.parts && inf.parts.bb) || d.bbChips, out = null;
+    if (!(bb > 0)) return null;
+    [inf.raise || inf.bet, inf.hero].forEach(function (b) {
+      var p = b && b.parts;
+      if (!p || !(p.add > 0) || b.fold == null || b.eqVsCall == null) return;
+      var f = Math.min(b.fold, p.add / (p.pot + p.add)), v = (f * p.pot + (1 - f) * (b.eqVsCall * p.win * p.R - p.add)) / bb;
+      if (out == null || v < out) out = v;
+    });
+    return out;
+  }
+  // an EV gap too small to overturn the frequency grade, or to call the spot anything but close: under 1bb or 10% of the pot
+  function smallGap(d, v) { return v < Math.max(1, 0.1 * (d.potBB || 0)); }
   function gradeDecision(d) {
     d.wasted = false;
     d.missedBluff = false; d.capped = null; d.freqFloor = false; d.settled = false;
@@ -657,6 +674,14 @@
     var hv = evOf(d.ev, d.did.action), bv = bestAct ? evOf(d.ev, bestAct) : null;
     d.evSplit = d.grade !== 'Good' && d.freqFloor && hv != null && bv != null && hv - bv > 0.3 ? rd(hv - bv, 2) : 0;
     if (d.evSplit && d.wasted) d.evSplit = 0;
+    // a bet or raise whose EV edge rests on folds above its break-even share is not trusted over the frequency.
+    // With the fold share capped there (at the quoted size and at the hero's own), the edge left must not be small
+    // (smallGap, which also bounds the frequency cost), or that grade stands with its usual Estimate softening
+    d.splitCap = null;
+    if (d.evSplit && isAgg(d.did.action)) {
+      var cv = foldCappedEV(d);
+      if (cv != null && smallGap(d, cv - bv)) { d.evSplit = 0; d.splitCap = rd(cv, 2); }
+    }
     if (d.evSplit) { d.grade = 'Good'; d.evLost = 0; d.capped = null; d.settled = false; d.never = false; d.missedBluff = false; }
     // a preflop call off a chart (not a solve) whose realized equity clears the price by REAL_MARGIN is Good:
     // the chart is a rough guide, and the review will not call a priced call an error
@@ -1241,7 +1266,8 @@
     return { text: out.join(' '), concepts: K };
   }
   function reasonPost(h, seat, d) {
-    var out = [], K = [], f = d.factors, good = d.grade === 'Good', did = d.did.action, act = good ? did : d.mix[0] && d.mix[0].freq >= 0.5 ? d.mix[0].action : d.bestAction;
+    // an EV split is Good, but its reason makes the case for the baseline's play
+    var out = [], K = [], f = d.factors, good = d.grade === 'Good' && !d.evSplit, did = d.did.action, act = good ? did : d.mix[0] && d.mix[0].freq >= 0.5 ? d.mix[0].action : d.bestAction;
     var po = F(f, 'potOdds'), mdf = F(f, 'mdf'), na = F(f, 'nutAdv'), ra = F(f, 'rangeAdv'), dr = F(f, 'draw'), spr = F(f, 'spr'), bl = F(f, 'blocker');
     var icm = F(f, 'icm'), mw = F(f, 'multiway'), bs = F(f, 'betSize'), info = d.info || {}, bet = isAgg(did) ? (info.hero || info.bet || info.raise) : info.bet;
     var eq = d.feat ? heroEq(d) : 0, hk = d.feat ? d.feat.hand.kind : 'air', outs = dr && d.street !== 'river' ? dr.outs : 0, river = d.street === 'river';
@@ -1256,8 +1282,11 @@
       (good ? items.slice(0, 1) : items).forEach(function (it, i) { (it.ctx && !(good && i === 0) ? back : out).push(it.s); it.k.forEach(function (x) { if (K.indexOf(x) < 0) K.push(x); }); });
       return { text: out.join(' '), concepts: K, ctx: back.join(' ') };
     }
-    if (good && d.heroFreq < 0.7 && d.mix[1] && d.mix[1].freq >= GOOD_FREQ) {
-      say('This is a mixed spot. The baseline ' + actWords(d.mix[0]) + ' or ' + actWords(d.mix[1]) + ' here' + ((d.cost || 0) <= Math.max(0.3, 0.06 * d.potBB) ? ', and the options are close.' : '.' + (d.heroFreq < d.mix[0].freq - 0.05 ? ' Your choice is the less common one.' : '') + (d.bestAction && d.bestAction !== d.did.action ? ' The EV estimate leans toward ' + verbIng(d.bestAction) + '.' : '')), 'mixed');
+    // a mixed spot whose two plays include the hero's; the EV lean is named only when the EV sketch itself prefers that play
+    var inMix = d.mix[1] && [d.mix[0], d.mix[1]].some(function (m) { return m.action === did || (isAgg(did) && isAgg(m.action)); });
+    var lean = d.bestAction && d.bestAction !== did && !d.freqFloor && !d.evSplit && d.heroEVUsed != null && d.bestEV > d.heroEVUsed;
+    if (good && d.heroFreq < 0.7 && d.mix[1] && d.mix[1].freq >= GOOD_FREQ && inMix) {
+      say('This is a mixed spot. The baseline ' + actWords(d.mix[0]) + ' or ' + actWords(d.mix[1]) + ' here' + ((d.cost || 0) <= Math.max(0.3, 0.06 * d.potBB) ? ', and the options are close.' : '.' + (d.heroFreq < d.mix[0].freq - 0.05 ? ' Your choice is the less common one.' : '') + (lean ? ' The EV estimate leans toward ' + verbIng(d.bestAction) + '.' : '')), 'mixed');
       return done();
     }
     if (po) {
@@ -1463,7 +1492,7 @@
         + (sf.who ? sizeVs(sf, d.exploit.who)
           : 'The baseline ' + (sf.action === 'allin' ? 'moves all in' : verb3(sf.noun) + ' ' + sizeAmt(sf, 'verb')) + ' here.')
         + (d.feat ? ' ' + handLine(d.feat) : '') + (sfw ? ' ' + sfw : '') + (why ? ' ' + why : '')
-      : d.evSplit ? d.grade + '. This spot is close. The baseline ' + verb3(top) + ' here' + (topTail(d) || ' almost always') + ', but its EV estimate rates ' + verbIng(did) + ' ' + (d.evSplit < 1 ? 'slightly' : 'about ' + B('split', d.evSplit)) + ' higher.' + (why ? ' The case for ' + verbIng(top) + ': ' + why.charAt(0).toLowerCase() + why.slice(1) : '')
+      : d.evSplit ? d.grade + (smallGap(d, d.evSplit) ? '. This spot is close.' : '. The two models disagree here.') + ' The baseline ' + verb3(top) + ' here' + (topTail(d) || ' almost always') + ', but its EV estimate rates ' + verbIng(did) + ' ' + (d.evSplit < 1 ? 'slightly' : 'about ' + B('split', d.evSplit)) + ' higher.' + (why ? ' The case for ' + verbIng(top) + ': ' + why.charAt(0).toLowerCase() + why.slice(1) : '')
       : d.grade !== 'Good' ? d.grade + '. ' + (why ? why + (dup ? '' : ' ') : '') + (dup ? '' : pref)
       : has('mixed') ? 'Good. ' + why + ' The mix is ' + mt + '.'
       // a size the baseline does not use: the size line below names the baseline's play
@@ -1546,7 +1575,7 @@
     if (d.reasonCtx) out.push(d.reasonCtx);
     back.forEach(function (x) { out.push(x); });
     if (d.evLost > 0 && d.grade !== 'Good' && sf) out.push(cap(verbIng(sf.noun)) + ' ' + sizeAmt(sf, 'mine') + ' instead of ' + (sf.action === 'allin' ? 'moving all in' : sizeAmt(sf, 'cost')) + ' cost about ' + B('cost', d.evLost) + ' against ' + (sf.who || 'the baseline') + '.');
-    else if (d.evLost > 0 && d.grade !== 'Good' && !d.evSplit) out.push(d.exploit && d.exploit.gradedBy === 'exploit' && !d.exploit.held ? cap(verbIng(did)) + ' cost about ' + B('cost', d.evLost) + ' against ' + d.exploit.name + '.' : costLine(d));
+    else if (d.evLost > 0 && d.grade !== 'Good' && !d.evSplit) out.push(d.exploit && d.exploit.gradedBy === 'exploit' && !d.exploit.held ? cap(verbIng(did)) + ' cost about ' + B('cost', d.evLost) + ' against ' + d.exploit.name + '.' : costLine(d, unmark(out.join(' '))));
     if (trustNote(d)) out.push(trustNote(d));
     return out.join(' ').replace(/about (\uE000[^\uE001]*\uE001)?(over|under) /g, '$1$2 ');
   }
@@ -1598,10 +1627,16 @@
     return d.pot > 0 ? sizeWord(bs.amount / d.pot) + ' (' + bbs(bs.amount) + ')' : bbs(bs.amount);
   }
   // the cost sentence; when the EV sketch calls two plays close, the grade comes from the baseline's frequencies instead
-  function costLine(d) {
+  function costLine(d, said) {
     var did = d.did.action;
     var hv = evOf(d.ev, did), bv = evOf(d.ev, d.bestAction), above = hv != null && bv != null && hv - bv > 0.3;
-    if (d.freqFloor) return 'The EV estimate rates ' + verbIng(did) + (above ? ' above ' : ' about even with ') + verbIng(d.bestAction) + '. The grade comes from the baseline\'s frequency: it ' + verb3(did) + ' here ' + (shownPct(d) < 1 ? 'almost never' : 'only ' + P('freq', shownPct(d) / 100) + ' of the time') + '.';
+    // the EV edge of a bet or raise that rests on folds past its break-even share (d.splitCap): say so, with that share
+    var inf = d.info || {}, hb = inf.hero || inf.raise || inf.bet, hp = hb && hb.parts, bbc = (inf.parts && inf.parts.bb) || d.bbChips || 1;
+    var left = d.splitCap != null && bv != null ? (d.splitCap - bv < 0.05 ? 'the edge is gone.' : 'the edge is small.') : '';
+    var capT = !(above && left) ? '' : (said || '').indexOf('needs folds') >= 0 || !(hp && hp.add > 0) ? ' Most of that edge comes from folds. Held to the break-even fold rate, ' + left
+      : ' Most of that edge comes from folds. A ' + (did === 'bet' ? 'bet' : did === 'allin' ? 'shove' : 'raise') + ' this size breaks even when they fold about '
+        + P('be', hp.add / (hp.pot + hp.add), { bet: hp.add / bbc, pot: hp.pot / bbc }) + ' of the time. Held to that, ' + left;
+    if (d.freqFloor) return 'The EV estimate rates ' + verbIng(did) + (above ? ' above ' : ' about even with ') + verbIng(d.bestAction) + '.' + capT + ' The grade comes from the baseline\'s frequency: it ' + verb3(did) + ' here ' + (shownPct(d) < 1 ? 'almost never' : 'only ' + P('freq', shownPct(d) / 100) + ' of the time') + '.';
     return cap(verbIng(did)) + ' cost about ' + B('cost', d.evLost) + ' against the baseline.';
   }
   // the raiser is pot-committed: after a call, what they have behind is about the size of the pot
