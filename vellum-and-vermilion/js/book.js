@@ -410,8 +410,21 @@
   function paperCanvas(w, h, side, variant) {
     var dpr = Math.min(2, window.devicePixelRatio || 1), pv = ART.has('page') ? (variant | 0) : 0;
     var key = Math.round(w) + 'x' + Math.round(h) + side + dpr + ':' + pv + ART.has('page');
-    if (!paperCache[key]) paperCache[key] = ART.makePage(Math.round(w), Math.round(h), dpr, side === 'L' ? 'left' : 'right', pv);
+    if (!paperCache[key]) {
+      var cv = paperCache[key] = ART.makePage(Math.round(w), Math.round(h), dpr, side === 'L' ? 'left' : 'right', pv);
+      cv._sz = Math.round(w) + 'x' + Math.round(h) + ':' + dpr; cv._pv = pv;
+    }
     return paperCache[key];
+  }
+  // each leaf is ~4 MB at a phone's size: keep the verso and the leaves within two turns of the one open,
+  // at the current size only (a rotation or resize leaves the old ones behind)
+  function paperTrim() {
+    var sz = Math.round(L.pw) + 'x' + Math.round(L.ph) + ':' + Math.min(2, window.devicePixelRatio || 1);
+    for (var k in paperCache) {
+      var c = paperCache[k], pv = c._pv;
+      if (c._sz === sz && (pv === 0 || pv === 11 || Math.abs(posOfFace(pv - 1) - pos) <= 2)) continue;
+      zap(c); delete paperCache[k];
+    }
   }
   // variant: the face number (a painted page is flipped and shifted per leaf, so its stains and the
   // stitched repair differ from leaf to leaf)
@@ -427,12 +440,44 @@
   }
 
   /* ================= thumbnails from the real board renderer ================= */
+  // A thumbnail is a whole board drawn by the real renderer (10-40 ms each on a desktop, many times that on a
+  // phone), so they are kept for the visit (30 at most, ~0.5 MB each), not drawn again each time the book
+  // opens. One is drawn again only when the board's own pictures have changed since (thumbGen: the pictures
+  // landed or failed, less those a board never draws) or the screen's pixel ratio has.
   var tb = null, thumbs = {};
+  var NOT_BOARD = /^(drollery\.|cover\.|b2\.|colophon|capital\.|book\.)/;
+  function thumbGen() {
+    var st = ART.status(), k = 0;
+    for (var s in st) if (st[s] !== 0 && !NOT_BOARD.test(s)) k++;
+    return k + '|' + dprKey();
+  }
+  function thumbTrim() {
+    var gen = thumbGen();
+    for (var k in thumbs) if (!thumbOk(thumbs[k], gen)) { dropThumb(thumbs[k]); delete thumbs[k]; }
+  }
+  // the pixel ratio a board is drawn at (board.js: at most 2), to 3 places (an emulated or zoomed screen can
+  // report 2.0000000596)
+  function dprKey() { return String(Math.round(Math.min(2, window.devicePixelRatio || 1) * 1000) / 1000); }
+  // the board's pictures: none failed / all in (a thumbnail drawn then is the finished one, fit to keep)
+  function boardFailed() {
+    var st = ART.status();
+    for (var s in st) if (st[s] === -1 && !NOT_BOARD.test(s)) return true;
+    return false;
+  }
+  function boardComplete() {
+    var st = ART.status(), any = false;
+    for (var s in st) { if (NOT_BOARD.test(s)) continue; if (st[s] !== 1) return false; any = true; }
+    return any;
+  }
+  // a thumbnail in hand still right: one read back from the database is the finished picture, right while the
+  // board's pictures are still coming (or all in) at the same pixel ratio; one drawn here is right for its gen
+  function thumbOk(c, gen) { return !!c && (c._idb ? c._dpr === dprKey() && !boardFailed() : c._gen === gen); }
+  function dropThumb(c) { if (c && c.close) { try { c.close(); } catch (e) {} } else zap(c); }
   function thumb(n, solvedView) {
     var l = G.LEVELS[n - 1], save = G.save(), solved = solvedView || !!save.solved[n];
     var pr = save.prog[n], rots = (!solved && pr && pr.r && pr.r.length === l.w * l.h) ? pr.r : '';
-    var key = n + ':' + (solved ? 'S' : 'U' + rots);
-    if (thumbs[key]) return thumbs[key];
+    var key = n + ':' + (solved ? 'S' : 'U' + rots), gen = thumbGen();
+    if (thumbOk(thumbs[key], gen)) return thumbs[key];
     if (!tb) { tb = new window.Board(document.createElement('canvas'), {}); clearInterval(tb._idle); tb.mini = true; }
     tb.setLevel(l, solved ? { solved: true } : (rots ? { rots: rots.split('').map(Number), pins: [] } : {}));
     tb.fit(260, 260); tb.draw();
@@ -440,9 +485,115 @@
     var k = Math.min(1, 360 / Math.max(tb.cv.width, tb.cv.height)), cv = document.createElement('canvas');
     cv.width = Math.round(tb.cv.width * k); cv.height = Math.round(tb.cv.height * k);
     cv.getContext('2d').drawImage(tb.cv, 0, 0, cv.width, cv.height);
-    Object.keys(thumbs).forEach(function (kk) { if (kk.split(':')[0] === String(n) && kk !== key && kk.indexOf(':S') < 0) delete thumbs[kk]; });
-    thumbs[key] = cv;
+    Object.keys(thumbs).forEach(function (kk) { if (kk.split(':')[0] === String(n) && kk !== key && kk.indexOf(':S') < 0) { dropThumb(thumbs[kk]); delete thumbs[kk]; } });
+    dropThumb(thumbs[key]); cv._gen = gen; cv._dpr = dprKey(); cv._full = solved && boardComplete(); thumbs[key] = cv;
+    if (cv._full) tdbSave(n, cv);
     return cv;
+  }
+
+  /* ================= finished thumbnails kept between visits (IndexedDB) =================
+     A solved page's thumbnail is the same picture on every visit, so once drawn with all the board's pictures
+     in, it is kept as a PNG in V&V's own database ('vellum-thumbs'; the origin is shared with other games, so
+     nothing else is touched) and read back, decoded, as the book starts: a later visit's leaves turn without
+     drawing a board. An entry is keyed by VER (the ?v= of every script the picture comes from: the levels,
+     the rules, art.js with its manifest version, the board, and this file, which sizes it), the pixel ratio
+     and the page. Entries of any other VER are deleted when the database opens; past TDB_CAP (two pixel
+     ratios' worth), those of other pixel ratios go. PNG keeps the pixels: a thumbnail read back draws the
+     same as one drawn here. Encoding waits until nothing moves. Without IndexedDB (or if it fails, or the
+     canvas is tainted) the thumbnails are drawn as before. */
+  var TDB = { db: null, loading: false, ver: '', has: {}, q: [], t: 0, off: false, dpr: '' }, TDB_CAP = 60;   // has: 'dpr|n' stored (or on its way)
+  function tdbVer() {
+    return ['levels', 'puzzle', 'art', 'board', 'book'].map(function (nm) {
+      var s = document.querySelector('script[src*="js/' + nm + '.js"]'), m = s && /[?&]v=([^&#]+)/.exec(s.getAttribute('src'));
+      return nm + (m ? m[1] : '?');
+    }).join('.');
+  }
+  function tdbOpen() {
+    var idb = null;
+    try { idb = window.indexedDB; } catch (e) {}
+    if (!idb || !window.createImageBitmap) { TDB.off = true; return; }
+    TDB.ver = tdbVer(); TDB.loading = true;
+    var guard = setTimeout(function () { TDB.loading = false; }, 2500);   // a database that never answers holds nothing up
+    function done() { clearTimeout(guard); TDB.loading = false; if (!TDB.db) { TDB.off = true; TDB.q = []; } else if (TDB.q.length) tdbLater(); }
+    try {
+      var rq = idb.open('vellum-thumbs', 1);
+      rq.onupgradeneeded = function () { rq.result.createObjectStore('thumbs', { keyPath: 'k' }); };
+      rq.onerror = function (e) { if (e && e.preventDefault) e.preventDefault(); done(); };
+      rq.onblocked = function () { done(); };
+      rq.onsuccess = function () {
+        var db = rq.result;
+        db.onversionchange = function () { db.close(); if (TDB.db === db) TDB.db = null; };
+        TDB.db = db;
+        tdbRead().then(done, done);
+      };
+    } catch (e) { done(); }
+  }
+  // read this VER's thumbnails for this pixel ratio into memory (decoded), deleting stale entries on the way
+  function tdbRead() {
+    return new Promise(function (res) {
+      var db = TDB.db, d = dprKey(), keep = [], other = [], save = G.save();
+      if (!db) { res(); return; }
+      TDB.dpr = d;
+      var tx = db.transaction('thumbs', 'readwrite'), os = tx.objectStore('thumbs');
+      os.openCursor().onsuccess = function (e) {
+        var c = e.target.result;
+        if (!c) return;
+        var v = c.value;
+        if (!v || v.ver !== TDB.ver || !v.blob) c['delete']();
+        else if (v.dpr === d) keep.push(v);
+        else other.push(v.k);
+        c['continue']();
+      };
+      tx.oncomplete = function () {
+        if (keep.length + other.length > TDB_CAP) {
+          try { var t2 = db.transaction('thumbs', 'readwrite'); other.forEach(function (k) { t2.objectStore('thumbs')['delete'](k); }); } catch (e) {}
+        }
+        Promise.all(keep.map(function (v) {
+          TDB.has[d + '|' + v.n] = true;
+          if (!save.solved[v.n]) return null;
+          return createImageBitmap(v.blob, { premultiplyAlpha: 'default', colorSpaceConversion: 'none' }).then(function (bm) {
+            var key = v.n + ':S', c = thumbs[key];
+            if ((c && c._full && thumbOk(c, thumbGen())) || dprKey() !== d) { bm.close(); return; }   // a finished one already in hand
+            dropThumb(c); bm._idb = true; bm._dpr = d; thumbs[key] = bm;
+          }, function () { TDB.has[d + '|' + v.n] = false; });
+        })).then(res, res);
+      };
+      tx.onerror = tx.onabort = function (e) { if (e && e.preventDefault) e.preventDefault(); res(); };
+    });
+  }
+  function tdbSave(n, cv) {
+    if (TDB.off || TDB.has[cv._dpr + '|' + n]) return;
+    TDB.has[cv._dpr + '|' + n] = true;
+    TDB.q.push({ n: n, cv: cv });
+    tdbLater();
+  }
+  function tdbLater(ms) {
+    if (TDB.t || TDB.off) return;
+    TDB.t = setTimeout(function () {
+      if (window.requestIdleCallback) window.requestIdleCallback(tdbRun, { timeout: 1000 }); else tdbRun();
+    }, ms || 400);
+  }
+  // one thumbnail at a time, when nothing moves: encode it and put it in the database
+  function tdbRun() {
+    TDB.t = 0;
+    if (TDB.off || !TDB.q.length) return;
+    if (!TDB.db && !TDB.loading) { TDB.off = true; TDB.q = []; return; }   // the database never opened
+    if (TDB.loading || mode === 'hidden' || document.hidden || busy() || drag || SH.drag || colo.raf) { tdbLater(); return; }
+    var it = TDB.q.shift(), cv = it.cv, n = it.n;
+    function next(ok) { if (!ok) TDB.has[cv._dpr + '|' + n] = false; if (TDB.q.length) tdbLater(60); }
+    if (thumbs[n + ':S'] !== cv || !(cv.width > 0) || cv._dpr !== dprKey()) { next(false); return; }   // let go of, or drawn again since
+    var W = cv.width, H = cv.height;
+    try {
+      cv.toBlob(function (blob) {
+        if (!blob || !TDB.db) { next(false); return; }
+        try {
+          var tx = TDB.db.transaction('thumbs', 'readwrite');
+          tx.objectStore('thumbs').put({ k: TDB.ver + '|' + cv._dpr + '|' + n, ver: TDB.ver, dpr: cv._dpr, n: n, w: W, h: H, blob: blob, t: Date.now() });
+          tx.oncomplete = function () { next(true); };
+          tx.onerror = tx.onabort = function (e) { if (e && e.preventDefault) e.preventDefault(); TDB.off = true; TDB.q = []; next(false); };   // full, or refused: stop storing
+        } catch (e) { TDB.off = true; TDB.q = []; next(false); }
+      }, 'image/png');
+    } catch (e) { TDB.off = true; TDB.q = []; next(false); }   // a tainted canvas (file://)
   }
   function drawThumbInBox(g, cv, x, y, s) {
     var k = Math.min(s / cv.width, s / cv.height), w = cv.width * k, h = cv.height * k;
@@ -1684,6 +1835,7 @@
     el.pos.textContent = labelOf(fs);
     el.prev.disabled = pos <= 0; el.next.disabled = pos >= posCount() - 1;
     coloStart(false);
+    paperTrim(); warmStart();
   }
   function labelOf(fs) {
     return fs.map(function (f) { return f === 0 ? 'Incipit' : f <= 5 ? 'Quire ' + QN[f - 1] : f === F_BEST ? 'Bestiary' : 'Colophon'; }).join(' · ');
@@ -1698,7 +1850,7 @@
   // re-render the faces in view (after a solve, a font or an art PNG arriving)
   function refresh() {
     if (mode === 'hidden') return;
-    thumbs = freeAll(thumbs);
+    thumbTrim();
     ['full', 'rich', 'under', 'glint', 'fullSun', 'richSun', 'sparks'].forEach(function (k) { zap(coloCache[k]); }); coloCache = {};
     computeLayout();
     if (mode === 'open') setStatic();
@@ -1708,11 +1860,12 @@
       if (tween) drawFaceTo(el.cK, 'endpaper', 'L');
     }
   }
-  // everything a shut (or hidden) book doesn't show: the parchment, the thumbnails, the silhouettes, the
-  // Colophon's layers, and the leaves' own canvases. Opening draws what it needs again (the parchment is cheap)
+  // everything a shut (or hidden) book doesn't show: the parchment, the silhouettes, the Colophon's layers,
+  // and the leaves' own canvases. Opening draws what it needs again (the parchment is cheap). The thumbnails
+  // stay (see thumb): drawing them all again was what made the first turns after each opening slow
   function freeFaces() {
-    stopLive();
-    paperCache = freeAll(paperCache); thumbs = freeAll(thumbs); silCache = freeAll(silCache);
+    stopLive(); warmStop();
+    paperCache = freeAll(paperCache); silCache = freeAll(silCache);
     if (tb) { zap(tb.cv); tb = null; }
     coloFree();
     [el.cA, el.cB, el.cK].forEach(zap);
@@ -1746,6 +1899,71 @@
     liveRaf = 0; liveTo = 0; liveWas = false;
   }
 
+  /* ================= getting the next leaves ready while the reader looks at this one =================
+     A turn draws the leaf it turns to there and then; the costly parts of that (the thumbnails, the parchment,
+     the Colophon's layers) are made beforehand in idle moments, nearest leaves first, one piece at a time,
+     so a turn finds them made. Nothing runs while a leaf moves or a finger is down. Shut, only the
+     thumbnails are made, the quire the book opens at first. */
+  var warmT = 0, warmQ = null, warmIdle = false, warmDir = 1;   // warmDir: the way the last turn went (the reader is likely to go on that way)
+  function warmStop() {
+    if (warmT) { if (warmIdle) window.cancelIdleCallback(warmT); else clearTimeout(warmT); }
+    warmT = 0; warmQ = null;
+  }
+  function warmLater(ms) {   // after ms, at the next idle moment (Firefox and Chrome have requestIdleCallback; Safari does not)
+    if (warmT) return;
+    if (ms > 0) { warmIdle = false; warmT = setTimeout(function () { warmT = 0; warmLater(0); }, ms); return; }
+    if (window.requestIdleCallback) { warmIdle = true; warmT = window.requestIdleCallback(warmRun, { timeout: 300 }); }
+    else { warmIdle = false; warmT = setTimeout(function () { warmRun(null); }, 60); }
+  }
+  // (shut, it waits until the board's pictures are all in, so its thumbnails are not drawn twice while the
+  // cover's own pictures are still loading)
+  function boardPending() {
+    var st = ART.status(), any = false;
+    for (var s in st) if (st[s] === 0 && !NOT_BOARD.test(s)) { any = true; break; }
+    return any || !Object.keys(st).length;
+  }
+  function warmBlocked() {
+    return mode === 'hidden' || document.hidden || busy() || !!drag || !!(SH.drag) || !!colo.raf || TDB.loading ||
+      ((liveRaf || liveTo) && mode === 'open' && facesOf(pos).indexOf(F_BEST) >= 0) || (mode === 'closed' && boardPending());
+  }
+  function warmJobs() {
+    var jobs = [], n = posCount(), open = mode === 'open', at = open ? pos : posOfFace(startFace()), order = [];
+    for (var d = 1; d < n; d++) [at + d * warmDir, at - d * warmDir].forEach(function (p) { if (p >= 0 && p < n) order.push(p); });
+    if (!open) order.unshift(at);
+    if (open && !L.spread) jobs.push(function () { paperCanvas(L.pw, L.ph, 'L', 11); });   // the back of a turning leaf
+    order.forEach(function (p) {
+      var near = Math.abs(p - at) <= 2;
+      facesOf(p).forEach(function (f) {
+        if (f >= 1 && f <= 5) G.LEVELS.forEach(function (l) { if (l.quire === f && G.unlocked(l.n)) jobs.push(function () { thumb(l.n); }); });
+        if (!open || !near) return;
+        var side = L.spread ? (f % 2 ? 'R' : 'L') : 'R';
+        if (f === F_BEST || f === F_COLO) {
+          if (Math.abs(p - at) === 1) jobs.push(function () {   // drawn whole, off screen: its creatures or the Colophon's layers
+            var m = marker, cv = document.createElement('canvas');
+            drawFaceTo(cv, f, side); zap(cv); marker = m;
+          });
+        } else jobs.push(function () { paperCanvas(L.pw, L.ph, side, f + 1); });
+      });
+    });
+    return jobs;
+  }
+  function warmStart() {
+    warmStop();
+    try { if (sessionStorage.getItem('vv.nowarm')) return; } catch (e) {}   // test hook: no warm-up (timing a cold turn)
+    warmQ = warmJobs(); warmLater(150);
+  }
+  function warmRun(dl) {
+    warmT = 0;
+    if (!warmQ) return;
+    if (warmBlocked()) { warmLater(200); return; }
+    var t0 = now();
+    while (warmQ.length) {
+      try { warmQ.shift()(); } catch (e) { if (window.console) console.error(e); }
+      if (warmBlocked() || (dl && !dl.didTimeout ? dl.timeRemaining() < 6 : now() - t0 > 6)) break;
+    }
+    if (warmQ.length) warmLater(0); else warmQ = null;
+  }
+
   /* ================= the leaf: page turns ================= */
   function leafShow(on) { el.leaf.style.display = on ? 'block' : 'none'; el.leaf.style.opacity = '1'; }
   function leafAt(x, origin) { el.leaf.style.left = x + 'px'; el.leaf.style.transformOrigin = origin; }
@@ -1753,7 +1971,7 @@
   function beginTurn(to) {
     if (T || tween || mode !== 'open' || to === pos || to < 0 || to >= posCount()) return false;
     var dir = to > pos ? 1 : -1, fs = facesOf(pos), ts = facesOf(to);
-    T = { from: pos, to: to, dir: dir, p: 0 };
+    T = { from: pos, to: to, dir: dir, p: 0 }; warmDir = dir;
     el.mark.style.display = 'none';
     el.leaf.classList.remove('cover');
     if (L.spread) {
@@ -1832,6 +2050,7 @@
     if (cn) { var l = G.LEVELS[cn - 1]; el.cont.textContent = 'Continue: Quire ' + QN[l.quire - 1] + ' · Folio ' + FN[l.folio - 1]; el.cont.dataset.n = cn; }
     placeShelf();
     s.screen = 'cover'; G.persist();
+    warmStart();
   }
 
   /* ================= the shelf: Book II's closed volume beside Book I's =================
@@ -2196,7 +2415,7 @@
     // a rule card or reset prompt left open on the page screen must not sit over the book
     Array.prototype.forEach.call(document.querySelectorAll('.modal.show'), function (m) { m.classList.remove('show'); });
     show(true); el.scr.classList.add('fade');
-    mode = 'open'; thumbs = {};
+    mode = 'open';
     computeLayout(); spreadXf(1, 0, 0);
     document.body.classList.remove('bkClosed'); document.body.classList.add('bkOpen');
     el.fA.style.visibility = ''; el.fB.style.visibility = ''; leafShow(false); el.leaf.classList.remove('cover');
@@ -2354,6 +2573,7 @@
       rt = setTimeout(function () {
         if (mode === 'hidden') return;
         if (T || tween) { setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 400); return; }
+        if (TDB.db && !TDB.loading && TDB.dpr !== dprKey()) tdbRead();   // a new pixel ratio (zoom, another screen): its stored thumbnails
         var f = facesOf(pos)[0];
         computeLayout(); pos = posOfFace(f);
         if (mode === 'closed') showClosed(); else { spreadXf(1, 0, 0); setStatic(); }
@@ -2376,6 +2596,7 @@
       el.block.parentNode.insertBefore(el.wrap, el.block);
       el.fly = document.createElement('canvas'); el.fly.className = 'fly';
       bindInput();
+      tdbOpen();
     },
     // first screen: a reload within the same visit returns where the reader was; a fresh visit shows the cover
     boot: function () {
@@ -2406,7 +2627,17 @@
     _finish: function (c) { finishTurn(c); },
     _slow: function (k) { SLOW = k || 1; },
     // freeze the Colophon monogram ms into its reveal (null: live), for screenshots
-    _colo: function (ms) { colo.freeze = ms == null ? null : ms; if (mode === 'open') setStatic(); }
+    _colo: function (ms) { colo.freeze = ms == null ? null : ms; if (mode === 'open') setStatic(); },
+    // the thumbnails in hand and in the database: 'drop' lets go of them all (a cold book), 'load' reads the
+    // database again (a promise), 'get' gives page n's (drawn if need be), anything else gives their state
+    _thumbs: function (cmd, n) {
+      if (cmd === 'get') return thumb(n);
+      if (cmd === 'drop') { var k = 0; for (var kk in thumbs) { dropThumb(thumbs[kk]); k++; } thumbs = {}; return k; }
+      if (cmd === 'load') return tdbRead();
+      var m = {}; for (var x in thumbs) m[x] = thumbs[x]._idb ? 'db' : thumbs[x]._full ? 'full' : 'drawn';
+      return { db: !!TDB.db, off: TDB.off, loading: TDB.loading, ver: TDB.ver, dpr: dprKey(), has: Object.keys(TDB.has).filter(function (n) { return TDB.has[n]; }), queue: TDB.q.length, mem: m };
+    },
+    _face: function (cv, f, side) { drawFaceTo(cv, f, side || 'R'); }
   };
   window.Book = Book;
 })();
