@@ -331,7 +331,17 @@ table.results tr.me td { color: var(--gold2); font-weight: 700; }
 .coach-focus { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
 .coach-focus p { margin: 6px 0; } .coach-focus .ctitle { font-size: 16px; } .crule { border-left: 3px solid var(--coach-bar); padding-left: 8px; }
 .cex { margin-top: 8px; } .cex .hrow { margin-top: 4px; } .cex .cst { color: var(--muted); font-size: 12px; white-space: nowrap; }
-.cbar { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 13px; }
+.cbar { display: flex; align-items: center; gap: 8px; margin: 1px 0; font-size: 13px; width: 100%; background: none; border: none; border-radius: 6px; color: inherit; font-family: inherit; padding: 4px 4px; cursor: pointer; text-align: left; }
+.cbar:hover, .cbar.open { background: #18301f; }
+.cbar:focus-visible, .clist .hrow:focus-visible, .cmore:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.cbar .cchev { flex: 0 0 10px; color: var(--muted); font-size: 15px; line-height: 1; transition: transform .15s ease; }
+.cbar.open .cchev { transform: rotate(90deg); color: var(--coach-bar); }
+/* the hands behind an open bar */
+.clist { margin: 2px 0 10px 4px; padding-left: 8px; border-left: 2px solid var(--coach-bar); }
+.clist > p { margin: 4px 0 2px; }
+.clist .hrow { padding: 8px 2px; }
+.clist .hrow .pos { min-width: 2.3em; } .clist .hrow .vcards { min-width: 66px; } /* grade pills line up */
+.clist .cmore { margin: 6px 0 0; min-height: 32px; }
 .cbar .cl { flex: 0 0 104px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cbar .ct { flex: 1 1 auto; height: 10px; background: rgba(255,255,255,.06); border-radius: 5px; overflow: hidden; }
 .cbar .ct i { display: block; height: 100%; background: var(--coach-bar); border-radius: 5px; }
@@ -505,7 +515,7 @@ body.art-markers .dealer { width: 32px; height: 32px; color: #3b2a12; font-famil
   .stats-grid b { font-size: 19px; }
   .modal-btns .btn { flex: 1; }
 }
-@media (prefers-reduced-motion: reduce) { .seat.acting .plate, .solving { animation: none; } .review { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .seat.acting .plate, .solving { animation: none; } .review, .cbar .cchev { transition: none; } }
 
 /* ---------------------------------------------------------------- preflop drill (js/ui-drill.js) */
 .drill { padding-top: 10px; padding-bottom: 24px; }

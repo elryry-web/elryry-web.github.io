@@ -324,7 +324,7 @@
   // ---------------------------------------------------------------- history and stats drawers
   const drawer = () => UI.$('#drawer');
   let drawerKind = null;
-  function refreshLists() { if (drawerKind === 'history') R.openHistory(); else if (drawerKind === 'stats') R.openStats(); else if (drawerKind === 'coach') R.openCoach(); }
+  function refreshLists() { if (drawerKind === 'history') R.openHistory(); else if (drawerKind === 'stats') R.openStats(); else if (drawerKind === 'coach') R.openCoach(true); }
   function openDrawer(kind, title, html) {
     drawerKind = kind;
     drawer().innerHTML = '<div class="sheet"><div class="rv-head"><h3>' + UI.esc(title) + '</h3><button class="btn close-x" id="dr-x" aria-label="Close">✕</button></div><div class="rv-body">' + html + '</div></div>';
@@ -347,7 +347,11 @@
     UI.$$('.hrow', drawer()).forEach(b => b.onclick = () => {
       const e = byN(+b.dataset.n); if (!e) return;
       if (R.isOpen()) { R.shown = e; e.expanded = true; R.render(); sheet().scrollTop = 0; }
-      else { e.expanded = true; R.open(e, 'Close'); }
+      else {
+        // closing the review puts focus back on the row (a redraw may have replaced it)
+        const sel = (b.closest('.clist') ? '.clist ' : '') + '.hrow[data-n="' + b.dataset.n + '"]';
+        e.expanded = true; R.open(e, 'Close').then(() => { const t = drawerKind && drawer().querySelector(sel); if (t) t.focus({ preventScroll: true }); });
+      }
     });
   }
   // amounts for a set of hands: dollars or chips need one table's big blind. Hands from one cash stake share it;
@@ -398,14 +402,36 @@
   };
 
   // ---------------------------------------------------------------- the Coach: patterns over all saved hands (FF.Coach)
-  // bars in one neutral sand colour: never a grade colour or a baseline-bar colour
-  function barsHtml(title, rows, u, name) {
+  // bars in one neutral sand colour: never a grade colour or a baseline-bar colour.
+  // A tap on a bar lists the hands behind it (FF.Coach.breakdown keeps them), biggest loss first. One list is open at a time.
+  let coachOpen = null; // { id: 'pos.SB', more } while a list is open
+  const CLIST_TOP = 10;
+  function handRowsHtml(r, u, id) {
+    const hs = r.hands || [];
+    if (!hs.length) return '<div class="clist" id="cl-' + id.replace('.', '-') + '"><p class="muted small">No EV lost here.</p></div>';
+    const shown = coachOpen.more ? hs : hs.slice(0, CLIST_TOP), rest = hs.length - shown.length;
+    return '<div class="clist" id="cl-' + id.replace('.', '-') + '"><p class="muted small">' + hs.length + ' hand' + (hs.length > 1 ? 's' : '') + ' lost EV here. Tap one to review it.</p>' +
+      shown.map(x => '<button class="hrow" data-n="' + x.n + '"><span class="hn">' + x.n + '</span><span class="pos">' + UI.esc(x.heroPos || '') + '</span>' +
+        '<span class="vcards">' + UI.cardsText(x.heroCards) + '</span><span class="grade ' + GRADE_CLS[x.grade] + '">' + x.grade + '</span>' +
+        '<span class="net neg-net">-' + u.ev(x.evLost) + '</span></button>').join('') +
+      (rest > 0 ? '<button class="btn link cmore" data-b="' + id + '">Show ' + rest + ' more</button>' : '') + '</div>';
+  }
+  function barsHtml(sec, title, rows, u, name) {
     const max = Math.max(0, ...rows.map(r => r.evLost));
-    return '<div class="cbars"><h5>' + title + '</h5>' + rows.map(r => '<div class="cbar"><span class="cl">' + UI.esc(name ? name(r) : r.label) + '</span>' +
-      '<span class="ct"><i style="width:' + (max > 0 ? Math.max(r.evLost > 0 ? 2 : 0, Math.round(100 * r.evLost / max)) : 0) + '%"></i></span><span class="cv">' + u.ev(r.evLost) + '</span></div>').join('') + '</div>';
+    return '<div class="cbars"><h5>' + title + '</h5>' + rows.map(r => {
+      const id = sec + '.' + r.key, open = !!coachOpen && coachOpen.id === id;
+      return '<button type="button" class="cbar' + (open ? ' open' : '') + '" data-b="' + id + '" aria-expanded="' + open + '"' + (open ? ' aria-controls="cl-' + id.replace('.', '-') + '"' : '') + '>' +
+        '<span class="cl">' + UI.esc(name ? name(r) : r.label) + '</span>' +
+        '<span class="ct"><i style="width:' + (max > 0 ? Math.max(r.evLost > 0 ? 2 : 0, Math.round(100 * r.evLost / max)) : 0) + '%"></i></span><span class="cv">' + u.ev(r.evLost) + '</span>' +
+        '<span class="cchev" aria-hidden="true">›</span></button>' + (open ? handRowsHtml(r, u, id) : '');
+    }).join('') + '</div>';
   }
   const para = t => '<p>' + termsHtml(UI.esc(t)) + '</p>';
-  R.openCoach = function () {
+  // keep: a redraw of the open Coach (a bar tap, units, Exclude). It keeps the open list and the scroll; a fresh open starts closed.
+  R.openCoach = function (keep) {
+    keep = keep === true && drawerKind === 'coach';
+    if (!keep) coachOpen = null;
+    const oldBody = keep && drawer().querySelector('.rv-body'), top = oldBody ? oldBody.scrollTop : 0;
     const rvs = R.entries.map(e => e.rv).filter(r => !r.excluded), u = unitsFor(rvs);
     const c = FF.Coach.analyze(R.entries.map(e => ({ n: e.n, rv: e.rv })));
     let html = '<p class="muted">From your last ' + c.hands + ' saved hand' + (c.hands === 1 ? '' : 's') + '.</p><h4>Work on this</h4>';
@@ -427,8 +453,8 @@
     if (c.also.length) html += '<h4>Also watch</h4><ul class="leaks">' + c.also.map(x => '<li><b>' + UI.esc(x.title) + '</b>: ' + x.count + ' spots, about ' + u.ev(x.evLost) + ' lost.</li>').join('') + '</ul>';
     if (c.mistakes) {
       const GW = { Inaccuracy: 'Inaccuracies', Mistake: 'Mistakes', Blunder: 'Blunders' };
-      html += '<h4>Where the EV goes</h4>' + barsHtml('By position', c.byPos, u) + barsHtml('By street', c.byStreet, u) +
-        barsHtml('By grade', c.byGrade, u, r => GW[r.key]) + barsHtml('By action', c.byAction, u);
+      html += '<h4>Where the EV goes</h4><p class="muted small">Tap a bar to see its hands.</p>' + barsHtml('pos', 'By position', c.byPos, u) + barsHtml('street', 'By street', c.byStreet, u) +
+        barsHtml('grade', 'By grade', c.byGrade, u, r => GW[r.key]) + barsHtml('act', 'By action', c.byAction, u);
     }
     const hb = c.habits;
     html += '<h4>Preflop habits</h4>';
@@ -448,7 +474,24 @@
     if (u.note) html += '<p class="muted small">' + UI.esc(u.note) + '</p>';
     html += exLine(c.excluded);
     openDrawer('coach', 'Coach', '<div class="coach">' + html + '</div>');
+    if (top) drawer().querySelector('.rv-body').scrollTop = top;
     bindRows();
+    // redraw, then focus a control and scroll the list into view; the tapped bar stays in view
+    const redraw = focus => {
+      R.openCoach(true);
+      const el = focus(), list = coachOpen && drawer().querySelector('.clist');
+      if (list && el && el.classList.contains('cbar')) list.scrollIntoView({ block: 'nearest' });
+      if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); }
+    };
+    UI.$$('.cbar', drawer()).forEach(b => b.onclick = () => {
+      const id = b.dataset.b;
+      coachOpen = coachOpen && coachOpen.id === id ? null : { id: id, more: false };
+      redraw(() => drawer().querySelector('.cbar[data-b="' + id + '"]'));
+    });
+    UI.$$('.cmore', drawer()).forEach(b => b.onclick = () => {
+      coachOpen.more = true;
+      redraw(() => UI.$$('.clist .hrow', drawer())[CLIST_TOP]);
+    });
   };
   UI.unitListeners.push(() => { if (R.shown) R.render(); refreshLists(); });
   R.reset = function () { R.entries.forEach(e => { e.saved = true; }); }; // starts a fresh session; the saved history stays

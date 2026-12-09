@@ -175,31 +175,46 @@
   }
 
   // ---------------------------------------------------------------- EV lost broken down
+  // Each row also lists its hands: { n, handId, heroPos, heroCards, evLost, grade, count }, biggest loss first.
+  // A hand's evLost is the loss of its decisions in that bucket only, so a row's hands add up to the row.
+  var GRANK = { Inaccuracy: 1, Mistake: 2, Blunder: 3 };
   function breakdown(entries) {
     var pos = {}, street = {}, grade = { Inaccuracy: 0, Mistake: 0, Blunder: 0 }, act = { fold: 0, check: 0, call: 0, betraise: 0 };
-    entries.forEach(function (e) {
+    var lists = { pos: {}, street: {}, grade: {}, act: {} };
+    var addHand = function (dim, key, e, i, b) {
+      var m = lists[dim][key] || (lists[dim][key] = {}), id = e.n != null ? e.n : 'i' + i, rv = e.rv;
+      var x = m[id] || (m[id] = { n: e.n, handId: rv.handId, heroPos: rv.heroPos, heroCards: rv.heroCards, evLost: 0, grade: b.grade, count: 0 });
+      x.evLost += b.loss; x.count++;
+      if ((GRANK[b.grade] || 0) > (GRANK[x.grade] || 0)) x.grade = b.grade;
+    };
+    entries.forEach(function (e, i) {
       var rv = e.rv;
       (rv.decisions || []).forEach(function (d) {
         var b = baseOf(d);
         if (b.grade === 'Good' || !(b.loss > 0)) return;
-        var v = b.loss;
-        pos[rv.heroPos] = (pos[rv.heroPos] || 0) + v;
-        street[d.street] = (street[d.street] || 0) + v;
-        if (grade[b.grade] != null) grade[b.grade] += v;
-        act[actType(d.did && d.did.action)] += v;
+        var v = b.loss, a = actType(d.did && d.did.action);
+        pos[rv.heroPos] = (pos[rv.heroPos] || 0) + v; addHand('pos', rv.heroPos, e, i, b);
+        street[d.street] = (street[d.street] || 0) + v; addHand('street', d.street, e, i, b);
+        if (grade[b.grade] != null) { grade[b.grade] += v; addHand('grade', b.grade, e, i, b); }
+        act[a] += v; addHand('act', a, e, i, b);
       });
     });
-    var rows = function (obj, order, label) {
-      return order.filter(function (k) { return obj[k] != null; }).map(function (k) { return { key: k, label: label ? label[k] : k, evLost: rd(obj[k], 2) }; });
+    var handsOf = function (m) {
+      return Object.keys(m || {}).map(function (k) { return m[k]; })
+        .sort(function (a, b) { return b.evLost - a.evLost || (b.n || 0) - (a.n || 0); });
+    };
+    var rows = function (dimName, obj, order, label) {
+      var dim = lists[dimName];
+      return order.filter(function (k) { return obj[k] != null; }).map(function (k) { return { key: k, label: label ? label[k] : k, evLost: rd(obj[k], 2), hands: handsOf(dim[k]) }; });
     };
     var posSeen = POS_ORDER.filter(function (p) { return pos[p] != null || entries.some(function (e) { return e.rv.heroPos === p; }); });
     posSeen.forEach(function (p) { if (pos[p] == null) pos[p] = 0; });
     STREETS.forEach(function (s) { if (street[s] == null) street[s] = 0; });
     return {
-      byPos: rows(pos, posSeen),
-      byStreet: rows(street, STREETS, { preflop: 'Preflop', flop: 'Flop', turn: 'Turn', river: 'River' }),
-      byGrade: rows(grade, ['Inaccuracy', 'Mistake', 'Blunder']),
-      byAction: rows(act, ['fold', 'check', 'call', 'betraise'], { fold: 'Folds', check: 'Checks', call: 'Calls', betraise: 'Bets and raises' })
+      byPos: rows('pos', pos, posSeen),
+      byStreet: rows('street', street, STREETS, { preflop: 'Preflop', flop: 'Flop', turn: 'Turn', river: 'River' }),
+      byGrade: rows('grade', grade, ['Inaccuracy', 'Mistake', 'Blunder']),
+      byAction: rows('act', act, ['fold', 'check', 'call', 'betraise'], { fold: 'Folds', check: 'Checks', call: 'Calls', betraise: 'Bets and raises' })
     };
   }
 
