@@ -1444,6 +1444,82 @@
     if (nr.names.length > 2) return { role: role, tail: '' };
     return { role: role, tail: ' Only ' + nr.names.join(' and ') + (nr.names.length > 1 ? ' beat it.' : ' beats it.') };
   }
+  // the holdings that beat the hand right now (every two live cards, not a range; ties and draws aside), named by at most
+  // two keys: one card ('the Q♥': every holding with it beats the hand), two ranks ('KK', 'K9'), their suited or offsuit
+  // combos ('K9s'), or one exact combo ('Q♥T♥'). Fewest keys first, then the broadest. 'the Q♥ or T♥', or null when the
+  // hand is the nuts or more than two keys are needed. Cached by cards: a hand's review asks once per decision.
+  var SUIT_SYM = ['♣', '♦', '♥', '♠'], beatCache = {}, beatCacheN = 0;
+  function cardName(c) { return C.RANKS[c >> 2] + SUIT_SYM[c & 3]; }
+  function beatKeys(hole, board) {
+    if (!hole || hole.length !== 2 || board.length < 3) return null;
+    var ck = hole.concat(board).join(',');
+    if (ck in beatCache) return beatCache[ck];
+    if (beatCacheN > 500) { beatCache = {}; beatCacheN = 0; }
+    beatCacheN++;
+    return (beatCache[ck] = beatKeysOf(hole, board));
+  }
+  function beatKeysOf(hole, board) {
+    var st = C.boardState(board), hs = C.evalWith(st, hole[0], hole[1]), dead = new Uint8Array(52), beat = new Uint8Array(C.NC), B = [];
+    hole.concat(board).forEach(function (c) { dead[c] = 1; });
+    for (var i = 0; i < C.NC; i++) {
+      var a = C.C1[i], b = C.C2[i];
+      if (dead[a] || dead[b] || C.evalWith(st, a, b) <= hs) continue;
+      beat[i] = 1; B.push(i);
+    }
+    // a single-card key holds at most 47 holdings: past two of those, no two keys can cover them
+    if (!B.length || B.length > 94) return null;
+    // the live holdings of a key: kind 0 a card, 1 two ranks, 2 their suited (s) or offsuit (o) combos, 3 one combo
+    function members(k) {
+      var out = [];
+      if (k.kind === 0) { for (var x = 0; x < 52; x++) if (!dead[x] && x !== k.c) out.push(C.comboIndex(k.c, x)); return out; }
+      if (k.kind === 3) return [k.i];
+      for (var s1 = 0; s1 < 4; s1++) for (var s2 = 0; s2 < 4; s2++) {
+        var p = k.hi * 4 + s1, q = k.lo * 4 + s2;
+        if (dead[p] || dead[q] || (k.hi === k.lo && s1 >= s2)) continue;
+        if (k.kind === 2 && (s1 === s2) !== (k.sub === 's')) continue;
+        out.push(C.comboIndex(p, q));
+      }
+      return out;
+    }
+    // the keys that hold a holding and beat the hand in every live holding they hold
+    function keysOf(i) {
+      var a = C.C1[i], b = C.C2[i], hi = Math.max(a >> 2, b >> 2), lo = Math.min(a >> 2, b >> 2);
+      var ks = [{ kind: 0, c: Math.max(a, b) }, { kind: 0, c: Math.min(a, b) }, { kind: 1, hi: hi, lo: lo }];
+      if (hi !== lo) ks.push({ kind: 2, hi: hi, lo: lo, sub: (a & 3) === (b & 3) ? 's' : 'o' });
+      ks.push({ kind: 3, i: i });
+      return ks.filter(function (k) { k.m = members(k); return k.m.length && k.m.every(function (j) { return beat[j]; }); });
+    }
+    // every cover has a key with the first holding, and a key with the first holding that key leaves out
+    var best = null;
+    keysOf(B[0]).forEach(function (k1) {
+      var got = new Uint8Array(C.NC);
+      k1.m.forEach(function (j) { got[j] = 1; });
+      var rest = B.filter(function (j) { return !got[j]; });
+      var covers = !rest.length ? [[k1]] : keysOf(rest[0]).filter(function (k2) {
+        var g2 = new Uint8Array(C.NC); k2.m.forEach(function (j) { g2[j] = 1; });
+        return rest.every(function (j) { return g2[j]; });
+      }).map(function (k2) { return [k1, k2]; });
+      covers.forEach(function (cv) {
+        cv.sort(function (x, y) { return x.kind - y.kind || keyRank(y) - keyRank(x); });
+        if (!best || coverBefore(cv, best)) best = cv;
+      });
+    });
+    return best ? keyWords(best) : null;
+  }
+  function keyRank(k) { return k.kind === 0 ? k.c : k.kind === 3 ? Math.max(C.C1[k.i], C.C2[k.i]) * 64 + Math.min(C.C1[k.i], C.C2[k.i]) : k.hi * 16 + k.lo; }
+  // fewer keys first, then broader kinds key by key
+  function coverBefore(a, b) {
+    if (a.length !== b.length) return a.length < b.length;
+    for (var i = 0; i < a.length; i++) if (a[i].kind !== b[i].kind) return a[i].kind < b[i].kind;
+    return false;
+  }
+  function keyWords(cv) {
+    return cv.map(function (k, n) {
+      if (k.kind === 0) return (n && cv[0].kind === 0 ? '' : 'the ') + cardName(k.c);
+      if (k.kind === 3) { var a = C.C1[k.i], b = C.C2[k.i]; return cardName(Math.max(a, b)) + cardName(Math.min(a, b)); }
+      return C.RANKS[k.hi] + C.RANKS[k.lo] + (k.kind === 2 ? k.sub : '');
+    }).join(' or ');
+  }
   function roleLine(h, seat, d, why, po, mw, best) {
     var ft = d.feat, f = d.factors, dr = F(f, 'draw'), eq = po ? po.have : heroEq(d), did = d.did.action, agg = isAgg(did) || isAgg(best);
     var outs = dr && d.street !== 'river' ? dr.outs : 0, uw = unmark(why), hole = h.players[seat] && h.players[seat].hole;
@@ -1455,8 +1531,11 @@
     var role = drawy ? 'a draw' : bluffC ? 'a bluff' : big || (po ? po.have >= 0.55 : eq >= 0.6) ? 'a value hand' : eq < 0.35 ? (agg ? 'a bluff' : 'a weak hand') : po ? 'a bluff-catcher' : 'a showdown hand';
     var name = hole && hole.length === 2 ? 'Your ' + C.CLASS_NAME[C.classOfCards(hole[0], hole[1])] : 'Your hand';
     // a value hand at the top of what the board allows says so, and names the few hands that beat it
-    var nw = role === 'a value hand' && ft.hand.kind !== 'board' ? nutWords(nutRank(hole, d.board)) : null;
+    var vh = role === 'a value hand' && ft.hand.kind !== 'board', nr = vh ? nutRank(hole, d.board) : null, nw = nutWords(nr);
     if (nw && nw.role) role = nw.role;
+    // one or two keys cover every holding that beats it: name them ('Only the Q♥ or T♥ beats it.')
+    var bk = vh && !(nr && !nr.better) ? beatKeys(hole, d.board) : null;
+    if (bk) nw = { role: nw && nw.role, tail: ' Only ' + bk + ' beats it.' };
     // graded against a player model when facing a bet: the equity line gives that player's number and the balanced one
     var xl = po && d.exploit && d.exploit.gradedBy === 'exploit' && uw.indexOf('against a balanced range') < 0 ? ' ' + xEqLine(d) : '';
     var eqT = xl ? '' : uw.indexOf(pc(eq) + ' equity') >= 0 || uw.indexOf(pc(eq) + ' against') >= 0 ? '' : 'about ' + (po ? P('have', eq) : P('eq', eq, { mw: mw })) + ' equity against ' + (po ? 'the range that bets here' : mw ? 'each other range' : 'the opponent\'s range');

@@ -251,7 +251,8 @@
       const unopened = L.currentBet <= bb;
       [2.2, 2.5, 3].forEach(x => out.push({ label: x + 'x', to: unopened ? x * bb : x * L.currentBet }));
     } else {
-      [[1 / 3, '⅓'], [0.5, '½'], [2 / 3, '⅔'], [1, 'Pot']].forEach(f => out.push({ label: f[1], to: L.currentBet + f[0] * (L.pot + L.toCall) }));
+      // the baseline's sizes: a third, half and three-quarters (the library solves a third and three-quarters)
+      [[1 / 3, '⅓'], [0.5, '½'], [0.75, '¾'], [1, 'Pot']].forEach(f => out.push({ label: f[1], to: L.currentBet + f[0] * (L.pot + L.toCall) }));
     }
     out.push({ label: 'All in', to: L.maxTo });
     return out.map(p => Object.assign(p, { to: snapTo(p.to, L, fineStep(h)) }));
