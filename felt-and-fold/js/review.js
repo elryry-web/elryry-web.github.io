@@ -1121,7 +1121,7 @@
     kicker: { term: 'kicker', phrases: ['kicker'], def: 'Your other card when you have a pair. When two players hold the same pair, the higher kicker wins.' },
     set: { term: 'set', phrases: ['set of'], def: 'Three of a kind made with a pocket pair and one matching card on the board. Sets are strong and hard to see coming.' },
     trips: { term: 'trips', phrases: ['trips', 'trip'], def: 'Three of a kind made with one card in your hand and a pair on the board. Another player can hold the same card, which makes the kicker matter.' },
-    nuts: { term: 'the nuts', phrases: ['nuts', 'nut flush', 'nut straight'], def: 'The best possible hand on this board. A nut flush is the highest flush the board allows.' },
+    nuts: { term: 'the nuts', phrases: ['nuts', 'nut flush', 'nut straight'], def: 'The best possible hand on this board (a nut flush is the highest flush it allows). Another hand can still tie the nuts and split the pot.' },
     draw: { term: 'draw', phrases: ['draw', 'drawing'], def: 'A hand that is not made yet but can improve to a strong one, like four cards to a flush. It needs the right card to come.' },
     flushDraw: { term: 'flush draw', phrases: ['nut flush draw', 'flush draw'], def: 'Four cards of one suit, needing a fifth. Nine cards complete it.' },
     straightDraw: { term: 'straight draw', phrases: ['open-ended straight draw', 'open-ended', 'straight draw'], def: 'Four cards toward a straight. An open-ended draw like 9-8-7-6 completes with a card at either end: eight outs.' },
@@ -1447,32 +1447,62 @@
   // the holdings that beat the hand right now (every two live cards, not a range; ties and draws aside), named by at most
   // two keys: one card ('the Q♥': every holding with it beats the hand), two ranks ('KK', 'K9'), their suited or offsuit
   // combos ('K9s'), or one exact combo ('Q♥T♥'). Fewest keys first, then the broadest. 'the Q♥ or T♥', or null when the
-  // hand is the nuts or more than two keys are needed. Cached by cards: a hand's review asks once per decision.
-  var SUIT_SYM = ['♣', '♦', '♥', '♠'], beatCache = {}, beatCacheN = 0;
+  // hand is the nuts or more than two keys are needed. Cached by cards and mode: a hand's review asks once per decision.
+  var SUIT_SYM = ['♣', '♦', '♥', '♠'], keyCache = {}, keyCacheN = 0;
   function cardName(c) { return C.RANKS[c >> 2] + SUIT_SYM[c & 3]; }
-  function beatKeys(hole, board) {
+  function handKeys(hole, board, mode) {
     if (!hole || hole.length !== 2 || board.length < 3) return null;
-    var ck = hole.concat(board).join(',');
-    if (ck in beatCache) return beatCache[ck];
-    if (beatCacheN > 500) { beatCache = {}; beatCacheN = 0; }
-    beatCacheN++;
-    return (beatCache[ck] = beatKeysOf(hole, board));
+    var ck = mode + ':' + hole.concat(board).join(',');
+    if (ck in keyCache) return keyCache[ck];
+    if (keyCacheN > 500) { keyCache = {}; keyCacheN = 0; }
+    keyCacheN++;
+    return (keyCache[ck] = keyCover(hole, board, mode));
   }
-  function beatKeysOf(hole, board) {
-    var st = C.boardState(board), hs = C.evalWith(st, hole[0], hole[1]), dead = new Uint8Array(52), beat = new Uint8Array(C.NC), B = [];
+  function beatKeys(hole, board) {
+    var r = handKeys(hole, board, 'beat');
+    return r && r.cv ? keyWords(r.cv) : null;
+  }
+  // the nuts can still be tied: ' Only another 87 ties it.', ' Any other ten ties it.', ' Other hands can tie it.', or ''
+  function tieTail(hole, board) {
+    var r = handKeys(hole, board, 'tie');
+    if (!r) return '';
+    return r.cv ? ' ' + tieWords(r.cv, hole) + ' ties it.' : ' Other hands can tie it.';
+  }
+  // the cover of the live holdings that beat the hand (mode 'beat') or score the same (mode 'tie'): { cv: one or two keys,
+  // or null when more are needed, n: holdings }. Null when there are none. Only the tie search uses rank keys.
+  function keyCover(hole, board, mode) {
+    var st = C.boardState(board), hs = C.evalWith(st, hole[0], hole[1]), dead = new Uint8Array(52), hit = new Uint8Array(C.NC), B = [];
+    var tie = mode === 'tie';
     hole.concat(board).forEach(function (c) { dead[c] = 1; });
     for (var i = 0; i < C.NC; i++) {
       var a = C.C1[i], b = C.C2[i];
-      if (dead[a] || dead[b] || C.evalWith(st, a, b) <= hs) continue;
-      beat[i] = 1; B.push(i);
+      if (dead[a] || dead[b]) continue;
+      var sc = C.evalWith(st, a, b);
+      if (tie ? sc !== hs : sc <= hs) continue;
+      hit[i] = 1; B.push(i);
     }
-    // a single-card key holds at most 47 holdings: past two of those, no two keys can cover them
-    if (!B.length || B.length > 94) return null;
-    // the live holdings of a key: kind 0 a card, 1 two ranks, 2 their suited (s) or offsuit (o) combos, 3 one combo
+    if (!B.length) return null;
+    // a single-card key holds at most 47 holdings, a rank key at most 178: past two of those, no two keys can cover them
+    if (B.length > (tie ? 356 : 94)) return { cv: null, n: B.length };
+    // the live holdings of a key: kind 0 a card, 1 two ranks, 2 their suited (s) or offsuit (o) combos, 3 one combo,
+    // 4 every live card of one rank (with any other card)
     function members(k) {
       var out = [];
       if (k.kind === 0) { for (var x = 0; x < 52; x++) if (!dead[x] && x !== k.c) out.push(C.comboIndex(k.c, x)); return out; }
       if (k.kind === 3) return [k.i];
+      if (k.kind === 4) {
+        var seen = new Uint8Array(C.NC);
+        for (var s = 0; s < 4; s++) {
+          var c = k.r * 4 + s;
+          if (dead[c]) continue;
+          for (var y = 0; y < 52; y++) {
+            if (dead[y] || y === c) continue;
+            var j = C.comboIndex(c, y);
+            if (!seen[j]) { seen[j] = 1; out.push(j); }
+          }
+        }
+        return out;
+      }
       for (var s1 = 0; s1 < 4; s1++) for (var s2 = 0; s2 < 4; s2++) {
         var p = k.hi * 4 + s1, q = k.lo * 4 + s2;
         if (dead[p] || dead[q] || (k.hi === k.lo && s1 >= s2)) continue;
@@ -1481,13 +1511,14 @@
       }
       return out;
     }
-    // the keys that hold a holding and beat the hand in every live holding they hold
+    // the keys that hold a holding and match the mode in every live holding they hold
     function keysOf(i) {
       var a = C.C1[i], b = C.C2[i], hi = Math.max(a >> 2, b >> 2), lo = Math.min(a >> 2, b >> 2);
       var ks = [{ kind: 0, c: Math.max(a, b) }, { kind: 0, c: Math.min(a, b) }, { kind: 1, hi: hi, lo: lo }];
       if (hi !== lo) ks.push({ kind: 2, hi: hi, lo: lo, sub: (a & 3) === (b & 3) ? 's' : 'o' });
       ks.push({ kind: 3, i: i });
-      return ks.filter(function (k) { k.m = members(k); return k.m.length && k.m.every(function (j) { return beat[j]; }); });
+      if (tie) { ks.push({ kind: 4, r: hi }); if (hi !== lo) ks.push({ kind: 4, r: lo }); }
+      return ks.filter(function (k) { k.m = members(k); return k.m.length && k.m.every(function (j) { return hit[j]; }); });
     }
     // every cover has a key with the first holding, and a key with the first holding that key leaves out
     var best = null;
@@ -1500,17 +1531,19 @@
         return rest.every(function (j) { return g2[j]; });
       }).map(function (k2) { return [k1, k2]; });
       covers.forEach(function (cv) {
-        cv.sort(function (x, y) { return x.kind - y.kind || keyRank(y) - keyRank(x); });
+        cv.sort(function (x, y) { return kindOrd(x) - kindOrd(y) || keyRank(y) - keyRank(x); });
         if (!best || coverBefore(cv, best)) best = cv;
       });
     });
-    return best ? keyWords(best) : null;
+    return { cv: best, n: B.length };
   }
-  function keyRank(k) { return k.kind === 0 ? k.c : k.kind === 3 ? Math.max(C.C1[k.i], C.C2[k.i]) * 64 + Math.min(C.C1[k.i], C.C2[k.i]) : k.hi * 16 + k.lo; }
+  // a rank key is the broadest kind: it sorts before a card
+  function kindOrd(k) { return k.kind === 4 ? -1 : k.kind; }
+  function keyRank(k) { return k.kind === 0 ? k.c : k.kind === 4 ? k.r : k.kind === 3 ? Math.max(C.C1[k.i], C.C2[k.i]) * 64 + Math.min(C.C1[k.i], C.C2[k.i]) : k.hi * 16 + k.lo; }
   // fewer keys first, then broader kinds key by key
   function coverBefore(a, b) {
     if (a.length !== b.length) return a.length < b.length;
-    for (var i = 0; i < a.length; i++) if (a[i].kind !== b[i].kind) return a[i].kind < b[i].kind;
+    for (var i = 0; i < a.length; i++) if (a[i].kind !== b[i].kind) return kindOrd(a[i]) < kindOrd(b[i]);
     return false;
   }
   function keyWords(cv) {
@@ -1519,6 +1552,18 @@
       if (k.kind === 3) { var a = C.C1[k.i], b = C.C2[k.i]; return cardName(Math.max(a, b)) + cardName(Math.min(a, b)); }
       return C.RANKS[k.hi] + C.RANKS[k.lo] + (k.kind === 2 ? k.sub : '');
     }).join(' or ');
+  }
+  // a tie cover in words, with its opening: 'Only another 87', 'Only 87 or 65', 'Any other ten'. 'another' and 'other'
+  // when the hero holds that hand or that rank
+  function tieWords(cv, hole) {
+    var hi = Math.max(hole[0] >> 2, hole[1] >> 2), lo = Math.min(hole[0] >> 2, hole[1] >> 2), suited = (hole[0] & 3) === (hole[1] & 3);
+    var w = cv.map(function (k, n) {
+      if (k.kind === 4) return 'any ' + (k.r === hi || k.r === lo ? 'other ' : '') + RANK_LC[k.r];
+      if (k.kind === 0) return (n && cv[0].kind === 0 ? '' : 'the ') + cardName(k.c);
+      var mine = (k.kind === 1 || (k.kind === 2 && (k.sub === 's') === suited)) && k.hi === hi && k.lo === lo;
+      return (mine ? 'another ' : '') + keyWords([k]);
+    }).join(' or ');
+    return cv[0].kind === 4 ? cap(w) : 'Only ' + w;
   }
   function roleLine(h, seat, d, why, po, mw, best) {
     var ft = d.feat, f = d.factors, dr = F(f, 'draw'), eq = po ? po.have : heroEq(d), did = d.did.action, agg = isAgg(did) || isAgg(best);
@@ -1536,6 +1581,8 @@
     // one or two keys cover every holding that beats it: name them ('Only the Q♥ or T♥ beats it.')
     var bk = vh && !(nr && !nr.better) ? beatKeys(hole, d.board) : null;
     if (bk) nw = { role: nw && nw.role, tail: ' Only ' + bk + ' beats it.' };
+    // the nuts can still split the pot: name the hands that tie it ('Only another 87 ties it.')
+    if (vh && nr && !nr.better) nw = { role: nw.role, tail: tieTail(hole, d.board) };
     // graded against a player model when facing a bet: the equity line gives that player's number and the balanced one
     var xl = po && d.exploit && d.exploit.gradedBy === 'exploit' && uw.indexOf('against a balanced range') < 0 ? ' ' + xEqLine(d) : '';
     var eqT = xl ? '' : uw.indexOf(pc(eq) + ' equity') >= 0 || uw.indexOf(pc(eq) + ' against') >= 0 ? '' : 'about ' + (po ? P('have', eq) : P('eq', eq, { mw: mw })) + ' equity against ' + (po ? 'the range that bets here' : mw ? 'each other range' : 'the opponent\'s range');
