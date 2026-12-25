@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Front Row</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1b0d11">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self' https: wss:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237c2433'/%3E%3Cpath d='M9 8h14v10H9z' fill='%23f7e9dc'/%3E%3Cpath d='M5 26a5 5 0 0 1 10 0zm12 0a5 5 0 0 1 10 0z' fill='%231b0d11'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/ui.js"></script>
+</head>
+<body data-view="loading">
+
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M3 3l18 18"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 11 6-4v10l-6-4"/></symbol>
+  <symbol id="i-cam-off" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 11 6-4v10l-6-4M3 3l18 18"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-leave" viewBox="0 0 24 24"><path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-4.6L20 8.5M20 4v4.5h-4.5M20 13a8 8 0 0 1-14 4.6L4 15.5M4 20v-4.5h4.5"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+</svg>
+
+<div id="house" aria-hidden="true"><i class="drape left"></i><i class="drape right"></i><i class="valance"></i><i class="seats"></i></div>
+
+<!-- Full-page message: joining, leaving, bad link, first visit -->
+<main id="card" hidden>
+  <h1 id="cardTitle"></h1>
+  <p id="cardText"></p>
+  <button id="cardGo" class="primary big"></button>
+  <button id="cardAlt" class="second"></button>
+  <p id="cardFine" class="fine"></p>
+  <div id="cardLinks" class="links" hidden><button id="cardSend" class="quiet">Send your link</button><button id="cardName" class="quiet">Change name</button></div>
+</main>
+
+<main id="setup" hidden>
+  <div id="setupEdge">
+    <h1>Set this up in Edge</h1>
+    <p>This browser can show your screen, but it can't send game sound. Edge can do both, and its picture is sharper.</p>
+    <p>Edge and this browser don't share saved data. Setting up here makes a second room with a different link.</p>
+    <label for="setupAddress">Open this address in Edge</label>
+    <div class="row"><input id="setupAddress" class="address" readonly><button id="setupCopy" class="primary">Copy address</button></div>
+    <button id="setupAnyway" class="quiet">Set up here anyway</button>
+  </div>
+  <div id="setupPhone" hidden>
+    <h1>Is Front Row already on your computer?</h1>
+    <p>Open it there and choose <b>Use on my phone</b>. Then scan the code with this phone's camera. That way your link stays the same.</p>
+    <button id="setupPhoneNew" class="quiet">No, set up here</button>
+  </div>
+  <form id="setupForm">
+    <h1>Front Row</h1>
+    <p>Video calls and screen sharing with one person at a time.</p>
+    <label for="setupName">Your first name</label>
+    <input id="setupName" maxlength="40" autocomplete="given-name" required>
+    <p class="fine">The person you call will see this name.</p>
+    <button class="primary big">Continue</button>
+  </form>
+</main>
+
+<main id="guest" hidden>
+  <h1 class="sr">Front Row</h1>
+  <video id="screen" playsinline autoplay muted aria-label="Shared screen"></video>
+  <video id="solo" playsinline autoplay muted hidden></video>
+  <div id="note" role="status"><p id="noteTitle" class="title"></p><p id="noteText"></p><button id="noteGo" class="primary" hidden>Try again</button></div>
+  <div id="alerts">
+    <button id="lost" class="pill" hidden></button>
+    <button id="muted" class="pill" hidden><svg><use href="#i-sound-off"/></svg>Sound off. Tap to hear</button>
+  </div>
+  <div id="tile" role="button" tabindex="0" data-corner="tr" hidden>
+    <video id="face" playsinline autoplay muted></video>
+    <video id="self" class="mirror" playsinline autoplay muted></video>
+  </div>
+  <div id="soundPanel" class="panel" role="group" aria-label="Sound" hidden>
+    <div class="vol" id="gameRow"><label for="gameVol">Game sound</label><button id="gameMute"></button><input id="gameVol" type="range" min="0" max="100"></div>
+    <div class="vol"><label for="voiceVol" id="voiceLabel">Voice</label><button id="voiceMute"></button><input id="voiceVol" type="range" min="0" max="100"></div>
+    <p id="iosVol" class="fine" hidden>Use the buttons on the side of your phone to change the volume.</p>
+    <button id="guestStatsBtn" class="quiet" aria-expanded="false" aria-controls="guestStats">Connection details</button>
+  </div>
+  <div id="guestStats" class="panel stats" role="group" aria-label="Connection details" hidden><button class="quiet" id="guestStatsClose">Close</button><dl></dl></div>
+  <nav id="bar" aria-label="Call controls">
+    <button id="gMic"></button>
+    <button id="gCam"></button>
+    <button id="gFlip" hidden></button>
+    <button id="gShare" hidden></button>
+    <button id="gSound" aria-expanded="false" aria-controls="soundPanel"></button>
+    <button id="gFull"></button>
+    <button id="gPanel" hidden></button>
+  </nav>
+  <button id="gLeave"><svg><use href="#i-leave"/></svg><span>Leave</span></button>
+</main>
+
+<main id="host" hidden>
+  <header><h1>Front Row</h1><p id="hStatus" role="status"></p><button id="hRetry" class="primary" hidden>Try again</button></header>
+  <section id="show" aria-label="Your screen">
+    <h2 id="shareTitle"></h2>
+    <p id="shareText"></p>
+    <div id="noAudio" class="notice" hidden>
+      <p><b>Game sound needs Edge.</b> This browser can only share the picture. Edge sends the sound too, and a sharper picture. Open this address there.</p>
+      <div class="row"><input id="edgeAddress" class="address" readonly aria-label="Page address"><button id="edgeCopy">Copy address</button></div>
+    </div>
+    <button id="share" class="primary big"></button>
+    <p id="ownSound" class="fine">Sound from games or videos playing in Edge itself isn't sent. Play browser games in another browser, such as Firefox.</p>
+    <p id="live" hidden></p>
+    <div id="lowered" class="notice row" role="status" hidden><p id="loweredText"></p><button id="tryFull">Try full quality</button></div>
+    <div id="warnings" role="status"></div>
+    <fieldset id="presets"><legend>Picture quality</legend>
+      <label><input type="radio" name="preset" value="1440p60"><span><b>1440p</b><i id="note1440">Best for most</i></span></label>
+      <label><input type="radio" name="preset" value="1080p60"><span><b>1080p</b><i id="note1080">Slower internet</i></span></label>
+      <label><input type="radio" name="preset" value="4k60"><span><b>4K</b><i>Experimental</i></span></label>
+    </fieldset>
+    <div class="links"><button id="tipsBtn" class="quiet">Sharing tips</button><button id="hStatsBtn" class="quiet" aria-expanded="false" aria-controls="hStats">Connection details</button></div>
+    <div id="hStats" class="stats" hidden><dl></dl></div>
+  </section>
+  <section id="call" aria-label="Your call">
+    <div id="faces"><video id="hFace" playsinline autoplay muted hidden></video><video id="hSelf" class="mirror" playsinline autoplay muted hidden></video><p id="facesText"></p></div>
+    <p id="nudge" class="notice" hidden></p>
+    <button id="hLost" class="primary" hidden></button>
+    <div class="pair"><button id="hMic"></button><button id="hCam"></button></div>
+    <div class="vol" id="hVol"><label for="hVoiceVol">Their voice</label><button id="hVoiceMute"></button><input id="hVoiceVol" type="range" min="0" max="100"></div>
+    <button id="bigger" class="quiet" hidden>Make their picture bigger</button>
+  </section>
+  <section id="invite" aria-label="Your link">
+    <h2>Your link</h2>
+    <p>Send this to the person you want to call. It stays the same every time.</p>
+    <div class="row"><input id="link" class="address" readonly aria-label="Link to send"><button id="copy" class="primary">Copy link</button></div>
+    <p id="localNote" class="fine" hidden>This page is running only on this PC, so the link works only here. <a id="localTest" target="_blank" rel="noopener">Open a muted test view</a></p>
+    <div class="links"><button id="phoneBtn" class="quiet">Use on my phone</button><button id="rename" class="quiet">Change name</button><button id="newLink" class="quiet">New link</button></div>
+  </section>
+</main>
+
+<button id="tapSound" class="primary big" hidden><svg><use href="#i-sound"/></svg>Tap for sound</button>
+<audio id="voice" autoplay muted></audio>
+<div id="toast" role="status"></div>
+
+<dialog id="tips" aria-labelledby="tipsTitle">
+  <h2 id="tipsTitle">Before you share</h2>
+  <ol>
+    <li>Pick <b>Entire screen</b>.</li>
+    <li id="tipAudio">Turn on <b>Also share system audio</b>, or the game will be silent.</li>
+    <li id="tipOwn">Play browser games in another browser, such as Firefox. Sound from Edge itself isn't sent.</li>
+    <li>Turn on <b>Do Not Disturb</b> in Windows, so your messages stay private.</li>
+  </ol>
+  <div class="row"><button id="tipsGo" class="primary">Choose my screen</button><button id="tipsClose">Close</button></div>
+</dialog>
+<dialog id="confirmNew" aria-labelledby="newTitle">
+  <h2 id="newTitle">Make a new link?</h2>
+  <p>This device stops using the old link, and anyone watching now will be disconnected. You'll need to send the new link.</p>
+  <p class="notice">The old link keeps working on your other devices until you set them up again. Open “Use on my phone” here, then scan the new code with each one.</p>
+  <div class="row"><button id="newYes" class="primary">Make a new link</button><button id="newNo">Keep this one</button></div>
+</dialog>
+<dialog id="phoneBox" aria-labelledby="phoneTitle">
+  <h2 id="phoneTitle">Use on my phone</h2>
+  <p id="phoneHide" class="notice">You're sharing your screen, so your guest would see this code. Stop sharing first.</p>
+  <div id="phoneShow">
+    <p>Scan this with your phone's camera. Open it in the browser you'll call from.</p>
+    <div id="qr"></div>
+    <p class="notice"><b>This is only for you.</b> Anyone who has this code or link can answer calls as you. Don't send it to your guest.</p>
+    <p id="phoneLocal" class="fine">This page is running only on this PC, so your phone can't open it yet.</p>
+  </div>
+  <div class="row"><button id="phoneCopy">Copy my own link</button><button id="phoneClose" class="primary">Done</button></div>
+</dialog>
+<dialog id="nameBox" aria-labelledby="nameTitle">
+  <form id="nameForm"><h2 id="nameTitle">Change your name</h2>
+  <label for="nameInput">Your first name</label><input id="nameInput" maxlength="40" required>
+  <p class="fine">If you're on a call, it will reconnect. Links you already sent keep working, but show the old name.</p>
+  <div class="row"><button class="primary">Save</button><button type="button" id="nameNo">Cancel</button></div></form>
+</dialog>
+<noscript><p class="nojs">Front Row needs JavaScript. Turn it on in your browser and load this page again.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,132 @@
+// Numbers for the stats panel. Each side measures its half; merge() puts them together.
+import { codecName } from './media.js';
+
+export const EMPTY = Object.freeze({
+  width: null, height: null, fps: null, mbps: null, codec: null, encoder: null, hardware: null, limitedBy: null, rttMs: null,
+  jitterBufferMs: null, encodeMs: null, decodeMs: null, delayMs: null, delayKind: 'estimate', packetLossPct: null, path: null,
+});
+const NAMES = { av1: 'AV1', h265: 'HEVC', h264: 'H.264', vp9: 'VP9', vp8: 'VP8' };
+const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
+const round = (x, d = 1) => (num(x) === null ? null : Math.round(x * 10 ** d) / 10 ** d);
+/** Change since last time, or null on the first look or after a counter restarted. */
+const diff = (now, was, k) => (num(now?.[k]) !== null && num(was?.[k]) !== null && now[k] >= was[k] ? now[k] - was[k] : null);
+const per = (a, b, scale = 1) => (a === null || !b ? null : (a / b) * scale);
+
+/** One reader per consumer: rates are worked out between its own calls. */
+export class Sampler {
+  constructor(role) { this.role = role; this.pc = null; this.was = null; }
+
+  /** pc: the media connection. screen: its screen video transceiver. */
+  async read(pc, screen) {
+    if (!pc || !screen) return null;
+    if (pc !== this.pc) { this.pc = pc; this.was = null; }
+    const all = [...(await pc.getStats()).values()];
+    const byId = new Map(all.map((s) => [s.id, s]));
+    const type = this.role === 'host' ? 'outbound-rtp' : 'inbound-rtp';
+    const track = this.role === 'host' ? screen.sender.track : screen.receiver.track;
+    const mine = all.filter((s) => s.type === type && (s.kind || s.mediaType) === 'video');
+    let rtp = mine.find((s) => s.mid != null && s.mid === screen.mid) || mine.find((s) => track && s.trackIdentifier === track.id);
+    if (!rtp) {                                                   // engines that report neither
+      const own = [...(await (this.role === 'host' ? screen.sender : screen.receiver).getStats()).values()];
+      rtp = own.find((s) => s.type === type);
+    }
+    const pair = byId.get(all.find((s) => s.type === 'transport' && s.selectedCandidatePairId)?.selectedCandidatePairId)
+      || all.find((s) => s.type === 'candidate-pair' && (s.selected || (s.nominated && s.state === 'succeeded')));
+    const ends = pair && [byId.get(pair.localCandidateId), byId.get(pair.remoteCandidateId)];
+    const was = this.was;
+    this.was = rtp || null;
+    const secs = per(diff(rtp, was, 'timestamp'), 1000);
+    const codec = NAMES[codecName(byId.get(rtp?.codecId)?.mimeType)] || null;
+    const half = {
+      width: num(rtp?.frameWidth), height: num(rtp?.frameHeight), codec,
+      rttMs: pair && num(pair.currentRoundTripTime) !== null ? round(pair.currentRoundTripTime * 1000) : null,
+      path: !ends || !ends[0] ? null : ends.some((c) => c?.candidateType === 'relay') ? 'relay' : 'direct',
+    };
+    const frames = diff(rtp, was, this.role === 'host' ? 'framesEncoded' : 'framesDecoded');
+    // A rate over the interval; the browser's own figure only on the first read.
+    half.fps = round(per(frames, secs) ?? num(rtp?.framesPerSecond));
+    half.mbps = round(per(diff(rtp, was, this.role === 'host' ? 'bytesSent' : 'bytesReceived'), secs, 8e-6), 2);
+    if (this.role === 'host') {
+      half.targetMbps = round(per(num(rtp?.targetBitrate), 1e6), 2);
+      half.encodeMs = round(per(diff(rtp, was, 'totalEncodeTime'), frames, 1000));
+      half.sendMs = round(per(diff(rtp, was, 'totalPacketSendDelay'), diff(rtp, was, 'packetsSent'), 1000));
+      half.encoder = rtp?.encoderImplementation || null;
+      half.hardware = typeof rtp?.powerEfficientEncoder === 'boolean' ? rtp.powerEfficientEncoder : null;
+      half.limitedBy = rtp?.qualityLimitationReason && rtp.qualityLimitationReason !== 'none' ? rtp.qualityLimitationReason : null;
+      const back = all.find((s) => s.type === 'remote-inbound-rtp' && s.id === rtp?.remoteId);
+      if (half.rttMs === null && num(back?.roundTripTime) !== null) half.rttMs = round(back.roundTripTime * 1000);
+    } else {
+      half.decodeMs = round(per(diff(rtp, was, 'totalDecodeTime'), frames, 1000));
+      half.jitterBufferMs = round(per(diff(rtp, was, 'jitterBufferDelay'), diff(rtp, was, 'jitterBufferEmittedCount'), 1000));
+      const lost = diff(rtp, was, 'packetsLost'), got = diff(rtp, was, 'packetsReceived');
+      half.packetLossPct = got === null ? null : round(per(lost ?? 0, (lost ?? 0) + got, 100) ?? 0, 2);
+      const dropped = diff(rtp, was, 'framesDropped'), came = diff(rtp, was, 'framesReceived');
+      half.droppedPct = round(per(dropped, came, 100));
+    }
+    return half;
+  }
+}
+
+/**
+ * Measured delay on the guest: from the moment the host's browser captured a frame to the moment this browser
+ * expects to show it. captureTime is a real timestamp from the host, moved onto this clock by the browser
+ * (RTCP reports, or capture times carried in the packets). It leaves out the game's own delay and the monitor's.
+ * Looks for whichever <video> the page is showing the screen in; the room does not own that element.
+ */
+export function measureDelay(stream) {
+  return new Promise((res) => {
+    let el = null;
+    try { el = [...document.querySelectorAll('video')].find((v) => v.srcObject === stream && !v.paused); } catch {}
+    if (!el || typeof el.requestVideoFrameCallback !== 'function') return res(null);
+    const seen = [];
+    let over = false;
+    const end = () => { if (over) return; over = true; clearTimeout(timer); seen.sort((a, b) => a - b); res(seen.length ? round(seen[seen.length >> 1]) : null); };
+    const timer = setTimeout(end, 400);
+    const frame = (_, m) => {
+      if (over) return;
+      const d = m.expectedDisplayTime - m.captureTime;
+      if (d > 0 && d < 10000) seen.push(d);
+      if (seen.length >= 5 || !(d > 0)) return end();
+      el.requestVideoFrameCallback(frame);
+    };
+    el.requestVideoFrameCallback(frame);
+  });
+}
+
+/** Sum of the known parts, plus half a frame waiting for capture and half a frame waiting for the screen. */
+export function estimateDelay(host, guest) {
+  if (num(guest?.jitterBufferMs) === null || num(guest?.rttMs ?? host?.rttMs) === null) return null;
+  const frame = 1000 / (guest.fps || 60);
+  return round(frame + (host?.encodeMs || 0) + (host?.sendMs || 0) + (guest.rttMs ?? host.rttMs) / 2 + guest.jitterBufferMs + (guest.decodeMs || 0));
+}
+
+/** The full panel. What arrived beats what was sent; how it was made comes from the host. */
+export function merge(host, guest) {
+  const pick = (k, a, b) => a?.[k] ?? b?.[k] ?? null;
+  const out = { ...EMPTY };
+  for (const k of ['width', 'height', 'fps', 'mbps', 'rttMs', 'codec', 'path']) out[k] = pick(k, guest, host);
+  for (const k of ['jitterBufferMs', 'decodeMs', 'packetLossPct']) out[k] = guest?.[k] ?? null;
+  for (const k of ['encoder', 'hardware', 'limitedBy', 'encodeMs']) out[k] = host?.[k] ?? null;
+  if (num(guest?.delayMs) !== null) { out.delayMs = guest.delayMs; out.delayKind = guest.delayKind === 'measured' ? 'measured' : 'estimate'; }
+  else out.delayMs = estimateDelay(host, guest);
+  return out;
+}
+
+/** Only known fields with plain values survive the trip from the other side. */
+export function cleanHalf(h) {
+  if (!h || typeof h !== 'object') return null;
+  const out = {};
+  for (const k of [...Object.keys(EMPTY), 'sendMs', 'droppedPct', 'hidden']) {
+    const v = h[k];
+    if (num(v) !== null || typeof v === 'boolean' || v === null) out[k] = v;
+    else if (typeof v === 'string') out[k] = v.slice(0, 60);
+  }
+  return out;
+}
+
+/** Is the guest's device falling behind? Its tab must be visible for the numbers to mean anything. */
+export function struggling(guest, sentFps) {
+  if (!guest || guest.hidden || !(sentFps > 10)) return false;
+  if (guest.droppedPct > 25) return true;
+  return guest.decodeMs > 0 && guest.decodeMs > 1200 / sentFps && guest.fps < sentFps * 0.75;
+}
