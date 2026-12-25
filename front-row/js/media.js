@@ -57,14 +57,58 @@ export function ownAudioIsOut(video, audio) {
 }
 export const micConstraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: { ideal: 1 } } };
 /** No aspect ratio, and no software crop where the browser lets us say so: heads stay in. Phones turn the picture by themselves. */
-export const camConstraints = (facing = 'user', exact = false) => ({ video: {
-  width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 }, resizeMode: { ideal: 'none' },
-  facingMode: exact ? { exact: facing } : { ideal: facing },
+export const camConstraints = (facing = 'user', exact = false, quality = '720p', id = '') => ({ video: {
+  ...camSize(quality), ...(id && !exact ? { deviceId: { ideal: id } } : { facingMode: exact ? { exact: facing } : { ideal: facing } }),
 } });
-/** Sender settings for the camera. Only the sender changes, never the capture, so the camera isn't restarted mid-call. */
-export function camTuning(track, tile) {
-  const p = tile ? CONFIG.camTile : CONFIG.camMain, { width, height } = track?.getSettings?.() || {};
-  return { maxBitrate: p.bitrate, maxFramerate: p.fps, scaleResolutionDownBy: width && height ? Math.max(1, Math.min(width, height) / p.short) : 1, degradationPreference: 'balanced' };
+export const micFrom = (id) => (id ? { audio: { ...micConstraints.audio, deviceId: { ideal: id } } } : micConstraints);
+/** What the person can choose for their own camera, smallest first. short = pixels on the short side, so upright counts the same. */
+export const CAM_SIZES = {
+  '720p': { ...CONFIG.camMain, width: 1280, height: 720 },
+  '1080p': { short: 1080, width: 1920, height: 1080, fps: 30, bitrate: 4_500_000 },
+  '1440p': { short: 1440, width: 2560, height: 1440, fps: 30, bitrate: 8_000_000 },
+};
+export const camChoices = () => Object.keys(CAM_SIZES).slice(0, isPhone() ? 2 : 3);
+export const defaultCam = () => (isPhone() ? '720p' : '1080p');
+/** The largest camera picture worth sending to this device. */
+export const camMost = () => (isPhone() ? 1080 : 1440);
+/** Everything is `ideal`, so a camera that can't do it gives its nearest. A larger size at a crawl counts as further away than a smaller one at 30. */
+const camSize = (quality) => { const z = CAM_SIZES[quality] || CAM_SIZES['720p']; return { width: { ideal: z.width }, height: { ideal: z.height }, frameRate: { ideal: z.fps, max: z.fps }, resizeMode: { ideal: 'none' } }; };
+export const shortSide = (track) => { const { width, height } = track?.getSettings?.() || {}; return width && height ? Math.min(width, height) : 0; };
+const camRange = (track) => { try { const { width, height } = track.getCapabilities(); return width?.max && height?.max ? { w: width.max, h: height.max } : null; } catch { return null; } };
+/** After opening or resizing: a 4K camera with no 1440p of its own scales down to it, and a size that only runs at a few frames a second gives way. */
+export async function settleCam(track, quality) {
+  const z = CAM_SIZES[quality], most = camRange(track);
+  if (shortSide(track) < z.short * 0.95 && most && most.w >= z.width && most.h >= z.height && Math.abs(most.w / most.h - 16 / 9) < 0.02) {
+    try { await track.applyConstraints({ ...camSize(quality), resizeMode: 'crop-and-scale' }); } catch {}
+  }
+  for (const smaller of Object.keys(CAM_SIZES).reverse().filter((k) => CAM_SIZES[k].short < z.short)) {
+    const { frameRate } = track.getSettings?.() || {};
+    if (!(frameRate > 0 && frameRate < 20)) break;
+    try { await track.applyConstraints(camSize(smaller)); } catch { break; }
+  }
+}
+/** Change the size of a camera that is running. -> false if only opening it again could give more. */
+export async function resizeCam(track, quality) {
+  try { await track.applyConstraints(camSize(quality)); } catch {}
+  await settleCam(track, quality);
+  const got = shortSide(track), most = camRange(track);
+  return got >= CAM_SIZES[quality].short * 0.95 || !!most && got >= Math.min(most.w, most.h) * 0.95;
+}
+/** Sender settings for the camera. most = the largest short side worth sending. The rate follows the size that is really there. */
+export function camTuning(track, tile, quality = '720p', most = 1440, encode = null) {
+  const real = shortSide(track), limit = Math.min(CAM_SIZES[quality].short, most, real || Infinity);
+  const p = tile ? CONFIG.camTile : Object.values(CAM_SIZES).reverse().find((z) => z.short <= limit) || CAM_SIZES['720p'];
+  // The graphics card does H.264, which leaves the processor to the game. With no hardware the browser's own choice stands.
+  const hw = encode?.h264?.[Math.max(720, p.short) + 'p60'];
+  return { maxBitrate: p.bitrate, maxFramerate: p.fps, scaleResolutionDownBy: real ? Math.max(1, real / p.short) : 1, degradationPreference: 'maintain-framerate',
+    ...(hw?.s && hw.e ? { plan: { codec: 'h264', fmtp: hw.f } } : {}) };
+}
+/** Start rate for a connection that carries a camera and no screen. Below the full rate, so a weak line isn't flooded at once: the voice shares it. */
+export const camStartKbps = (quality) => Math.min(3000, Math.max(2000, CAM_SIZES[quality].bitrate * 0.0006));
+/** Everything plugged in: [{ kind, id, label }]. Names are empty until the person has allowed a device. */
+export async function listDevices(devices = nav().mediaDevices) {
+  try { return (await devices.enumerateDevices()).filter((d) => d.deviceId && !['default', 'communications'].includes(d.deviceId)).map((d) => ({ kind: d.kind, id: d.deviceId, label: d.label })); }
+  catch { return []; }
 }
 export function deviceReason(e) {
   switch (e?.name) {
@@ -274,7 +318,7 @@ export const tuneTheirAnswer = (sdp, startKbps) => addFmtp(
   CODECS, { 'x-google-start-bitrate': Math.round(startKbps) });
 /** Guest, received offer: the same for the guest's camera. Without it a face opened at 180p and took up to 34 s to
  * reach 720p; with it, 540p and about 10 s (Chromium 156, 2026-12-25). */
-export const tuneTheirOffer = (sdp) => addFmtp(sdp, CODECS, { 'x-google-start-bitrate': CONFIG.camMain.bitrate / 1000 });
+export const tuneTheirOffer = (sdp, startKbps = 2000) => addFmtp(sdp, CODECS, { 'x-google-start-bitrate': Math.round(startKbps) });
 export const startKbps = (rung) => Math.min(rung.bitrate * 0.6, 10_000_000) / 1000;
 
 /** Set a description, edited if the browser allows it, untouched if not. */

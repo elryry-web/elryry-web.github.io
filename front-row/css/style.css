@@ -78,9 +78,21 @@ label{font-weight:600}
 #tile.drag{cursor:grabbing;transition:none}
 #tile[data-corner^=t]{top:calc(16px + var(--t))}#tile[data-corner^=b]{bottom:calc(16px + var(--b))}
 #tile[data-corner$=l]{left:calc(16px + var(--l))}#tile[data-corner$=r]{right:calc(16px + var(--r))}
+#devices{background:#2b151b;position:fixed;z-index:4;right:calc(12px + var(--r));top:calc(12px + var(--t));width:min(400px,calc(100% - 24px));max-height:calc(100% - 24px - var(--t) - var(--b));overflow:auto;display:grid;gap:8px;box-shadow:0 8px 40px #000a}
+#devices header{display:flex;align-items:center;justify-content:space-between;gap:12px}#devices h2{font-size:22px}
+#devices select{width:100%;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:#16090c;color:var(--ink);font:inherit;text-overflow:ellipsis}
+#devices p:empty{display:none}
+#camSizes{border:0;margin:8px 0 0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+#camSizes legend{font-weight:600;padding:0;margin-bottom:8px}#camSizes label{position:relative;display:grid}#camSizes input{position:absolute;opacity:0}
+#camSizes span{display:grid;place-items:center;min-height:52px;border-radius:14px;background:#1b0d1180;border:2px solid #0000;cursor:pointer}
+#camSizes :checked+span{border-color:var(--ink);background:#1b0d11}#camSizes :focus-visible+span{outline:3px solid #ffd3c4;outline-offset:3px}
+.level{display:grid;grid-template-columns:minmax(44px,auto) 1fr;align-items:center;gap:12px;font-size:16px;color:var(--soft);min-height:32px}
+.level i{display:block;height:12px;border-radius:6px;background:#16090c;overflow:hidden}.level b{display:block;height:100%;border-radius:6px;background:var(--live);transform-origin:0 50%;transform:scaleX(0)}
+@media(min-width:900px){[data-view=guest] #devices,[data-view=picture] #devices{max-height:calc(100% - 130px - var(--t))}}
 #bar{position:absolute;left:50%;translate:-50%;bottom:calc(16px + var(--b));display:flex;gap:6px;padding:8px;border-radius:22px;background:#2b151bf2;max-width:calc(100% - 16px);transition:opacity .25s}
 #bar button{display:grid;justify-items:center;align-content:center;gap:3px;min-width:92px;min-height:68px;padding:6px 8px;background:none;font-size:15px;line-height:1.2;white-space:nowrap}
 @media(hover:hover){#bar button:hover{background:var(--raise)}}
+#bar .go{background:var(--ink);color:#35101a}@media(hover:hover){#bar .go:hover{background:#fff}}
 #bar button.off,.pair button.off{background:var(--curtain)}
 /* Leaving is on its own in the far corner, away from the buttons people press during a call. */
 #gLeave{position:absolute;left:calc(14px + var(--l));top:calc(14px + var(--t));display:flex;align-items:center;gap:8px;padding:8px 18px 8px 14px;font-size:16px;color:var(--soft);background:#2b151bd9;transition:opacity .25s}
@@ -136,6 +148,20 @@ body:not(.quietTime) #tile[data-corner=tl]{top:calc(84px + var(--t))}
 #faces video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #faces #hFace:not([hidden])+#hSelf{inset:auto 8px 8px auto;width:30%;height:auto;aspect-ratio:auto 4/3;border-radius:9px}
 #faces.tall #hFace:not([hidden])+#hSelf{width:22%}#phoneBox .notice{display:block}
+#hFull{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 16px 6px 12px;background:var(--ink);color:#35101a;box-shadow:0 4px 18px #0007}
+@media(hover:hover){#hFull:hover{background:#fff}}
+/* A face and no share: the picture takes the page, as tall as the window allows. */
+#host.face-first{max-width:max(1240px,calc((100vh - 330px)*16/9 + 460px))}
+.face-first #faces{aspect-ratio:auto;height:max(280px,calc(100vh - 330px - var(--t) - var(--b)))}
+#host.face-first #faces #hFace+#hSelf{width:17%}#host.face-first #faces #hFace+#hSelf.tall{width:9%}
+.face-first #ownSound{display:none}
+@media(min-width:900px){
+ #host.face-first{grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto 1fr}
+ .face-first #call{grid-row:2/4;grid-template-columns:minmax(280px,1fr) minmax(220px,1fr);align-items:center}
+ .face-first #call>:not(.pair,#hVol){grid-column:1/-1}
+ .face-first #show{grid-row:2}.face-first #presets span{padding-inline:8px;font-size:14.5px}
+ .face-first #share{min-height:72px;font-size:22px;padding-inline:16px}.face-first #show #shareTitle{font-size:26px}
+}
 #hLost{line-height:1.25}#bigger{justify-self:start;min-height:44px;padding-block:4px}
 #lowered{display:flex;align-items:center}#lowered p{flex:1 1 220px}
 #phoneShow{display:grid;gap:16px}#qr{display:grid;justify-items:center}#qr svg{width:min(280px,34vh,100%);aspect-ratio:1;border-radius:14px}
@@ -153,11 +179,14 @@ dialog h2{font-size:28px}dialog ol{margin:0;padding-left:1.4em;display:grid;gap:
  body:not(.quietTime) #tile[data-corner^=b]{bottom:calc(112px + var(--b))}
  body #guest:has(#alerts>:not([hidden])) #tile[data-corner^=b]{bottom:calc(182px + var(--b))}
 }
-@media(min-width:600px) and (max-width:899px){#call{grid-template-columns:1fr 1fr;align-items:center}#faces{grid-row:1/4}#nudge,.pair,#hVol{grid-column:2}}
+@media(min-width:600px) and (max-width:899px){#call{grid-template-columns:1fr 1fr;align-items:center}#faces{grid-row:1/4}#nudge,.pair,#hVol{grid-column:2}
+ .face-first #call{grid-template-columns:1fr 1fr}.face-first #faces{grid-row:auto}.face-first #call>:not(.pair,#hVol){grid-column:1/-1}.face-first .pair,.face-first #hVol{grid-column:auto}}
 @media(min-width:600px) and (orientation:portrait){#tile{width:26vw}#tile.tall{width:19vw}}
 @media(max-width:599px){
  .drape{width:34px}#card h1,#card p{max-width:calc(100vw - 104px)}.pill{font-size:16px;padding-inline:16px;gap:8px}
+ .face-first #faces{height:auto;aspect-ratio:4/3}
  #host{padding-inline:12px;gap:12px}#host section{padding:18px}
+ #gGear{display:none!important}
  #bar{gap:2px;padding:6px;width:calc(100% - 16px)}#bar button{min-width:0;flex:1 1 0;padding:6px 2px;font-size:14px}
  #presets span{padding:9px 8px;font-size:15px}.valance{background-size:88px 60px}.seats{background-size:78px 46px;height:46px}
  .row .primary,dialog .row button{flex:1 1 auto}

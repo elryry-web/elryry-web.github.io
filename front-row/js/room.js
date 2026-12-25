@@ -11,7 +11,7 @@ import * as media from './media.js';
 import { Sampler, cleanHalf, estimateDelay, measureDelay, merge, struggling } from './stats.js';
 
 export { newKey, newHostSecret, roomKeyFrom, linkPartsFrom };
-export { canCaptureSystemAudio, canShareScreen } from './media.js';
+export { canCaptureSystemAudio, canShareScreen, camChoices, listDevices } from './media.js';
 /** A host needs `hostSecret`; a guest needs `key` and `pin` from its link. Extras beyond the contract: `guestId` (who a returning guest is), `timing` (overrides CONFIG.timing, for tests). */
 export function createRoom(options) { return new Room(options); }
 
@@ -52,14 +52,17 @@ class Room extends EventTarget {
       phase: 'idle', error: null, peerName: null, mic: false, cam: false, sharing: false, shareAudio: false, ownAudioExcluded: false,
       peerMic: false, peerCam: false, preset: Object.hasOwn(PRESETS, settings?.preset) ? settings.preset : this.host ? media.defaultPreset() : '1440p60',
       facing: null, canFlip: false, lowered: null, micLost: false, camLost: false,
+      // camGives: short side of what the camera really delivers. micId and camId: the devices really in use.
+      camQuality: media.camChoices().includes(settings?.camQuality) ? settings.camQuality : media.defaultCam(), camGives: null, micId: null, camId: null,
     });
-    this.streams = Object.freeze({ remoteVoice: null, remoteCam: null, screen: null, localCam: null });
+    this.pick = { mic: settings?.micId || '', cam: settings?.camId || '' };                       // the person's choice; '' = the default one
+    this.streams = Object.freeze({ remoteVoice: null, remoteCam: null, screen: null, localCam: null, localMic: null });
     this.running = false; this.life = 0; this.s = null;
     this.mic = { want: false, track: null, lost: false, quiet: false, tried: false, chain: Promise.resolve(), kind: 'mic' };
     this.cam = { want: false, track: null, lost: false, quiet: false, tried: false, chain: Promise.resolve(), kind: 'cam' };
     this.share = null; this.shareSeq = 0; this.picking = false;
     this.fit = null; this.taking = null; this.standby = false; this.claiming = null; this.wish = {}; this.knocks = new Set(); this.facing = 'user'; this.badProofs = 0;
-    this.panel = new Sampler(role);
+    this.panel = new Sampler(role); this.camOut = new Sampler('host'); this.camIn = new Sampler('guest'); this.big = false;
     this.onPage = this.onPage.bind(this);
   }
 
@@ -112,7 +115,10 @@ class Room extends EventTarget {
     Object.assign(this, { dialTimer: 0, blocked: 0, offline: 0, standby: false, claimUntil: 0, wish: {}, rejoinUntil: 0, lastTick: now(), badProofs: 0, encode: null });
     this._set({ phase: this.host ? 'waiting' : 'connecting', error: null });
     if (this.host) { t.listen(this.key); this.encodeReady = media.probe('encode').then((e) => { if (this.life === life) this.encode = e; }, () => {}); }
-    else { this.capsReady = media.guestCaps().catch(() => ({ decode: {}, first: 0 })); this._dial(); }
+    else {
+      this.capsReady = media.guestCaps().catch(() => ({ decode: {}, first: 0 })); this._dial();
+      media.probe('encode').then((e) => { if (this.life === life) { this.encode = e; this._tuneCam(); } }, () => {});
+    }
     this._after(this.T.tick, () => this._tick());
     if (typeof window !== 'undefined') for (const k of ['pagehide', 'pageshow', 'online']) window.addEventListener(k, this.onPage);
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.onPage);
@@ -159,8 +165,8 @@ class Room extends EventTarget {
     this.shareSeq++;
     this._endShare();
     for (const d of [this.mic, this.cam]) { d.want = d.lost = d.quiet = false; d.track?.stop(); d.track = null; }
-    this._streams({ localCam: null });
-    this._set({ ...shown, facing: null, canFlip: false, micLost: false, camLost: false, peerName: null, mic: false, cam: false, sharing: false, shareAudio: false, ownAudioExcluded: false });
+    this._streams({ localCam: null, localMic: null });
+    this._set({ ...shown, camGives: null, micId: null, camId: null, facing: null, canFlip: false, micLost: false, camLost: false, peerName: null, mic: false, cam: false, sharing: false, shareAudio: false, ownAudioExcluded: false });
   }
   /** Leave the network but keep the local tracks. */
   _halt(why) {
@@ -572,6 +578,11 @@ class Room extends EventTarget {
     const theirs = mine ? s.half : null;
     return this.host ? merge(mine, theirs) : merge(theirs, mine);
   }
+  /** The two cameras as they really are now: { sent, got }, each null while that camera is off. */
+  async getCamStats() {
+    const s = this.s, read = async (on, sampler) => { try { return on && s?.pc && s.tx ? await sampler.read(s.pc, s.tx[CAM]) : null; } catch { return null; } };
+    return { sent: await read(this.state.cam, this.camOut), got: await read(this.state.peerCam, this.camIn) };
+  }
   /**
    * Host: get full size back after a weak start. Chromium's first bandwidth estimate is far too low, so H.264 blurs, and its
    * quality scaler drops 1440p to 1080p within 2 s. It then stayed there even with 33 Mbps free (measured 2026-12-24,
@@ -656,6 +667,11 @@ class Room extends EventTarget {
     this._after(this.T.mediaConnect, () => { if (mine() && !['connected', 'disconnected'].includes(pc.connectionState)) this._mediaFailed(s, pc); });
     return pc;
   }
+  /** Before an ICE restart: relay credentials the connection was made with may have run out. */
+  async _freshIce(pc) {
+    const list = await iceServers();
+    try { if (pc.signalingState !== 'closed') pc.setConfiguration?.({ iceServers: list, bundlePolicy: 'max-bundle' }); } catch {}
+  }
   _closePc(s) { const pc = s.pc; s.pc = null; s.tx = null; s.ice = []; try { pc?.close(); } catch {} }
   /** The control channel is fine but media isn't: make a new media connection, more slowly each time. */
   _mediaFailed(s, pc) {
@@ -676,6 +692,8 @@ class Room extends EventTarget {
     s.nego = s.nego.then(async () => {
       if (!ok() || pc.signalingState !== 'stable') return;
       try {
+        await this._freshIce(pc);
+        if (!ok() || pc.signalingState !== 'stable') return;
         const offer = await pc.createOffer({ iceRestart: true });
         if (!ok()) return;
         s.r++;
@@ -736,7 +754,7 @@ class Room extends EventTarget {
     s.ice = held;
     const ok = () => this._live(s) && s.pc === pc;
     try {
-      await media.setTuned(pc, 'setRemoteDescription', { type: 'offer', sdp: m.sdp }, media.tuneTheirOffer);
+      await media.setTuned(pc, 'setRemoteDescription', { type: 'offer', sdp: m.sdp }, (x) => media.tuneTheirOffer(x, media.camStartKbps(this.state.camQuality)));
       if (!ok()) return;
       const tx = pc.getTransceivers();
       if (tx.length < 4) throw new Error('offer');
@@ -764,7 +782,9 @@ class Room extends EventTarget {
     const ok = () => this._live(s) && s.pc === pc;
     s.r = m.r;
     try {
-      await media.setTuned(pc, 'setRemoteDescription', { type: 'offer', sdp: m.sdp }, media.tuneTheirOffer);
+      await this._freshIce(pc);
+      if (!ok() || s.r !== m.r) return;
+      await media.setTuned(pc, 'setRemoteDescription', { type: 'offer', sdp: m.sdp }, (x) => media.tuneTheirOffer(x, media.camStartKbps(this.state.camQuality)));
       if (!ok()) return;
       s.rIn = m.r;
       await this._flushIce(s, pc);
@@ -780,7 +800,7 @@ class Room extends EventTarget {
     s.answering = turn;
     try {
       if (!r) {
-        s.start = media.isPhone() ? 2000 : media.startKbps(s.plan.rung);           // a phone has no game to send
+        s.start = this.share ? media.startKbps(s.plan.rung) : media.camStartKbps(this.state.camQuality);
       }
       await this._setAnswer(s, pc, m.sdp);
       if (!this._live(s) || s.pc !== pc) return;
@@ -832,12 +852,12 @@ class Room extends EventTarget {
       if (s.tx) await media.tuneSender(s.tx[SOUND].sender, { maxBitrate: CONFIG.screenAudioBitrate });
     }).catch(() => {});
   }
-  /** The camera is the main picture while nobody shares, and a small tile beside a share. */
+  /** The camera is the main picture while nobody shares, and a small tile beside a share, unless the host has made it big: then 720p. */
   _tuneCam(s = this.s) {
     if (!s?.tx) return;
     s.chain = s.chain.then(async () => {
       if (!s.tx || s.gone || !this.cam.track) return;
-      await media.tuneSender(s.tx[CAM].sender, media.camTuning(this.cam.track, this.state.sharing));
+      await media.tuneSender(s.tx[CAM].sender, media.camTuning(this.cam.track, this.state.sharing && !s.big, this.state.camQuality, this.state.sharing ? 720 : s.camMost, this.encode));
     }).catch(() => {});
   }
   _limit(rung) {
@@ -859,14 +879,15 @@ class Room extends EventTarget {
     if (!s?.authed) return;
     const { mic, cam, sharing, shareAudio, ownAudioExcluded, preset } = this.state;
     // Silenced by the system (phone locked, another app in front): off as far as the other side can tell.
-    this._send(s, { t: 'status', mic: mic && !this.mic.quiet, cam: cam && !this.cam.quiet, ...(this.host ? { sharing, shareAudio, ownAudioExcluded, preset } : {}) });
+    this._send(s, { t: 'status', mic: mic && !this.mic.quiet, cam: cam && !this.cam.quiet, camMost: media.camMost(), ...(this.host ? { sharing, shareAudio, ownAudioExcluded, preset, big: this.big } : {}) });
   }
   _peerStatus(s, m) {
     const patch = { peerMic: !!m.mic, peerCam: !!m.cam };
     if (!this.host) Object.assign(patch, { sharing: !!m.sharing, shareAudio: !!m.shareAudio, ownAudioExcluded: !!m.ownAudioExcluded, preset: Object.hasOwn(PRESETS, m.preset) ? m.preset : this.state.preset });
-    const was = this.state.sharing;
+    const was = this.state.sharing, { camMost, big } = s;
+    s.camMost = m.camMost === 1080 ? 1080 : 1440; s.big = !this.host && !!m.big;
     this._set(patch);
-    if (this.state.sharing !== was) this._tuneCam(s);
+    if (this.state.sharing !== was || s.camMost !== camMost || s.big !== big) this._tuneCam(s);
     this._wireStreams(s);
   }
   /** Stream objects are made once per connection; null while the other side has that thing switched off. */
@@ -880,7 +901,51 @@ class Room extends EventTarget {
     this._streams({ remoteVoice: s.box.voice, remoteCam: this.state.peerCam ? s.box.cam : null, screen: !this.host && this.state.sharing ? s.box.screen : null });
   }
 
+  /** Host: the guest's camera fills the page or the screen, so it is worth more than a tile's rate even beside a share. */
+  setBig(on) { if (this.host && this.big !== !!on) { this.big = !!on; this._status(); } }
+
   // ---- microphone and camera ----
+  /** Works at any time. A camera that is on changes size, or is opened again if it won't. One that is off stays off. */
+  setCamQuality(quality) {
+    if (!media.camChoices().includes(quality)) return Promise.resolve({ ok: false, reason: 'error' });
+    this._set({ camQuality: quality });
+    const d = this.cam;
+    return d.chain = d.chain.then(async () => {
+      const track = d.track;
+      if (!d.want || !track) return { ok: true };
+      const fine = await media.resizeCam(track, this.state.camQuality);
+      if (d.track !== track) return { ok: true };                   // unplugged or stopped meanwhile
+      if (!fine) return this._reopen(d);
+      this._deviceState(d);
+      return { ok: true };
+    });
+  }
+  /** kind 'mic' or 'cam', id from listDevices() or '' for the default. -> { ok, reason?, other? }; other = that one isn't here, so another is on. */
+  setDevice(kind, id) {
+    const d = this[kind === 'mic' ? 'mic' : 'cam'], was = this.pick[d.kind];
+    this.pick[d.kind] = id || '';
+    return d.chain = d.chain.then(async () => {
+      if (!d.track) return { ok: true };
+      if (!d.want) { this._drop(d); this._deviceState(d); return { ok: true }; }        // a mic that is off: the next "on" opens the new one
+      const result = await this._reopen(d, () => { this.pick[d.kind] = was; }), got = d.track?.getSettings?.().deviceId;
+      return id && result.ok && got && got !== id ? { ok: true, other: true } : result;
+    });
+  }
+  /** Let the device go and open it again as it should be now. If that fails, undo and get the old one back. */
+  async _reopen(d, undo) {
+    const facing = d.kind === 'cam' ? this.facing : null;
+    let result = { ok: true };
+    this._drop(d);
+    try { await this._acquire(d, facing); }
+    catch (e) {
+      result = { ok: false, reason: media.deviceReason(e) };
+      undo?.();
+      if (d.want) try { await this._acquire(d, facing); } catch { d.want = false; d.lost = true; }
+    }
+    if (d.track && !d.want) d.kind === 'mic' ? d.track.enabled = false : this._drop(d);           // switched off meanwhile
+    this._deviceState(d);
+    return result;
+  }
   setMic(on) { return this._device(this.mic, on); }
   setCam(on) { return this._device(this.cam, on); }
   /**
@@ -894,7 +959,7 @@ class Room extends EventTarget {
     mic.chain = idle.then(async () => {
       if (!needs(mic) || !needs(cam)) return;
       try {
-        const stream = await this.devices.getUserMedia({ ...media.micConstraints, ...media.camConstraints(this.facing) });
+        const stream = await this.devices.getUserMedia({ ...this._wish(mic), ...this._wish(cam, this.facing) });
         [mic.given] = stream.getAudioTracks(); [cam.given] = stream.getVideoTracks();
       } catch {}
     });
@@ -927,9 +992,10 @@ class Room extends EventTarget {
     });
   }
   _drop(d) { const t = d.track; d.track = null; d.quiet = false; t?.stop(); }
+  _wish(d, facing, exact) { return d.kind === 'mic' ? media.micFrom(this.pick.mic) : media.camConstraints(facing, exact, this.state.camQuality, this.pick.cam); }
   /** Open the device and watch it. Throws what getUserMedia throws. */
   async _acquire(d, facing, exact, given) {
-    const life = this.life, wish = d.kind === 'mic' ? media.micConstraints : media.camConstraints(facing, exact);
+    const life = this.life, wish = this._wish(d, facing, exact);
     let stream = null;
     if (!given) try { stream = await this.devices.getUserMedia(wish); }
     catch (e) {
@@ -961,6 +1027,8 @@ class Room extends EventTarget {
       this._deviceState(d);
     });
     if (d.kind !== 'cam') return;
+    await media.settleCam(track, this.state.camQuality);
+    if (!mine()) return;
     const says = track.getSettings?.().facingMode;
     d.facing = says === 'user' || says === 'environment' ? says : exact || media.isPhone() ? facing : null;
     if (d.facing) this.facing = d.facing;
@@ -991,6 +1059,7 @@ class Room extends EventTarget {
     return d.chain = d.chain.then(async () => {
       if (!d.want || !d.track || !this.state.canFlip) return { ok: false, reason: 'missing' };
       const was = d.facing, next = was === 'user' ? 'environment' : 'user';
+      this.pick.cam = '';                                           // flipping is the newer choice
       let result = { ok: true };
       this._drop(d);
       try { await this._acquire(d, next, true); }
@@ -1006,10 +1075,19 @@ class Room extends EventTarget {
   _deviceState(d) {
     const on = !!(d.want && d.track && !d.lost), cam = d.kind === 'cam';
     if (cam) this._streams({ localCam: !on ? null : this.streams.localCam?.getVideoTracks()[0] === d.track ? this.streams.localCam : new MediaStream([d.track]) });
-    this._set({ [d.kind]: on, [d.kind + 'Lost']: d.lost, ...(cam ? { facing: on ? d.facing : null, canFlip: on && !!d.canFlip } : {}) });
+    else { const t = d.track; this._streams({ localMic: !t ? null : this.streams.localMic?.getAudioTracks()[0] === t ? this.streams.localMic : new MediaStream([t]) }); }
+    this._set({ [d.kind + 'Id']: d.track?.getSettings?.().deviceId || null, ...(cam ? { camGives: on ? media.shortSide(d.track) || null : null } : {}), [d.kind]: on, [d.kind + 'Lost']: d.lost, ...(cam ? { facing: on ? d.facing : null, canFlip: on && !!d.canFlip } : {}) });
     this._sync();
-    if (cam) this._tuneCam();
+    if (cam) { this._tuneCam(); if (on && !this.state.camGives) this._sizeLater(d.track, 10); }
     this._status();
+  }
+  /** Some cameras don't say their size until the first picture. */
+  _sizeLater(track, tries) {
+    setTimeout(() => {
+      if (this.cam.track !== track || !this.state.cam || this.state.camGives) return;
+      const size = media.shortSide(track);
+      if (size) { this._set({ camGives: size }); this._tuneCam(); } else if (tries > 1) this._sizeLater(track, tries - 1);
+    }, 300);
   }
 
   // ---- screen sharing (host) ----

@@ -105,6 +105,7 @@ export function merge(host, guest) {
   const pick = (k, a, b) => a?.[k] ?? b?.[k] ?? null;
   const out = { ...EMPTY };
   for (const k of ['width', 'height', 'fps', 'mbps', 'rttMs', 'codec', 'path']) out[k] = pick(k, guest, host);
+  if (guest?.path === 'relay' || host?.path === 'relay') out.path = 'relay';      // one end may not recognise the other's relay
   for (const k of ['jitterBufferMs', 'decodeMs', 'packetLossPct']) out[k] = guest?.[k] ?? null;
   for (const k of ['encoder', 'hardware', 'limitedBy', 'encodeMs']) out[k] = host?.[k] ?? null;
   if (num(guest?.delayMs) !== null) { out.delayMs = guest.delayMs; out.delayKind = guest.delayKind === 'measured' ? 'measured' : 'estimate'; }

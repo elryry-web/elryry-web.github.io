@@ -15,6 +15,8 @@ export const linkPartsFrom = async h => ({ key: await roomKeyFrom(h), pin: await
 // ?phone=1 acts like a phone, which can't share a screen.
 export const canShareScreen = () => q.get('phone') !== '1';
 // ?audio=0 acts like Firefox.
+export const camChoices = () => q.get('phone') === '1' || q.get('ios') === '1' ? ['720p', '1080p'] : ['720p', '1080p', '1440p'];
+export const listDevices = async () => [['videoinput', 'Webcam 1440p'], ['videoinput', 'Capture card'], ['audioinput', 'Desk microphone (USB Audio)'], ['audioinput', 'Headset'], ['audiooutput', 'Speakers'], ['audiooutput', 'Headset']].map(([kind, label]) => ({ kind, label, id: kind + label }));
 export const canCaptureSystemAudio = () => q.get('audio') !== '0';
 
 const share = { sharing: true, shareAudio: true, ownAudioExcluded: true }, cams = { cam: true, mic: true, facing: 'user', canFlip: true };
@@ -98,8 +100,8 @@ const silence = () => once('silence', () => new AudioContext().createMediaStream
 class MockRoom extends EventTarget {
   constructor(o) {
     super(); this.o = o; this.answer = 'ok';
-    this.streams = { remoteVoice: null, remoteCam: null, screen: null, localCam: null };
-    this.base = { phase: 'idle', error: null, peerName: null, mic: false, cam: false, sharing: false, shareAudio: false, ownAudioExcluded: false, peerMic: false, peerCam: false, facing: null, canFlip: false, lowered: null, micLost: false, camLost: false, preset: o.settings?.preset || (canCaptureSystemAudio() ? '1440p60' : '1080p60') };
+    this.streams = { remoteVoice: null, remoteCam: null, screen: null, localCam: null, localMic: null };
+    this.base = { phase: 'idle', error: null, peerName: null, mic: false, cam: false, sharing: false, shareAudio: false, ownAudioExcluded: false, peerMic: false, peerCam: false, facing: null, canFlip: false, lowered: null, micLost: false, camLost: false, camQuality: o.settings?.camQuality || '1080p', camGives: null, micId: null, camId: null, preset: o.settings?.preset || (canCaptureSystemAudio() ? '1440p60' : '1080p60') };
     this.state = { ...this.base };
   }
   async start() { this.show(this.begun ? 'connected' : q.get('state') || 'sharing'); this.begun = true; }
@@ -110,11 +112,13 @@ class MockRoom extends EventTarget {
     this.set({ ...this.base, mic: this.state.mic, preset: this.state.preset, peerName, ...s[2] });
   }
   set(p) {
-    const s = this.state = { ...this.state, ...p }, guest = this.o.role === 'guest';
+    const s = this.state = { ...this.state, ...p }; s.camGives = s.cam ? Math.min(+q.get('camgives') || 1440, parseInt(s.camQuality)) : null;
+    const guest = this.o.role === 'guest';
     const n = {
       remoteVoice: s.peerMic ? silence() : null,
       remoteCam: s.peerCam ? once('peer', () => picture(...size(q.get('peercam') ? q.get('peercam') === 'tall' : upright), guest ? person('#3f5d7d', '#8a7566') : couple)) : null,
       localCam: s.cam ? once('me', () => picture(...size(upright), person('#5b6b45', '#59636f'))) : null,
+      localMic: s.mic ? silence() : null,
       screen: guest && s.sharing ? once('game', () => picture(1280, 720, game)) : null,
     };
     const moved = Object.keys(n).some(k => n[k] !== this.streams[k]);
@@ -141,6 +145,12 @@ class MockRoom extends EventTarget {
   async takeOver() {
     const no = this.answer === 'refused', r = await this.ask(() => this.set({ phase: 'waiting', error: null })); if (no) this.set({ phase: 'failed', error: 'stranger' }); if (r.ok) setTimeout(() => this.set({ ...live }), 1200); return r;
   }
+  setBig() {}
+  async setCamQuality(camQuality) { this.set({ camQuality }); return { ok: true }; }
+  setDevice() { return this.ask(() => {}); }
+  // A voice that comes and goes. &silent=1 = a microphone that gives nothing.
+  mockLevel(k) { return k === 'mic' && (q.get('silent') === '1' || !this.state.mic) ? 0 : k === 'voice' && !this.state.peerMic ? 0 : 0.15 + 0.14 * Math.sin(performance.now() / 300); }
+  async getCamStats() { const c = (on, mbps) => on ? { width: 1920, height: 1080, fps: 30, mbps, codec: 'H.264', hardware: true, rttMs: 21, path: 'direct' } : null; return { sent: c(this.state.cam, 4.4), got: c(this.state.peerCam, 4.1) }; }
   setPreset(preset) { this.set({ preset }); }
   async getStats() {
     const on = this.state.phase === 'connected' && this.state.sharing, j = Math.random();

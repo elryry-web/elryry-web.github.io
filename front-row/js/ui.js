@@ -1,12 +1,14 @@
 // The interface for both pages. Everything about the call itself lives in room.js.
 import { qrSvg } from './qr.js';
 import { watchSecret, replaceSaved } from './secret-watch.js';
+import { Level, SilenceWatch, barLength } from './levels.js';
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const MOCK = query.get('mock') === '1';
 const STORE = MOCK ? 'frontrow.mock' : 'frontrow.v1';          // {h: Ryan's own secret, name, settings}
 const GUEST_STORE = MOCK ? 'frontrow.guest.mock' : 'frontrow.guest'; // {game, voice} volumes
 const SHARED = MOCK ? 'frontrow.sharing.mock' : 'frontrow.sharing'; // this tab was sharing, so a reload can say it stopped
+const DEVICE_STORE = MOCK ? 'frontrow.devices.mock' : 'frontrow.devices'; // {camQuality, micId, camId, speakerId}, for this device only
 const PRESETS = ['1440p60', '1080p60', '4k60'];
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (MOCK && query.get('ios') === '1');
 
@@ -64,7 +66,7 @@ addEventListener('hashchange', () => location.reload());
 
 let core, room, joined = false, guestStatsOpen = false, hostStatsOpen = false;
 let phone = false;           // a host on a phone gets the call layout, never the PC control panel
-const QUIET = { phase: 'idle', error: null, peerName: null, mic: false, cam: false, sharing: false, shareAudio: false, ownAudioExcluded: false, peerMic: false, peerCam: false, facing: null, canFlip: false, lowered: null, micLost: false, camLost: false };
+const QUIET = { phase: 'idle', error: null, peerName: null, mic: false, cam: false, sharing: false, shareAudio: false, ownAudioExcluded: false, peerMic: false, peerCam: false, facing: null, canFlip: false, lowered: null, micLost: false, camLost: false, camGives: null, micId: null, camId: null };
 let S = { ...QUIET, preset: '1440p60' };
 // The other person: a name to start a sentence, and one for the middle of it.
 const Them = () => role === 'guest' ? Host : cleanName(S.peerName) || 'Your guest';
@@ -103,7 +105,7 @@ function applySound() {
     el.muted = MOCK || s.muted || (el === screenEl && needsTap);
   }
   const all = sound.voice.muted && (role === 'host' || sound.game.muted);
-  show($('muted'), all && joined && $('soundPanel').hidden && !guestStatsOpen);
+  show($('muted'), all && joined && $('soundPanel').hidden && !guestStatsOpen && $('devices').hidden);
   face($('gSound'), all ? 'sound-off' : 'sound', all ? 'Sound off' : 'Sound on', all); $('gSound').setAttribute('aria-label', `Sound ${all ? 'off' : 'on'}. Sound controls`);
   for (const [k, btns, sliders] of [['game', ['gameMute'], ['gameVol']], ['voice', ['voiceMute', 'hVoiceMute'], ['voiceVol', 'hVoiceVol']]]) {
     for (const b of btns) { const act = sound[k].muted ? 'Turn on' : 'Turn off'; text($(b), act); $(b).classList.toggle('off', sound[k].muted); $(b).setAttribute('aria-label', `${act} ${k === 'game' ? 'game sound' : 'their voice'}`); }
@@ -154,19 +156,20 @@ for (const v of [$('face'), $('self'), $('hFace'), $('hSelf')]) for (const e of 
 
 function streams() {
   const s = room?.streams || {};
-  attach(voiceEl, s.remoteVoice); pickLayout();
+  attach(voiceEl, s.remoteVoice); pickLayout(); playerCheck(); emptyFull();
   // Only the layout on show gets pictures, so nothing is decoded twice.
   const big = inCallLayout(), solo = big && soloFace();
   attach($('hFace'), big ? null : s.remoteCam); attach($('hSelf'), big ? null : s.localCam);
   attach(screenEl, s.screen); attach($('self'), big ? s.localCam : null);
+  if (role === 'host') room?.setBig(hostBig);
   attach($('solo'), solo ? s.remoteCam : null); attach($('face'), big && !solo ? s.remoteCam : null);
   render();
 }
 
 // ---------- the room ----------
 function openRoom() {
-  room = core.createRoom(role === 'guest' ? { role, key: hashKey, pin: hashPin, name: '', settings: {} } : { role, hostSecret: me.h, name: me.name, settings: me.settings });
-  joined = true;
+  room = core.createRoom(role === 'guest' ? { role, key: hashKey, pin: hashPin, name: '', settings: gear } : { role, hostSecret: me.h, name: me.name, settings: { ...me.settings, ...gear } });
+  joined = true; useSpeaker();
   const mine = room;
   room.addEventListener('state', e => {
     if (room !== mine) return;
@@ -195,7 +198,7 @@ function closeRoom(why) {
   try { old?.stop(why); } catch (e) { console.error(e); }
   for (const el of document.querySelectorAll('video,audio')) el.srcObject = null;
   S = { ...S, ...QUIET };
-  needsTap = false; show($('tapSound'), false); clearTimeout(waitTimer); waitFrom = 0;
+  needsTap = false; show($('tapSound'), false); clearTimeout(waitTimer); waitFrom = 0; listen();
 }
 
 const DEVICE = {
@@ -257,8 +260,14 @@ function statRows(s) {
     ['Decode time', num(s.decodeMs, 1, ' ms')], ['Packet loss', num(s.packetLossPct, 2, '%')], ['Path', s.path === 'direct' ? 'Direct' : s.path === 'relay' ? 'Relay' : null],
   ];
 }
+const camRow = c => c && [c.width && c.height ? `${c.width} × ${c.height}` : null, num(c.fps, 0, ' fps'), num(c.mbps, 1, ' Mbps'), c.codec && c.codec + (c.hardware == null ? '' : c.hardware ? ' (hardware)' : ' (software)')].filter(Boolean).join(', ');
+/** Everything at once: the shared screen, and both cameras. Without a share the connection's own numbers come from the cameras. */
+async function readStats(mine) {
+  const [s, { sent, got }] = await Promise.all([mine.getStats(), mine.getCamStats()]), line = got || sent;
+  return { ...s, rttMs: s.rttMs ?? line?.rttMs ?? null, path: s.path ?? line?.path ?? null, camSent: S.cam ? camRow(sent) || null : 'Off', camGot: S.peerCam ? camRow(got) || null : 'Off' };
+}
 function drawStats(dl, s) {
-  statRows(s).forEach(([k, v], i) => {
+  [['Your camera, sent', s.camSent], ['Their camera, received', s.camGot], ...statRows(s)].forEach(([k, v], i) => {
     if (!dl.children[i * 2]) dl.append(document.createElement('dt'), document.createElement('dd'));
     text(dl.children[i * 2], k); text(dl.children[i * 2 + 1], v == null ? 'Unknown' : String(v));
   });
@@ -268,7 +277,7 @@ async function pollStats() {
   const line = !big && S.sharing && S.phase === 'connected';
   if (room && !document.hidden && (open || line)) {
     try {
-      const mine = room, s = await mine.getStats();
+      const mine = room, s = await readStats(mine);
       if (room === mine && s) {
         if (open) drawStats($(big ? 'guestStats' : 'hStats').querySelector('dl'), s);
         if (line) text($('live'), [s.width && s.height ? `${s.width} × ${s.height}` : null, num(s.fps, 0, ' fps'), num(s.mbps, 1, ' Mbps'), num(s.delayMs, 0, s.delayKind === 'measured' ? ' ms delay' : ' ms delay (estimate)')].filter(Boolean).join(', ') || 'Measuring quality');
@@ -276,6 +285,95 @@ async function pollStats() {
     } catch (e) { console.warn('stats', e); }
   }
   setTimeout(pollStats, open ? 1000 : 2000);
+}
+
+// ---------- camera, microphone and speaker ----------
+let gear = load(DEVICE_STORE);
+const keepGear = patch => { gear = { ...gear, ...patch }; if (!save(DEVICE_STORE, gear)) toast('This browser couldn’t save that choice. It will be lost when you reload this page.'); };
+const SPEAKERS = 'setSinkId' in HTMLMediaElement.prototype;
+const PICKS = [['pickCam', 'videoinput', 'camId', 'Camera'], ['pickMic', 'audioinput', 'micId', 'Microphone'], ...(SPEAKERS ? [['pickSpeaker', 'audiooutput', 'speakerId', 'Speaker']] : [])];
+let opener = null, gearList = [];
+async function drawDevices() {
+  if ($('devices').hidden) return;
+  gearList = await core.listDevices();
+  for (const [id, kind, key, name] of PICKS) {
+    const list = gearList.filter(d => d.kind === kind), el = $(id), sig = JSON.stringify(list);
+    if (el.dataset.sig !== sig) { el.dataset.sig = sig; el.replaceChildren(new Option('Default', ''), ...list.map((d, i) => new Option(d.label || `${name} ${i + 1}`, d.id))); }
+    el.value = list.some(d => d.id === gear[key]) ? gear[key] : '';
+  }
+  renderDevices();
+}
+function renderDevices() {
+  if ($('devices').hidden) return;
+  const can = core.camChoices(), asked = parseInt(S.camQuality), low = S.cam && S.camGives && S.camGives < asked * 0.95;
+  for (const r of document.querySelectorAll('[name=camQuality]')) { show(r.parentElement, can.includes(r.value)); r.checked = r.value === S.camQuality; }
+  text($('camGives'), low ? `Your camera gives ${S.camGives}p.` : S.cam && S.sharing ? 'Cameras are sent smaller while a screen is shared.' : '');
+  text($('voiceLevelName'), role === 'guest' && hostName || cleanName(S.peerName) || 'Them');
+}
+function setDevices(on, from) {
+  if (on === !$('devices').hidden) return;
+  if (on) { closePanels(); opener = from; }
+  show($('devices'), on); show($('speakerBox'), SPEAKERS);
+  for (const b of ['gGear', 'hDevices']) $(b).setAttribute('aria-expanded', on);
+  if (on) { drawDevices(); $('devicesClose').focus({ preventScroll: true }); }
+  else { const to = [opener, $('gSound'), $('hDevices')].find(b => b?.offsetParent); if (joined) to?.focus({ preventScroll: true }); }
+  if (joined) applySound();
+  if (inCallLayout()) poke();
+  listen();
+}
+for (const id of ['gGear', 'hDevices', 'gDevices', 'noSound', 'hNoSound']) $(id).onclick = () => setDevices($('devices').hidden || !['gGear', 'hDevices'].includes(id), $(id));
+$('devicesClose').onclick = () => setDevices(false);
+navigator.mediaDevices?.addEventListener?.('devicechange', () => { drawDevices(); useSpeaker(true); });
+const OTHER = { mic: 'That microphone didn’t open, so another one is on.', cam: 'That camera didn’t open, so another one is on.' };
+for (const [id, kind, key] of [['pickCam', 'cam', 'camId'], ['pickMic', 'mic', 'micId']]) $(id).onchange = async e => {
+  const mine = room, was = gear[key]; keepGear({ [key]: e.target.value }); if (!mine) return;
+  let r; try { r = await mine.setDevice(kind, gear[key]); } catch (err) { console.error(err); r = { ok: false, reason: 'error' }; }
+  if (room !== mine) return;
+  if (!r.ok) { keepGear({ [key]: was }); toast(DEVICE[kind][r.reason] || DEVICE[kind].error, 7000); } else if (r.other) toast(OTHER[kind], 7000);
+  drawDevices();
+};
+for (const r of document.querySelectorAll('[name=camQuality]')) r.onchange = async () => {
+  const mine = room; keepGear({ camQuality: r.value }); if (!mine) return;
+  let done; try { done = await mine.setCamQuality(r.value); } catch (e) { console.error(e); done = { ok: false, reason: 'error' }; }
+  if (room === mine && !done.ok) toast(DEVICE.cam[done.reason] || DEVICE.cam.error, 7000);
+};
+/** Voice and game sound to the chosen speaker. If it's gone or refuses, the default one. */
+let speakerNow = '';
+async function useSpeaker(again) {
+  const want = gear.speakerId || ''; if (!SPEAKERS || (want === speakerNow && !again)) return;
+  try { await Promise.all([voiceEl, screenEl].map(el => el.setSinkId(want))); speakerNow = want; }
+  catch {
+    const told = speakerNow === null; speakerNow = null;
+    await Promise.allSettled([voiceEl, screenEl].map(el => el.setSinkId('')));
+    if (!told) toast('Your chosen speaker didn’t work, so the default one is on.', 8000);
+  }
+  playAll();
+}
+$('pickSpeaker').onchange = e => { keepGear({ speakerId: e.target.value }); if (speakerNow === null) speakerNow = ''; useSpeaker(true); };
+
+// Level bars. My microphone is watched during the whole call, to notice one that gives nothing. On iPhones only while the panel is open.
+const micMeter = new Level(), voiceMeter = new Level(), silence = new SilenceWatch(5000);
+let levelTimer = 0, noSound = false;
+function listen() {
+  const open = !$('devices').hidden, on = !!room && (open || (S.mic && !IOS));
+  micMeter.follow(on && S.mic ? room.streams.localMic : null); voiceMeter.follow(on && open ? room.streams.remoteVoice : null);
+  if (on) levelTimer ||= setTimeout(measure, 0); else { clearTimeout(levelTimer); levelTimer = 0; tellSilence(false); }
+}
+function measure() {
+  const open = !$('devices').hidden, mic = room.mockLevel?.('mic') ?? micMeter.read();
+  tellSilence(silence.see(S.mic ? room.streams.localMic?.getAudioTracks()[0]?.id || null : null, mic, performance.now()));
+  if (open) {
+    const voice = room.mockLevel?.('voice') ?? voiceMeter.read();
+    for (const [id, v] of [['micLevel', S.mic ? mic : 0], ['voiceLevel', voice]]) $(id).firstElementChild.style.transform = `scaleX(${barLength(v || 0).toFixed(3)})`;
+    $('micLevel').setAttribute('aria-label', 'Your microphone level'); $('voiceLevel').setAttribute('aria-label', 'Their voice level');
+    text($('micHint'), !S.mic ? 'Your microphone is off.' : noSound ? 'No sound from this microphone. Say something, or pick another one.' : '');
+    text($('voiceHint'), S.phase !== 'connected' ? '' : !S.peerMic ? 'Their microphone is off.' : sound.voice.muted ? 'You have their voice turned off.' : '');
+  }
+  levelTimer = setTimeout(measure, open ? 60 : 250);
+}
+function tellSilence(on) {
+  noSound = on;
+  show($('noSound'), on && $('devices').hidden); show($('hNoSound'), on && $('devices').hidden);
 }
 
 // ---------- which layout ----------
@@ -286,11 +384,11 @@ const inCallLayout = () => joined && (role === 'guest' || phone || hostBig);
 function pickLayout() {
   if (role === 'guest' || phone) return;
   const inCall = ['connected', 'reconnecting', 'connecting'].includes(S.phase), was = hostBig;
-  if (!inCall) hostPick = null;
+  if (!inCall) hostPick = back = null;
   hostBig = hostPick ? hostPick === 'call' : S.sharing || stopped ? false : was ? inCall : S.phase === 'connected' && S.peerCam;
   if (was && !hostBig) { leaveFull(); closePanels(); }
 }
-function setPick(p) { hostPick = p; streams(); }
+function setPick(p) { hostPick = p; back = null; streams(); wake(); }
 
 // ---------- the call layout ----------
 // Without a shared screen, the other person's face is the main picture.
@@ -362,10 +460,11 @@ function renderCall() {
   const pc = host && !phone;
   show($('gShare'), pc && canShare()); face($('gShare'), S.sharing ? 'stop' : 'screen', S.sharing ? 'Stop sharing' : 'Share screen');
   show($('gPanel'), pc); face($('gPanel'), 'panel', 'Controls'); $('gPanel').setAttribute('aria-label', 'Show all controls');
-  // The iPhone's own player shows only the video, so there it is offered for the shared screen alone.
-  show($('gSound'), inCall); show($('gFull'), pic && canFull());
-  const full = !!(document.fullscreenElement || document.webkitFullscreenElement);
-  face($('gFull'), 'full', full ? 'Smaller' : 'Full screen');
+  // "Smaller" stays even when there is no picture for a moment, so there is always a way out.
+  const full = isFull();
+  show($('gSound'), inCall); show($('gFull'), full || (pic && canFull()));
+  face($('gFull'), full ? 'small' : 'full', full ? 'Smaller' : 'Full screen'); $('gFull').classList.toggle('go', !full);
+  face($('gGear'), 'gear', 'Settings'); $('gGear').setAttribute('aria-label', 'Settings: camera and microphone');
   if (!inCall) closePanels();
   applySound(); poke();
 }
@@ -387,14 +486,14 @@ $('gFlip').onclick = async () => {
   if (room === mine && r && !r.ok) toast(FLIP[r.reason] || FLIP.error, 7000);
 };
 $('gPanel').onclick = () => { setPick('panel'); $('share').focus({ preventScroll: true }); };
-$('bigger').onclick = () => { if (!S.sharing) stopped = false; setPick('call'); };
+$('bigger').onclick = () => { if (!S.sharing) stopped = false; setPick('call'); $('gFull').focus({ preventScroll: true }); };
 $('gShare').onclick = () => {
   if (S.sharing) return room?.stopShare();
   if (!canAudio()) return setPick('panel');            // the notice about sound is there
   me.settings.tipsSeen ? startShare() : $('tips').showModal();
 };
 function endCall(next, why) {
-  leaveFull(); closeRoom(why); closePanels(); hostBig = false; hostPick = null; markSharing(false); applySound(); wake();
+  leaveFull(); closeRoom(why); closePanels(); setDevices(false); hostBig = false; hostPick = back = null; markSharing(false); applySound(); wake();
   document.body.classList.remove('quietTime'); clearTimeout(idle);
   card(next);
   ($('cardGo').hidden ? $('cardTitle') : $('cardGo')).focus();
@@ -405,34 +504,70 @@ $('gLeave').onclick = () => endCall(role === 'host'
 
 // Full screen: the whole page where possible, so the controls stay. iPhone only offers it for the video itself.
 const root = document.documentElement;
-const canFull = () => !!(root.requestFullscreen || root.webkitRequestFullscreen || (screenEl.webkitEnterFullscreen && !soloFace()));
-function leaveFull() {
+const canFull = () => !!(root.requestFullscreen || root.webkitRequestFullscreen || screenEl.webkitEnterFullscreen);
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+let back = null;                       // {pick}: full screen was opened from the control panel, so go back there
+const leavePlayer = v => { if (v.webkitDisplayingFullscreen) try { v.webkitExitFullscreen(); } catch { /* it closes with the video */ } };
+async function leaveFull() {
+  leavePlayer(screenEl); leavePlayer($('solo'));
   const out = document.exitFullscreen || document.webkitExitFullscreen;
-  if (document.fullscreenElement || document.webkitFullscreenElement) Promise.resolve(out.call(document)).catch(() => {});
+  if (isFull()) try { await out.call(document); } catch { /* already out */ }
 }
-$('gFull').onclick = async () => {
-  if (document.fullscreenElement || document.webkitFullscreenElement) return leaveFull();
+/** Close the iPhone's player when its video has nothing more to show. The page behind it has the rest. */
+function playerCheck() {
+  if (!soloFace()) leavePlayer($('solo'));
+  if (!S.sharing) leavePlayer(screenEl);
+}
+// The host leaves full screen when the other camera goes off. Not at once, because flipping a camera or reconnecting looks the same.
+// A guest stays, because a shared screen may come next and a page can't open full screen by itself.
+let emptyTimer = 0;
+function emptyFull() {
+  if (role === 'host' && isFull() && S.phase === 'connected' && !S.peerCam) emptyTimer ||= setTimeout(() => { emptyTimer = 0; leaveFull(); }, 2000);
+  else { clearTimeout(emptyTimer); emptyTimer = 0; }
+}
+async function toggleFull() {
+  if (isFull()) return leaveFull();
+  if (!inCallLayout()) {                                 // from the control panel: the call layout is what fills the screen
+    const from = hostPick, focused = document.activeElement === $('hFull');
+    setPick('call'); back = { pick: from };
+    if (focused) $('gFull').focus({ preventScroll: true });
+  }
   try {
     if (root.requestFullscreen) await root.requestFullscreen({ navigationUI: 'hide' });
     else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
-    else screenEl.webkitEnterFullscreen();
-  } catch { toast('Full screen didn’t open. Turning the device sideways also makes the picture bigger.'); }
-};
-for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => render());
+    else (soloFace() ? $('solo') : screenEl).webkitEnterFullscreen();
+  } catch { back = null; toast(role === 'host' && !phone ? 'Full screen didn’t open. The picture fills this window instead.' : 'Full screen didn’t open. Turning the device sideways also makes the picture bigger.'); }
+}
+$('gFull').onclick = $('hFull').onclick = toggleFull;
+// Double-click is for a mouse. On touch screens a tap shows or hides the controls.
+let lastPointer = '';
+addEventListener('pointerdown', e => { lastPointer = e.pointerType; }, true);
+const fullReady = () => joined && (inCallLayout() ? !$('gFull').hidden : !$('hFull').hidden);
+for (const v of [screenEl, $('solo'), $('hFace')]) v.addEventListener('dblclick', () => { if (lastPointer !== 'touch' && fullReady()) toggleFull(); });
+addEventListener('keydown', e => {
+  if (e.key.toLowerCase() !== 'f' || e.ctrlKey || e.altKey || e.metaKey || e.repeat || !fullReady()) return;
+  if (document.querySelector('dialog[open]') || e.target.closest?.('input:not([type=range],[type=radio]),textarea,select')) return;
+  e.preventDefault(); toggleFull();
+});
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => {
+  if (isFull() || !back) return render();
+  const { pick } = back, focused = $('guest').contains(document.activeElement);
+  setPick(pick); if (focused && !$('hFull').hidden) $('hFull').focus({ preventScroll: true });
+});
 // Leaving the iPhone player pauses the video.
-screenEl.addEventListener('webkitendfullscreen', () => setTimeout(playAll, 300));
+for (const v of [screenEl, $('solo')]) v.addEventListener('webkitendfullscreen', () => setTimeout(playAll, 300));
 
 function panel(id, on) { show($(id), on); $('gSound').setAttribute('aria-expanded', on); applySound(); }
 function setGuestStats(on) { guestStatsOpen = on; show($('guestStats'), on); $('guestStatsBtn').setAttribute('aria-expanded', on); applySound(); }
 const closePanels = () => { if (!$('soundPanel').hidden) panel('soundPanel', false); if (guestStatsOpen) setGuestStats(false); };
 $('gSound').onclick = () => { panel('soundPanel', $('soundPanel').hidden); poke(); };
-$('guestStatsBtn').onclick = async () => { setGuestStats(!guestStatsOpen); if (guestStatsOpen) { panel('soundPanel', false); $('guestStatsClose').focus(); if (room) drawStats($('guestStats').querySelector('dl'), await room.getStats().catch(() => ({})) || {}); } };
+$('guestStatsBtn').onclick = async () => { setGuestStats(!guestStatsOpen); if (guestStatsOpen) { panel('soundPanel', false); $('guestStatsClose').focus(); if (room) drawStats($('guestStats').querySelector('dl'), await readStats(room).catch(() => ({}))); } };
 $('guestStatsClose').onclick = () => { setGuestStats(false); $('gSound').focus(); };
 
 // Controls fade after a few idle seconds over a picture. Never while something in them has keyboard focus or a panel is open.
 let idle;
 const mouseOver = () => matchMedia('(hover: hover)').matches && !!document.querySelector('#bar:hover, #gLeave:hover');
-const holdControls = () => !hasPicture() || !$('soundPanel').hidden || guestStatsOpen || !$('tapSound').hidden || !!document.querySelector('#guest :focus-visible, dialog[open]') || mouseOver();
+const holdControls = () => !hasPicture() || !$('soundPanel').hidden || guestStatsOpen || !$('devices').hidden || !$('tapSound').hidden || !!document.querySelector('#guest :focus-visible, dialog[open]') || mouseOver();
 function poke() {
   document.body.classList.remove('quietTime'); clearTimeout(idle);
   if (inCallLayout()) idle = setTimeout(rest, 4000);
@@ -461,7 +596,9 @@ addEventListener('click', e => {
   e.preventDefault(); e.stopImmediatePropagation();
 }, true);
 addEventListener('keydown', e => {
-  if (e.key !== 'Escape' || !inCallLayout()) return;
+  if (e.key !== 'Escape' || !joined || document.querySelector('dialog[open]')) return;
+  if (!$('devices').hidden) return void $('devicesClose').click();
+  if (!inCallLayout()) return;
   if (guestStatsOpen) $('guestStatsClose').click(); else if (!$('soundPanel').hidden) { panel('soundPanel', false); $('gSound').focus(); }
 });
 
@@ -536,7 +673,7 @@ function keepSecret(h, name = me.name) {
 // Remember across a reload that this tab was sharing. The browser never lets a page restart a share by itself.
 function markSharing(on) { try { on ? sessionStorage.setItem(SHARED, '1') : sessionStorage.removeItem(SHARED); } catch { /* only the reminder is lost */ } if (!on) stopped = false; }
 function hostChanged(was) {
-  if (S.sharing && !was.sharing) { markSharing(true); stopped = false; hostPick = null; }
+  if (S.sharing && !was.sharing) { markSharing(true); stopped = false; hostPick = back = null; }
   else if (!S.sharing && was.sharing) markSharing(false);
   if (S.sharing && $('phoneBox').open) drawPhoneBox();
   if (S.phase === 'connected') takeWhenAsked = 0;
@@ -627,7 +764,8 @@ function renderPanel() {
   for (const r of document.querySelectorAll('[name=preset]')) r.checked = r.value === preset;
   const seen = here && S.peerCam;
   show($('hFace'), seen); show($('hSelf'), S.cam); show($('facesText'), !seen && !S.cam); $('faces').classList.toggle('none', !seen && !S.cam); mirror(); shapes();
-  show($('bigger'), seen); show($('hVol'), here || S.sharing);
+  faceFirst(seen && !on); show($('hFull'), seen && canFull());
+  show($('bigger'), seen); text($('bigger'), on ? 'Make their picture bigger' : 'Fill this window'); show($('hVol'), here || S.sharing);
   $('hFace').setAttribute('aria-label', 'Your guest’s camera'); $('hSelf').setAttribute('aria-label', 'Your camera');
   text($('facesText'), here ? (S.peerMic ? 'Your guest’s camera is off' : 'Your guest’s camera and microphone are off') : 'Your guest’s camera will show here');
   myButtons('hMic', 'hCam', here && !S.mic);
@@ -635,17 +773,28 @@ function renderPanel() {
   show($('nudge'), here && !S.mic && !S.micLost); text($('nudge'), 'Your guest can’t hear you. Your microphone is off.');
   const l = guestLink(); if ($('link').value !== l) $('link').value = l;
 }
+/** With a face and no share, the picture is the main thing on the panel. The order on the page follows, for the Tab key. */
+function faceFirst(on) {
+  if ($('host').classList.contains('face-first') === on) return;
+  $('host').classList.toggle('face-first', on);
+  const held = $('show').contains(document.activeElement) && document.activeElement;
+  $('call')[on ? 'after' : 'before']($('show'));        // moving the videos instead would interrupt them
+  if (held) held.focus({ preventScroll: true });
+}
 let sharing = false; // a share request is open
 let setAside = false;  // another device has the call, so nothing can be turned on here
 async function startShare() {
   if (sharing || !room) return;
   const mine = room; sharing = true; $('share').disabled = true;
+  // Out of full screen first. Otherwise it would cover the question about which screen, and then be what the guest sees.
+  if (isFull()) await leaveFull();
   let r;
   try { r = await mine.startShare(me.settings.preset); } catch (e) { console.error(e); r = { ok: false, reason: 'error' }; }
   sharing = false; $('share').disabled = setAside;
   if (room !== mine) return;
   if (r && !r.ok) toast({ cancelled: 'Nothing was shared.', denied: 'Sharing was blocked. Check that this browser is allowed to share your screen.', missing: 'No screen was found to share.', busy: 'The screen is in use by another app. Close it and try again.' }[r.reason] || 'Sharing could not start. Try again.');
   render(); // warnings about sound come from the room's state
+  if (S.sharing && !inCallLayout() && !document.activeElement?.offsetParent) $('share').focus({ preventScroll: true });   // the button that was pressed is gone
 }
 $('tryFull').onclick = () => room?.tryFullQuality();
 $('share').onclick = () => {
@@ -661,7 +810,7 @@ $('hMic').onclick = () => device('mic', !S.mic, $('hMic'));
 $('hCam').onclick = () => device('cam', !S.cam, $('hCam'));
 $('hStatsBtn').onclick = async () => {
   hostStatsOpen = !hostStatsOpen; show($('hStats'), hostStatsOpen); $('hStatsBtn').setAttribute('aria-expanded', hostStatsOpen);
-  if (hostStatsOpen && room) drawStats($('hStats').querySelector('dl'), await room.getStats().catch(() => ({})) || {});
+  if (hostStatsOpen && room) drawStats($('hStats').querySelector('dl'), await readStats(room).catch(() => ({})));
 };
 $('copy').onclick = () => copyText(guestLink(), $('link'), 'Link copied.');
 $('edgeCopy').onclick = () => copyText(pageAddress, $('edgeAddress'), 'Address copied. Paste it into Edge.');
@@ -702,7 +851,7 @@ $('setupForm').onsubmit = async e => {
 };
 async function restartHost(why) {
   const mic = S.mic || S.micLost, cam = S.cam || S.camLost, was = S.sharing;
-  closeRoom(why); stopped ||= was; hostBig = false; hostPick = null;
+  closeRoom(why); stopped ||= was; hostBig = false; hostPick = back = null;
   parts = await core.linkPartsFrom(me.h);
   hostPage(true); devices(mic, cam);
 }
@@ -719,7 +868,7 @@ function hostPage(now = false) {
 }
 function startHost(cam) { hostPage(true); devices(true, cam); }
 
-function render() { if (joined) inCallLayout() ? renderCall() : renderPanel(); }
+function render() { if (joined) { inCallLayout() ? renderCall() : renderPanel(); renderDevices(); listen(); } }
 
 // ---------- begin ----------
 const guestKnock = () => ({ go: 'Join with camera', act: () => join(true), alt: 'Join with sound only', other: () => join(false) });

@@ -139,14 +139,18 @@ export class PeerTransport extends EventTarget {
       if (gen !== this.gen) throw { type: 'stopped' };
       let peer = this.peer;
       if (!peer || peer.destroyed) {
-        peer = this.peer = new Peer(id, { debug: 0, token, config: { iceServers: ice } });
+        this.rtc = { iceServers: ice };
+        peer = this.peer = new Peer(id, { debug: 0, token, config: this.rtc });
         peer.on('connection', (c) => (this.onIncoming && gen === this.gen ? this.watch(c, true) : c.close()));
         peer.on('error', (e) => gen === this.gen && this.brokerError(e));
         peer.on('disconnected', () => {
           if (gen !== this.gen || this.ready || this.hush || peer !== this.peer) return;
           this.error('broker');
         });
-      } else if (peer.disconnected) peer.reconnect();
+      } else {
+        this.rtc.iceServers = ice;
+        if (peer.disconnected) peer.reconnect();
+      }
       await new Promise((res, rej) => {
         const timer = this.clock.after(10000, () => end(rej, { type: 'timeout' }));
         const end = (f, v) => { this.clock.cancel(timer); peer.off('open', ok); peer.off('error', no); peer.off('close', shut); f(v); };
@@ -168,6 +172,11 @@ export class PeerTransport extends EventTarget {
     attempt.then(clear, clear);
     return attempt;
   }
+  /** PeerJS reads this object again for every connection, so a page open for days still gives new ones working relay credentials. */
+  async freshen() {
+    const rtc = this.rtc, ice = await iceServers();
+    if (rtc) rtc.iceServers = ice;
+  }
   // PeerJS beats with page timers, which a hidden page slows past the broker's 60 s limit.
   beat() {
     if (this.beating) return;
@@ -176,6 +185,7 @@ export class PeerTransport extends EventTarget {
     const step = () => {
       if (gen !== this.gen) return;
       try { if (this.peer?.open) this.peer.socket.send({ type: 'HEARTBEAT' }); } catch {}
+      this.freshen();                                               // PeerJS can't wait for them when someone knocks
       this.clock.after(15000, step);
     };
     this.clock.after(15000, step);
@@ -217,6 +227,7 @@ export class PeerTransport extends EventTarget {
       const id = await hostPeerId(key);
       if (gen !== this.gen || this.pending !== job) return;
       const peer = await this.server('frg-' + randomId(16).replace(/[^A-Za-z0-9]/g, 'x') + 'z', randomId(12));
+      await this.freshen();
       if (gen !== this.gen || this.pending !== job) return;
       job.conn = peer.connect(id, { reliable: true, serialization: 'raw' });
       if (!job.conn) throw { type: 'network' };

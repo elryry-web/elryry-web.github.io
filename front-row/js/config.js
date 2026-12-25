@@ -1,11 +1,15 @@
 // Settings for the whole call. No secrets belong here.
+/** Finds a direct path. Carries no media. */
+export const STUN = [
+  { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+  { urls: 'stun:stun.cloudflare.com:3478' },
+];
 export const CONFIG = {
-  // STUN only. To add TURN later, this can also be a function that returns the list or a promise of it. It is asked again
-  // for every new connection, so short-lived TURN credentials fit: [{ urls:'turn:host:3478', username:'...', credential:'...' }].
-  iceServers: [
-    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
-    { urls: 'stun:stun.cloudflare.com:3478' },
-  ],
+  // A list, or a function that returns one or a promise of it. A function is asked again for every new connection and ICE
+  // restart, so short-lived credentials fit. For the relay, the page sets this to relayServers(r) from relay.js.
+  iceServers: STUN,
+  // Address of the Cloudflare Worker in relay/worker.js, like 'https://name.account.workers.dev'. Empty = no relay. Not a secret.
+  relayUrl: '',
   // Milliseconds. createRoom({ timing }) can override these (used by the tests).
   timing: {
     tick: 2000,            // heartbeat, stats exchange
@@ -13,7 +17,7 @@ export const CONFIG = {
     stale: 8000,           // quieter than this = check before telling someone else "busy"
     probe: 3000,           // how long that check waits
     handshake: 10000,
-    dial: 14000,           // give up on one dial attempt
+    dial: 26000,           // give up on one dial attempt. Longer than its parts: relay 3 s, broker 10 s, connecting 12 s
     redial: 3000,
     redialBusy: 2000,      // the next person should get in as soon as the first leaves
     listenRetry: 3000,
@@ -22,7 +26,7 @@ export const CONFIG = {
     mediaConnect: 20000,
     blip: 3000,            // ignore media hiccups shorter than this
     mediaRetry: 1000,
-    iceRestart: 5000,      // an ICE restart gets this long, then a new media connection
+    iceRestart: 8000,      // an ICE restart gets this long, then a new media connection. Both sides may first fetch relay credentials
     badRetry: 1000,        // between failed proofs
     badLink: 15000,        // the same once the guest has been told the link is wrong
     takeover: 15000,
@@ -56,7 +60,7 @@ export const PRESETS = { '4k60': 0, '1440p60': 1, '1080p60': 2 };   // preset ->
 export const DEFAULT_PRESET = '1440p60';
 
 /** The ICE server list for one new connection. A slow or broken source falls back to the last good list, or STUN. */
-let lastIce = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
+let lastIce = [{ urls: STUN[0].urls[0] }, STUN[1]];
 export async function iceServers(source = CONFIG.iceServers, ms = 4000) {
   if (typeof source !== 'function') return source;
   let timer;
