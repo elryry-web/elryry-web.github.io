@@ -61,43 +61,51 @@ export const camConstraints = (facing = 'user', exact = false, quality = '720p',
   ...camSize(quality), ...(id && !exact ? { deviceId: { ideal: id } } : { facingMode: exact ? { exact: facing } : { ideal: facing } }),
 } });
 export const micFrom = (id) => (id ? { audio: { ...micConstraints.audio, deviceId: { ideal: id } } } : micConstraints);
-/** What the person can choose for their own camera, smallest first. short = pixels on the short side, so upright counts the same. */
+/** What the person can choose for their own camera, least first. short = pixels on the short side, so upright counts the same. Phones aren't offered 60 or 1440p. */
 export const CAM_SIZES = {
   '720p': { ...CONFIG.camMain, width: 1280, height: 720 },
   '1080p': { short: 1080, width: 1920, height: 1080, fps: 30, bitrate: 4_500_000 },
+  '1080p60': { short: 1080, width: 1920, height: 1080, fps: 60, bitrate: 7_000_000 },
   '1440p': { short: 1440, width: 2560, height: 1440, fps: 30, bitrate: 8_000_000 },
 };
-export const camChoices = () => Object.keys(CAM_SIZES).slice(0, isPhone() ? 2 : 3);
+export const camChoices = () => Object.keys(CAM_SIZES).slice(0, isPhone() ? 2 : 4);
 export const defaultCam = () => (isPhone() ? '720p' : '1080p');
 /** The largest camera picture worth sending to this device. */
 export const camMost = () => (isPhone() ? 1080 : 1440);
 /** Everything is `ideal`, so a camera that can't do it gives its nearest. A larger size at a crawl counts as further away than a smaller one at 30. */
 const camSize = (quality) => { const z = CAM_SIZES[quality] || CAM_SIZES['720p']; return { width: { ideal: z.width }, height: { ideal: z.height }, frameRate: { ideal: z.fps, max: z.fps }, resizeMode: { ideal: 'none' } }; };
 export const shortSide = (track) => { const { width, height } = track?.getSettings?.() || {}; return width && height ? Math.min(width, height) : 0; };
-const camRange = (track) => { try { const { width, height } = track.getCapabilities(); return width?.max && height?.max ? { w: width.max, h: height.max } : null; } catch { return null; } };
+/** Frames a second the camera is set to, or 0 if it doesn't say. In dim light it may really give fewer. */
+export const camRate = (track) => Math.round(track?.getSettings?.().frameRate || 0);
+const camRange = (track) => { try { const { width, height, frameRate } = track.getCapabilities(); return width?.max && height?.max ? { w: width.max, h: height.max, fps: frameRate?.max || 0 } : null; } catch { return null; } };
 /** After opening or resizing: a 4K camera with no 1440p of its own scales down to it, and a size that only runs at a few frames a second gives way. */
 export async function settleCam(track, quality) {
   const z = CAM_SIZES[quality], most = camRange(track);
+  // Asked for 60, a camera may pick a smaller size that has it. The size matters more.
+  if (z.fps > 30 && shortSide(track) < z.short * 0.95 && most && most.w >= z.width && most.h >= z.height) {
+    try { await track.applyConstraints({ ...camSize(quality), width: { ideal: z.width, min: z.width }, height: { ideal: z.height, min: z.height } }); } catch {}
+  }
   if (shortSide(track) < z.short * 0.95 && most && most.w >= z.width && most.h >= z.height && Math.abs(most.w / most.h - 16 / 9) < 0.02) {
     try { await track.applyConstraints({ ...camSize(quality), resizeMode: 'crop-and-scale' }); } catch {}
   }
-  for (const smaller of Object.keys(CAM_SIZES).reverse().filter((k) => CAM_SIZES[k].short < z.short)) {
+  for (const smaller of Object.keys(CAM_SIZES).reverse().filter((k) => CAM_SIZES[k].short < z.short && CAM_SIZES[k].fps <= 30)) {
     const { frameRate } = track.getSettings?.() || {};
     if (!(frameRate > 0 && frameRate < 20)) break;
     try { await track.applyConstraints(camSize(smaller)); } catch { break; }
   }
 }
-/** Change the size of a camera that is running. -> false if only opening it again could give more. */
+/** Change the size or rate of a camera that is running. -> false if only opening it again could give more. */
 export async function resizeCam(track, quality) {
   try { await track.applyConstraints(camSize(quality)); } catch {}
   await settleCam(track, quality);
-  const got = shortSide(track), most = camRange(track);
+  const got = shortSide(track), most = camRange(track), enough = CAM_SIZES[quality].fps * 0.75;
+  if (enough > 30 && camRate(track) < enough && !(most?.fps && most.fps < enough)) return false;
   return got >= CAM_SIZES[quality].short * 0.95 || !!most && got >= Math.min(most.w, most.h) * 0.95;
 }
 /** Sender settings for the camera. most = the largest short side worth sending. The rate follows the size that is really there. */
 export function camTuning(track, tile, quality = '720p', most = 1440, encode = null) {
-  const real = shortSide(track), limit = Math.min(CAM_SIZES[quality].short, most, real || Infinity);
-  const p = tile ? CONFIG.camTile : Object.values(CAM_SIZES).reverse().find((z) => z.short <= limit) || CAM_SIZES['720p'];
+  const real = shortSide(track), rate = camRate(track), fps = rate && rate < 45 ? 30 : CAM_SIZES[quality].fps, limit = Math.min(CAM_SIZES[quality].short, most, real || Infinity);
+  const p = tile ? CONFIG.camTile : Object.values(CAM_SIZES).reverse().find((z) => z.short <= limit && z.fps <= fps) || CAM_SIZES['720p'];
   // The graphics card does H.264, which leaves the processor to the game. With no hardware the browser's own choice stands.
   const hw = encode?.h264?.[Math.max(720, p.short) + 'p60'];
   return { maxBitrate: p.bitrate, maxFramerate: p.fps, scaleResolutionDownBy: real ? Math.max(1, real / p.short) : 1, degradationPreference: 'maintain-framerate',

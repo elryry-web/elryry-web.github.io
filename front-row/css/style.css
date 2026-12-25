@@ -84,7 +84,7 @@ label{font-weight:600}
 #devices p:empty{display:none}
 #camSizes{border:0;margin:8px 0 0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
 #camSizes legend{font-weight:600;padding:0;margin-bottom:8px}#camSizes label{position:relative;display:grid}#camSizes input{position:absolute;opacity:0}
-#camSizes span{display:grid;place-items:center;min-height:52px;border-radius:14px;background:#1b0d1180;border:2px solid #0000;cursor:pointer}
+#camSizes span{display:grid;place-items:center;text-align:center;line-height:1.2;padding:4px;min-height:52px;border-radius:14px;background:#1b0d1180;border:2px solid #0000;cursor:pointer}
 #camSizes :checked+span{border-color:var(--ink);background:#1b0d11}#camSizes :focus-visible+span{outline:3px solid #ffd3c4;outline-offset:3px}
 .level{display:grid;grid-template-columns:minmax(44px,auto) 1fr;align-items:center;gap:12px;font-size:16px;color:var(--soft);min-height:32px}
 .level i{display:block;height:12px;border-radius:6px;background:#16090c;overflow:hidden}.level b{display:block;height:100%;border-radius:6px;background:var(--live);transform-origin:0 50%;transform:scaleX(0)}

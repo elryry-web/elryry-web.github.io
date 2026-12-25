@@ -66,7 +66,7 @@ addEventListener('hashchange', () => location.reload());
 
 let core, room, joined = false, guestStatsOpen = false, hostStatsOpen = false;
 let phone = false;           // a host on a phone gets the call layout, never the PC control panel
-const QUIET = { phase: 'idle', error: null, peerName: null, mic: false, cam: false, sharing: false, shareAudio: false, ownAudioExcluded: false, peerMic: false, peerCam: false, facing: null, canFlip: false, lowered: null, micLost: false, camLost: false, camGives: null, micId: null, camId: null };
+const QUIET = { phase: 'idle', error: null, peerName: null, mic: false, cam: false, sharing: false, shareAudio: false, ownAudioExcluded: false, peerMic: false, peerCam: false, facing: null, canFlip: false, lowered: null, micLost: false, camLost: false, camGives: null, camFps: null, micId: null, camId: null };
 let S = { ...QUIET, preset: '1440p60' };
 // The other person: a name to start a sentence, and one for the middle of it.
 const Them = () => role === 'guest' ? Host : cleanName(S.peerName) || 'Your guest';
@@ -305,9 +305,9 @@ async function drawDevices() {
 }
 function renderDevices() {
   if ($('devices').hidden) return;
-  const can = core.camChoices(), asked = parseInt(S.camQuality), low = S.cam && S.camGives && S.camGives < asked * 0.95;
+  const can = core.camChoices(), asked = parseInt(S.camQuality), low = S.cam && S.camGives && S.camGives < asked * 0.95, slow = S.cam && S.camGives && S.camQuality.endsWith('p60') && S.camFps && S.camFps < 45;
   for (const r of document.querySelectorAll('[name=camQuality]')) { show(r.parentElement, can.includes(r.value)); r.checked = r.value === S.camQuality; }
-  text($('camGives'), low ? `Your camera gives ${S.camGives}p.` : S.cam && S.sharing ? 'Cameras are sent smaller while a screen is shared.' : '');
+  text($('camGives'), low ? `Your camera gives ${S.camGives}p.` : slow ? `Your camera gives ${asked}p at ${S.camFps} fps.` : S.cam && S.sharing ? 'Cameras are sent smaller while a screen is shared.' : '');
   text($('voiceLevelName'), role === 'guest' && hostName || cleanName(S.peerName) || 'Them');
 }
 function setDevices(on, from) {

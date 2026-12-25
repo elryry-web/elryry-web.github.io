@@ -15,7 +15,7 @@ export const linkPartsFrom = async h => ({ key: await roomKeyFrom(h), pin: await
 // ?phone=1 acts like a phone, which can't share a screen.
 export const canShareScreen = () => q.get('phone') !== '1';
 // ?audio=0 acts like Firefox.
-export const camChoices = () => q.get('phone') === '1' || q.get('ios') === '1' ? ['720p', '1080p'] : ['720p', '1080p', '1440p'];
+export const camChoices = () => q.get('phone') === '1' || q.get('ios') === '1' ? ['720p', '1080p'] : ['720p', '1080p', '1080p60', '1440p'];
 export const listDevices = async () => [['videoinput', 'Webcam 1440p'], ['videoinput', 'Capture card'], ['audioinput', 'Desk microphone (USB Audio)'], ['audioinput', 'Headset'], ['audiooutput', 'Speakers'], ['audiooutput', 'Headset']].map(([kind, label]) => ({ kind, label, id: kind + label }));
 export const canCaptureSystemAudio = () => q.get('audio') !== '0';
 
@@ -112,7 +112,7 @@ class MockRoom extends EventTarget {
     this.set({ ...this.base, mic: this.state.mic, preset: this.state.preset, peerName, ...s[2] });
   }
   set(p) {
-    const s = this.state = { ...this.state, ...p }; s.camGives = s.cam ? Math.min(+q.get('camgives') || 1440, parseInt(s.camQuality)) : null;
+    const s = this.state = { ...this.state, ...p }; s.camGives = s.cam ? Math.min(+q.get('camgives') || 1440, parseInt(s.camQuality)) : null; s.camFps = s.cam ? Math.min(+q.get('camfps') || 60, s.camQuality.endsWith('p60') ? 60 : 30) : null;
     const guest = this.o.role === 'guest';
     const n = {
       remoteVoice: s.peerMic ? silence() : null,

@@ -52,8 +52,8 @@ class Room extends EventTarget {
       phase: 'idle', error: null, peerName: null, mic: false, cam: false, sharing: false, shareAudio: false, ownAudioExcluded: false,
       peerMic: false, peerCam: false, preset: Object.hasOwn(PRESETS, settings?.preset) ? settings.preset : this.host ? media.defaultPreset() : '1440p60',
       facing: null, canFlip: false, lowered: null, micLost: false, camLost: false,
-      // camGives: short side of what the camera really delivers. micId and camId: the devices really in use.
-      camQuality: media.camChoices().includes(settings?.camQuality) ? settings.camQuality : media.defaultCam(), camGives: null, micId: null, camId: null,
+      // camGives and camFps: short side and frame rate the camera is really set to. micId and camId: the devices really in use.
+      camQuality: media.camChoices().includes(settings?.camQuality) ? settings.camQuality : media.defaultCam(), camGives: null, camFps: null, micId: null, camId: null,
     });
     this.pick = { mic: settings?.micId || '', cam: settings?.camId || '' };                       // the person's choice; '' = the default one
     this.streams = Object.freeze({ remoteVoice: null, remoteCam: null, screen: null, localCam: null, localMic: null });
@@ -166,7 +166,7 @@ class Room extends EventTarget {
     this._endShare();
     for (const d of [this.mic, this.cam]) { d.want = d.lost = d.quiet = false; d.track?.stop(); d.track = null; }
     this._streams({ localCam: null, localMic: null });
-    this._set({ ...shown, camGives: null, micId: null, camId: null, facing: null, canFlip: false, micLost: false, camLost: false, peerName: null, mic: false, cam: false, sharing: false, shareAudio: false, ownAudioExcluded: false });
+    this._set({ ...shown, camGives: null, camFps: null, micId: null, camId: null, facing: null, canFlip: false, micLost: false, camLost: false, peerName: null, mic: false, cam: false, sharing: false, shareAudio: false, ownAudioExcluded: false });
   }
   /** Leave the network but keep the local tracks. */
   _halt(why) {
@@ -1076,7 +1076,7 @@ class Room extends EventTarget {
     const on = !!(d.want && d.track && !d.lost), cam = d.kind === 'cam';
     if (cam) this._streams({ localCam: !on ? null : this.streams.localCam?.getVideoTracks()[0] === d.track ? this.streams.localCam : new MediaStream([d.track]) });
     else { const t = d.track; this._streams({ localMic: !t ? null : this.streams.localMic?.getAudioTracks()[0] === t ? this.streams.localMic : new MediaStream([t]) }); }
-    this._set({ [d.kind + 'Id']: d.track?.getSettings?.().deviceId || null, ...(cam ? { camGives: on ? media.shortSide(d.track) || null : null } : {}), [d.kind]: on, [d.kind + 'Lost']: d.lost, ...(cam ? { facing: on ? d.facing : null, canFlip: on && !!d.canFlip } : {}) });
+    this._set({ [d.kind + 'Id']: d.track?.getSettings?.().deviceId || null, ...(cam ? { camGives: on ? media.shortSide(d.track) || null : null, camFps: on ? media.camRate(d.track) || null : null } : {}), [d.kind]: on, [d.kind + 'Lost']: d.lost, ...(cam ? { facing: on ? d.facing : null, canFlip: on && !!d.canFlip } : {}) });
     this._sync();
     if (cam) { this._tuneCam(); if (on && !this.state.camGives) this._sizeLater(d.track, 10); }
     this._status();
@@ -1086,7 +1086,7 @@ class Room extends EventTarget {
     setTimeout(() => {
       if (this.cam.track !== track || !this.state.cam || this.state.camGives) return;
       const size = media.shortSide(track);
-      if (size) { this._set({ camGives: size }); this._tuneCam(); } else if (tries > 1) this._sizeLater(track, tries - 1);
+      if (size) { this._set({ camGives: size, camFps: media.camRate(track) || null }); this._tuneCam(); } else if (tries > 1) this._sizeLater(track, tries - 1);
     }, 300);
   }
 
