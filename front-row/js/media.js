@@ -25,6 +25,8 @@ export function isPhone() {
 /** Android browsers used to have the function though it always failed, so there it proves nothing. iPhones have it from iOS 27. */
 export function canShareScreen() { return typeof nav()?.mediaDevices?.getDisplayMedia === 'function' && !/Android/i.test(nav().userAgent || ''); }
 export const isFirefox = () => /Firefox\//.test(nav()?.userAgent || '');
+/** Firefox on a computer, which uses the graphics card for H.264 in calls since 154 but picks VP8, on the processor, when left to itself. */
+export const askH264 = () => isFirefox() && !isPhone();
 /** Firefox sends at most about 10 Mbps, too little for 1440p60. */
 export const defaultPreset = () => (isFirefox() ? '1080p60' : DEFAULT_PRESET);
 
@@ -105,17 +107,19 @@ export async function resizeCam(track, quality) {
 }
 /**
  * Sender settings for the camera. most = the largest short side worth sending. The rate follows the size that is really there.
+ * ask = true: H.264 even if the browser doesn't say it has hardware for it (askH264). false: that went badly, back to the browser's own choice.
+ * hold = keep the size and drop frames instead. Firefox needs it: told to keep the rate, it sends 1080p as 720p with time and room to spare (162, measured 2026-12-28).
  * beside = what it gets beside a share: { tight, short } from CamShare in rate.js. The full rate stays allowed; the browser hands out what there is by priority.
  */
-export function camTuning(track, beside = null, quality = '720p', most = 1440, encode = null) {
+export function camTuning(track, beside = null, quality = '720p', most = 1440, encode = null, ask = null, hold = false) {
   const real = shortSide(track), rate = camRate(track), fps = rate && rate < 45 ? 30 : CAM_SIZES[quality].fps, limit = Math.min(CAM_SIZES[quality].short, most, real || Infinity);
   const p = Object.values(CAM_SIZES).reverse().find((z) => z.short <= limit && z.fps <= fps) || CAM_SIZES['720p'];
   // The graphics card does H.264, which leaves the processor to the game. With no hardware the browser's own choice stands.
   const hw = encode?.h264?.[Math.max(720, p.short) + 'p60'];
   // Chromium encodes anything under 360 lines in software, so 360 is worth holding. Beside a share we pick the size, or the browser would change it at every bump.
   const short = Math.min(p.short, beside?.short || Infinity);
-  return { maxBitrate: p.bitrate, maxFramerate: p.fps, scaleResolutionDownBy: real ? Math.max(1, real / short) : 1, degradationPreference: beside ? 'maintain-resolution' : 'maintain-framerate', priority: beside?.tight ? 'very-low' : 'high',
-    ...(hw?.s && hw.e ? { plan: { codec: 'h264', fmtp: hw.f } } : {}) };
+  return { maxBitrate: p.bitrate, maxFramerate: p.fps, scaleResolutionDownBy: real ? Math.max(1, real / short) : 1, degradationPreference: beside || hold ? 'maintain-resolution' : 'maintain-framerate', priority: beside?.tight ? 'very-low' : 'high',
+    ...(ask === false ? { plan: null } : hw?.s && hw.e || ask ? { plan: { codec: 'h264', fmtp: hw?.f || '' } } : {}) };
 }
 /** Start rate for a connection that carries a camera and no screen. Below the full rate, so a weak line isn't flooded at once: the voice shares it. */
 export const camStartKbps = (quality) => Math.min(3000, Math.max(2000, CAM_SIZES[quality].bitrate * 0.0006));
@@ -276,8 +280,9 @@ export async function tuneSender(sender, want) {
     if (!p.encodings?.length) return false;                    // not negotiated yet
     Object.assign(p.encodings[0], enc);
     if (level < 2 && degradationPreference) p.degradationPreference = degradationPreference;
+    if (level < 1 && plan === null) delete p.encodings[0].codec;
     if (level < 1 && plan) {
-      const c = rankCodecs(p.codecs || [], plan)[0];
+      const c = rankCodecs(p.codecs?.length ? p.codecs : RTCRtpSender.getCapabilities('video').codecs, plan)[0];
       if (c && codecName(c.mimeType) === plan.codec) {
         p.encodings[0].codec = { mimeType: c.mimeType, clockRate: c.clockRate, ...(c.sdpFmtpLine ? { sdpFmtpLine: c.sdpFmtpLine } : {}) };
       } else delete p.encodings[0].codec;
@@ -326,13 +331,14 @@ export function addFmtp(sdp, codecs, params) {
 // Chromium is moving to reject the same number with different parameters.
 /** Guest, own answer: decode Opus in stereo (Chromium plays mono unless its own description says stereo). */
 export const tuneOwnAnswer = (sdp) => addFmtp(sdp, ['opus'], { stereo: 1 });
+const raise = (sdp) => (askH264() ? sdp.replace(/(profile-level-id=[0-9a-f]{4})1f/gi, '$133') : sdp);      // H.264 level 5.1 instead of 3.1, which stands for 720p. Firefox goes by it.
 /** Host, received answer: Chromium reads send settings from here. Without a start rate it opens at 300 kbps, blurry. */
 export const tuneTheirAnswer = (sdp, startKbps) => addFmtp(
-  addFmtp(sdp, ['opus'], { stereo: 1, maxaveragebitrate: CONFIG.screenAudioBitrate }),
+  addFmtp(raise(sdp), ['opus'], { stereo: 1, maxaveragebitrate: CONFIG.screenAudioBitrate }),
   CODECS, { 'x-google-start-bitrate': Math.round(startKbps) });
 /** Guest, received offer: the same for the guest's camera. Without it a face opened at 180p and took up to 34 s to
  * reach 720p; with it, 540p and about 10 s (Chromium 156, 2026-12-25). */
-export const tuneTheirOffer = (sdp, startKbps = 2000) => addFmtp(sdp, CODECS, { 'x-google-start-bitrate': Math.round(startKbps) });
+export const tuneTheirOffer = (sdp, startKbps = 2000) => addFmtp(raise(sdp), CODECS, { 'x-google-start-bitrate': Math.round(startKbps) });
 /** The same description with another start rate. The same number again would do nothing, so then it is one more. */
 export const withStart = (sdp, kbps) => sdp.replace(/x-google-start-bitrate=(\d+)/g, (_, was) => `x-google-start-bitrate=${Math.round(kbps) + (Math.round(kbps) === +was)}`);
 export const startKbps = (rung) => Math.min(rung.bitrate * 0.6, 10_000_000) / 1000;

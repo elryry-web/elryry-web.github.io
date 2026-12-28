@@ -152,7 +152,8 @@ export class RateReader {
       this.was[t.mid] = r;
       const secs = per(diff(r, was, 'timestamp'), 1000), sent = per(diff(r, was, 'bytesSent'), secs, 8e-6);
       if (!r || sent === null) return null;
-      return { sent: round(sent, 2), target: round(per(num(r.targetBitrate), 1e6), 2), held: r.qualityLimitationReason === 'bandwidth', short: r.frameWidth && r.frameHeight ? Math.min(r.frameWidth, r.frameHeight) : null, fps: round(per(diff(r, was, 'framesEncoded'), secs), 0) };
+      return { sent: round(sent, 2), target: round(per(num(r.targetBitrate), 1e6), 2), held: r.qualityLimitationReason === 'bandwidth', short: r.frameWidth && r.frameHeight ? Math.min(r.frameWidth, r.frameHeight) : null, fps: round(per(diff(r, was, 'framesEncoded'), secs), 0),
+        qp: round(per(diff(r, was, 'qpSum'), diff(r, was, 'framesEncoded')), 0), h264: codecName(byId.get(r.codecId)?.mimeType) === 'h264' };
     };
     return { availableMbps: round(per(num(pair?.availableOutgoingBitrate), 1e6), 2), rttMs: num(pair?.currentRoundTripTime) === null ? null : round(pair.currentRoundTripTime * 1000, 0), lossPct: lost.length ? round(Math.max(...lost) * 100, 1) : 0, cam: one(tx[1]), screen: one(tx[2]) };
   }

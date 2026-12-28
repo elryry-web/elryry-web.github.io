@@ -564,6 +564,7 @@ class Room extends EventTarget {
       const screen = cap(this.share, SCREEN), cam = cap(this.cam.want && this.cam.track, CAM), want = screen + cam, est = r.availableMbps;
       this.log.push({ t, mine: r, share: sharing ? merge(...(this.host ? [s.mine, s.half] : [s.half, s.mine])) : null, peerMbps: s.half?.availableMbps ?? null });
       if (this.log.length > 60) this.log.shift();
+      if (cam && media.askH264()) this._watchFirefox(s, r.cam);
       if (!(est > 0)) return;                                         // this browser doesn't say: leave everything to it
       const sent = (r.screen?.sent || 0) + (r.cam?.sent || 0), more = (s.finder ||= new Finder()).see(t, { est, want, sent, rttMs: r.rttMs, lossPct: r.lossPct });
       if (this.host && this.share) {
@@ -576,6 +577,19 @@ class Room extends EventTarget {
       if ((s.beside ||= new CamShare()).see({ est, want, screen: this.host ? r.screen : null, cam: r.cam && { target: r.cam.target, max: s.camFull || cam, short: full } })) this._tuneCam(s);
       this._set({ camHeld: r.cam?.short && r.cam.short < full * 0.95 ? r.cam.short : null });
     }).catch(() => {}).finally(() => { s.reading = false; });
+  }
+  /**
+   * Desktop Firefox only, once a second while the camera is on. It doesn't say how much room there is, so we go by what comes out.
+   * Weak line: few frames, or a coarse picture (QP), for 5 s -> it may shrink the picture for 30 s, then twice as long each time.
+   * H.264 that stalls or stays much too small: the browser chooses again, for the rest of the visit.
+   */
+  _watchFirefox(s, cam, t = now()) {
+    const f = s.fox ||= { dead: 0, small: 0, weak: 0, until: 0, wait: 30_000 }, full = Math.min(media.shortSide(this.cam.track) || Infinity, media.CAM_SIZES[this.state.camQuality].short, s.camMost || 1440);
+    if (f.until && t >= f.until) { f.until = 0; this._tuneCam(s); return; }
+    f.dead = cam?.fps >= 1 ? 0 : f.dead + 1; f.small = !f.until && !this.state.sharing && cam?.short && cam.short < full * 0.6 ? f.small + 1 : 0;
+    f.weak = !f.until && !this.state.sharing && cam && (cam.fps < 8 || cam.h264 && cam.qp > 42) ? f.weak + 1 : 0;
+    if (!this.h264Bad && (f.dead >= 8 || f.small >= 20)) { this.h264Bad = true; f.dead = f.small = f.weak = 0; this._tuneCam(s); }
+    else if (f.weak >= 5 && !f.dead) { f.weak = 0; f.until = t + f.wait; f.wait = Math.min(f.wait * 2, 240_000); this._tuneCam(s); }
   }
   /** A maxBitrate that goes up makes Chromium test the line for more. Down a little and up again changes nothing else. */
   _look(s, i) {
@@ -916,7 +930,7 @@ class Room extends EventTarget {
       if (!s.tx || s.gone || !this.cam.track) return;
       if (!this.state.sharing) { s.beside = null; this._set({ camHeld: null }); }
       const beside = this.state.sharing ? s.beside ||= new CamShare() : null, fit = this.host && this._fit(s).cam;
-      const p = media.camTuning(this.cam.track, beside && { tight: this.host && beside.tight, short: Math.min(beside.short || Infinity, fit || Infinity) }, this.state.camQuality, s.camMost, this.encode);
+      const p = media.camTuning(this.cam.track, beside && { tight: this.host && beside.tight, short: Math.min(beside.short || Infinity, fit || Infinity) }, this.state.camQuality, s.camMost, this.encode, media.askH264() ? !this.h264Bad : null, media.askH264() && !s.fox?.until);
       s.camFull = p.maxBitrate / 1e6;
       if (beside && this.host && s.top < Infinity) p.maxBitrate = Math.round(Math.min(p.maxBitrate, s.top * 0.15e6));   // see Ceiling
       await media.tuneSender(s.tx[CAM].sender, p);
