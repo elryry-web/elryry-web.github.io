@@ -8,7 +8,8 @@ import { CONFIG, RUNGS, PRESETS, iceServers } from './config.js';
 import { Handshake, hostIdentity, keyBytes, linkPartsFrom, newHostSecret, newKey, randomId, roomKeyFrom } from './auth.js';
 import { PeerTransport, makeClock } from './link.js';
 import * as media from './media.js';
-import { Sampler, cleanHalf, estimateDelay, measureDelay, merge, struggling } from './stats.js';
+import { CamShare, Ceiling, Finder } from './rate.js';
+import { RateReader, Sampler, cleanHalf, estimateDelay, measureDelay, merge, struggling } from './stats.js';
 
 export { newKey, newHostSecret, roomKeyFrom, linkPartsFrom };
 export { canCaptureSystemAudio, canShareScreen, camChoices, listDevices } from './media.js';
@@ -53,7 +54,7 @@ class Room extends EventTarget {
       peerMic: false, peerCam: false, preset: Object.hasOwn(PRESETS, settings?.preset) ? settings.preset : this.host ? media.defaultPreset() : '1440p60',
       facing: null, canFlip: false, lowered: null, micLost: false, camLost: false,
       // camGives and camFps: short side and frame rate the camera is really set to. micId and camId: the devices really in use.
-      camQuality: media.camChoices().includes(settings?.camQuality) ? settings.camQuality : media.defaultCam(), camGives: null, camFps: null, micId: null, camId: null,
+      camQuality: media.camChoices().includes(settings?.camQuality) ? settings.camQuality : media.defaultCam(), camGives: null, camHeld: null, camFps: null, micId: null, camId: null,
     });
     this.pick = { mic: settings?.micId || '', cam: settings?.camId || '' };                       // the person's choice; '' = the default one
     this.streams = Object.freeze({ remoteVoice: null, remoteCam: null, screen: null, localCam: null, localMic: null });
@@ -62,7 +63,7 @@ class Room extends EventTarget {
     this.cam = { want: false, track: null, lost: false, quiet: false, tried: false, chain: Promise.resolve(), kind: 'cam' };
     this.share = null; this.shareSeq = 0; this.picking = false;
     this.fit = null; this.taking = null; this.standby = false; this.claiming = null; this.wish = {}; this.knocks = new Set(); this.facing = 'user'; this.badProofs = 0;
-    this.panel = new Sampler(role); this.camOut = new Sampler('host'); this.camIn = new Sampler('guest'); this.big = false;
+    this.panel = new Sampler(role); this.camOut = new Sampler('host'); this.camIn = new Sampler('guest'); this.log = [];
     this.onPage = this.onPage.bind(this);
   }
 
@@ -119,7 +120,7 @@ class Room extends EventTarget {
       this.capsReady = media.guestCaps().catch(() => ({ decode: {}, first: 0 })); this._dial();
       media.probe('encode').then((e) => { if (this.life === life) { this.encode = e; this._tuneCam(); } }, () => {});
     }
-    this._after(this.T.tick, () => this._tick());
+    this._after(this.T.tick, () => this._tick()); this._after(this.T.steer, () => this._steer());
     if (typeof window !== 'undefined') for (const k of ['pagehide', 'pageshow', 'online']) window.addEventListener(k, this.onPage);
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', this.onPage);
     this.net = globalThis.navigator?.connection;                    // Chrome on Android
@@ -166,7 +167,7 @@ class Room extends EventTarget {
     this._endShare();
     for (const d of [this.mic, this.cam]) { d.want = d.lost = d.quiet = false; d.track?.stop(); d.track = null; }
     this._streams({ localCam: null, localMic: null });
-    this._set({ ...shown, camGives: null, camFps: null, micId: null, camId: null, facing: null, canFlip: false, micLost: false, camLost: false, peerName: null, mic: false, cam: false, sharing: false, shareAudio: false, ownAudioExcluded: false });
+    this._set({ ...shown, camGives: null, camHeld: null, camFps: null, micId: null, camId: null, facing: null, canFlip: false, micLost: false, camLost: false, peerName: null, mic: false, cam: false, sharing: false, shareAudio: false, ownAudioExcluded: false });
   }
   /** Leave the network but keep the local tracks. */
   _halt(why) {
@@ -551,6 +552,53 @@ class Room extends EventTarget {
     }
     if (!s && this.state.phase === 'reconnecting' && t >= this.rejoinUntil) this._set({ phase: 'waiting', ...(this.host ? { peerName: null } : {}) });
   }
+  /** Every second: get the browser to look for more room when its guess is low, and settle what the camera gets beside a share. See rate.js. */
+  _steer() {
+    this._after(this.T.steer, () => this._steer());
+    const s = this.s, pc = s?.pc;
+    if (!pc || !s.tx || !this.streams.remoteVoice || pc.connectionState !== 'connected' || s.reading) return;
+    s.reading = true;
+    (s.rates ||= new RateReader()).read(pc, s.tx).then((r) => {
+      if (!this._live(s) || s.pc !== pc) return;
+      const cap = (on, i) => (on ? (s.tx[i].sender.getParameters().encodings?.[0]?.maxBitrate || 0) / 1e6 : 0), { sharing } = this.state, t = now();
+      const screen = cap(this.share, SCREEN), cam = cap(this.cam.want && this.cam.track, CAM), want = screen + cam, est = r.availableMbps;
+      this.log.push({ t, mine: r, share: sharing ? merge(...(this.host ? [s.mine, s.half] : [s.half, s.mine])) : null, peerMbps: s.half?.availableMbps ?? null });
+      if (this.log.length > 60) this.log.shift();
+      if (!(est > 0)) return;                                         // this browser doesn't say: leave everything to it
+      const sent = (r.screen?.sent || 0) + (r.cam?.sent || 0), more = (s.finder ||= new Finder()).see(t, { est, want, sent, rttMs: r.rttMs, lossPct: r.lossPct });
+      if (this.host && this.share) {
+        const top = (s.ceiling ||= new Ceiling()).see(t, { est, sent });
+        if (top !== (s.top ?? Infinity)) { s.top = top; this._tuneScreen(s); this._tuneCam(s); }
+      }
+      if (more === 'look') this._look(s, screen ? SCREEN : CAM); else if (more) this._rate(s, pc, more);
+      if (!sharing || !cam) return;
+      const full = Math.min(media.shortSide(this.cam.track) || Infinity, media.CAM_SIZES[this.state.camQuality].short, s.camMost || 1440);
+      if ((s.beside ||= new CamShare()).see({ est, want, screen: this.host ? r.screen : null, cam: r.cam && { target: r.cam.target, max: s.camFull || cam, short: full } })) this._tuneCam(s);
+      this._set({ camHeld: r.cam?.short && r.cam.short < full * 0.95 ? r.cam.short : null });
+    }).catch(() => {}).finally(() => { s.reading = false; });
+  }
+  /** A maxBitrate that goes up makes Chromium test the line for more. Down a little and up again changes nothing else. */
+  _look(s, i) {
+    s.chain = s.chain.then(async () => {
+      const sender = !s.gone && s.tx?.[i].sender, full = sender && sender.getParameters().encodings?.[0]?.maxBitrate;
+      if (full) try { await media.tuneSender(sender, { maxBitrate: Math.round(full * 0.9) }); } finally { await media.tuneSender(sender, { maxBitrate: full }); }
+    }).catch(() => {});
+  }
+  /**
+   * Chromium takes a new starting guess (Mbps) only from a description. So both descriptions are put back as they are with that number changed.
+   * The other side isn't involved and the path stays. The guest got an offer: it reads as an answer once the DTLS role is settled.
+   */
+  _rate(s, pc, mbps) {
+    s.nego = s.nego.then(async () => {
+      if (!this._live(s) || s.pc !== pc || pc.signalingState !== 'stable' || s.restarting || pc.connectionState !== 'connected') return;
+      const was = pc.remoteDescription, active = /a=setup:active/.test(pc.localDescription.sdp);
+      const answer = { type: 'answer', sdp: was.sdp.replace(/a=setup:actpass/g, `a=setup:${active ? 'passive' : 'active'}`) };
+      await media.setTuned(pc, 'setLocalDescription', await pc.createOffer(), this.host ? (x) => x : media.tuneOwnAnswer);
+      await pc.setRemoteDescription({ type: 'answer', sdp: media.withStart(answer.sdp, mbps * 1000) }).catch(() => pc.setRemoteDescription(answer));
+    }).catch(() => { if (this._live(s) && s.pc === pc && pc.signalingState !== 'stable') this._mediaFailed(s, pc); });
+  }
+  /** The last minute, for "Copy details": [{ ago, mine, share, peerMbps }]. Numbers and codec names only. */
+  getLog() { const t = now(); return this.log.map(({ t: at, ...x }) => ({ ago: Math.round((t - at) / 1000), ...x })); }
   async _exchange(s) {
     if (!s.pc || !this.state.sharing || this.state.phase !== 'connected') return;
     try {
@@ -562,8 +610,9 @@ class Room extends EventTarget {
     } catch {}
   }
   async _half(s, sampler) {
-    const half = await sampler.read(s.pc, s.tx?.[SCREEN]);
+    const half = await sampler.read(s.pc, s.tx?.[SCREEN], s.tx?.[SOUND]);
     if (half && !this.host) {
+      half.availableMbps = this.log.at(-1)?.mine.availableMbps ?? null;
       half.hidden = typeof document !== 'undefined' && document.hidden;
       const measured = half.hidden ? null : await measureDelay(this.streams.screen);
       half.delayMs = measured ?? estimateDelay(s.half, half);
@@ -592,10 +641,12 @@ class Room extends EventTarget {
     const t = now(), full = this.share?.video?.getSettings?.().height / (s.scale || 1), z = s.sharp ||= { at: -Infinity, wait: this.T.sharpen, seen: 0 };
     const small = half?.limitedBy === 'bandwidth' && half.height < full * 0.9;
     if (small && t - z.at > this.T.tick * 1.5 && t - z.at < this.T.sharpenTrial) z.fell = true;
-    z.seen = small && half.targetMbps * 1e6 >= s.plan.rung.bitrate * 0.65 ? z.seen + 1 : 0;
-    if (z.seen < 2 || t - z.at < z.wait) return;
+    // Two thirds of the rate: at once, sooner it wouldn't hold. A third is enough on a line that stays there, and a tiny picture is worth a try with less.
+    const part = small ? half.targetMbps * 1e6 / s.plan.rung.bitrate : 0;
+    z.seen = part >= (half?.height < full * 0.55 ? 0.12 : 0.35) ? z.seen + 1 : 0;
+    if (z.seen < (part >= 0.65 || half?.height < full * 0.55 ? 2 : 6) || t - z.at < z.wait) return;
     // Held for a while since the last try = a fresh dip. Fell back soon = this picture needs more than the line gives.
-    z.wait = z.fell ? Math.min(z.wait * 2, this.T.sharpen * 30) : this.T.sharpen;
+    z.wait = z.fell ? Math.min(z.wait * 2, this.T.sharpen * 6) : this.T.sharpen;
     z.at = t; z.seen = 0; z.fell = false;
     const sender = s.tx[SCREEN].sender;
     s.chain = s.chain.then(() => (s.gone ? null : media.tuneSender(sender, { degradationPreference: 'maintain-resolution' }))).catch(() => {});
@@ -603,7 +654,7 @@ class Room extends EventTarget {
   }
   /** What we have learned about one guest's device. Kept across reconnects, forgotten for a different guest. */
   _fit(s) {
-    if (this.fit?.gid !== s.gid) this.fit = { gid: s.gid, min: 0, trust: Infinity, good: 0, wait: this.T.raise, raisedAt: -Infinity };
+    if (this.fit?.gid !== s.gid) this.fit = { gid: s.gid, cam: null, min: 0, trust: Infinity, good: 0, wait: this.T.raise, raisedAt: -Infinity };
     return this.fit;
   }
   /** Host: a guest whose device can't keep up gets the next size down, not a slideshow. After a good while, try again. */
@@ -613,12 +664,18 @@ class Room extends EventTarget {
     s.over = bad ? s.over + 1 : 0;
     if (bad || !s.half || s.half.hidden || !(s.mine?.fps > 10)) f.good = 0;       // says nothing about playing well
     else f.good ||= t;
-    if (s.over >= 3 && s.plan.index < RUNGS.length - 1) {
+    // The camera costs their device too, and it gives way first.
+    if (s.over >= 3 && !f.cam && this.cam.want && this.cam.track && media.shortSide(this.cam.track) > 540) {
+      s.over = 0; f.good = 0;
+      if (t - f.raisedAt < this.T.raiseTrial) f.wait = Math.min(f.wait * 2, this.T.raise * 10);
+      f.cam = 540; this._tuneCam(s);
+    } else if (s.over >= 3 && s.plan.index < RUNGS.length - 1) {
       s.over = 0; f.good = 0;
       if (t - f.raisedAt < this.T.raiseTrial) f.wait = Math.min(f.wait * 2, this.T.raise * 10);
       f.min = s.plan.index + 1; f.trust = Infinity;
       this._replan(s);
     } else if (this.state.lowered && f.good && t - f.good >= f.wait) this._raise(s, s.plan.index - 1);
+    else if (f.cam && f.good && t - f.good >= f.wait) { f.good = 0; f.raisedAt = t; f.cam = null; this._tuneCam(s); }
   }
   _raise(s, index) {
     const f = this._fit(s);
@@ -630,7 +687,7 @@ class Room extends EventTarget {
   tryFullQuality() {
     const s = this.s;
     if (!this.host || !s?.plan) return;
-    this._fit(s).wait = this.T.raise;
+    this._fit(s).wait = this.T.raise; this._fit(s).cam = null; this._tuneCam(s);
     this._raise(s, 0);
   }
 
@@ -781,7 +838,7 @@ class Room extends EventTarget {
     if (m.g !== s.g || !pc || !(m.r > s.r) || typeof m.sdp !== 'string') return;
     const ok = () => this._live(s) && s.pc === pc;
     s.r = m.r;
-    try {
+    s.nego = s.nego.then(async () => { try {
       await this._freshIce(pc);
       if (!ok() || s.r !== m.r) return;
       await media.setTuned(pc, 'setRemoteDescription', { type: 'offer', sdp: m.sdp }, (x) => media.tuneTheirOffer(x, media.camStartKbps(this.state.camQuality)));
@@ -792,7 +849,7 @@ class Room extends EventTarget {
       if (!ok()) return;
       await media.setTuned(pc, 'setLocalDescription', answer, media.tuneOwnAnswer);
       if (ok()) this._send(s, { t: 'answer', g: s.g, r: m.r, sdp: pc.localDescription.sdp });
-    } catch { if (ok()) this._mediaFailed(s, pc); }
+    } catch { if (ok()) this._mediaFailed(s, pc); } });
   }
   async _answered(s, m) {
     const pc = s.pc, r = m.r || 0, turn = m.g + '.' + r;
@@ -846,18 +903,23 @@ class Room extends EventTarget {
       if (!s.tx || s.gone) return;
       const { plan } = s, { rung } = plan;
       await media.tuneSender(s.tx[SCREEN].sender, {
-        maxBitrate: rung.bitrate, maxFramerate: rung.fps, scaleResolutionDownBy: media.scaleFor(this.share?.video, rung),
+        maxBitrate: Math.round(Math.min(rung.bitrate, (s.top ?? Infinity) * 0.85e6)), maxFramerate: rung.fps, scaleResolutionDownBy: media.scaleFor(this.share?.video, rung), priority: 'high',
         plan, degradationPreference: 'maintain-framerate',
       });
       if (s.tx) await media.tuneSender(s.tx[SOUND].sender, { maxBitrate: CONFIG.screenAudioBitrate });
     }).catch(() => {});
   }
-  /** The camera is the main picture while nobody shares, and a small tile beside a share, unless the host has made it big: then 720p. */
+  /** The camera always goes out at the chosen size. Beside a share it is the first to give way, see CamShare in rate.js. */
   _tuneCam(s = this.s) {
     if (!s?.tx) return;
     s.chain = s.chain.then(async () => {
       if (!s.tx || s.gone || !this.cam.track) return;
-      await media.tuneSender(s.tx[CAM].sender, media.camTuning(this.cam.track, this.state.sharing && !s.big, this.state.camQuality, this.state.sharing ? 720 : s.camMost, this.encode));
+      if (!this.state.sharing) { s.beside = null; this._set({ camHeld: null }); }
+      const beside = this.state.sharing ? s.beside ||= new CamShare() : null, fit = this.host && this._fit(s).cam;
+      const p = media.camTuning(this.cam.track, beside && { tight: this.host && beside.tight, short: Math.min(beside.short || Infinity, fit || Infinity) }, this.state.camQuality, s.camMost, this.encode);
+      s.camFull = p.maxBitrate / 1e6;
+      if (beside && this.host && s.top < Infinity) p.maxBitrate = Math.round(Math.min(p.maxBitrate, s.top * 0.15e6));   // see Ceiling
+      await media.tuneSender(s.tx[CAM].sender, p);
     }).catch(() => {});
   }
   _limit(rung) {
@@ -879,15 +941,15 @@ class Room extends EventTarget {
     if (!s?.authed) return;
     const { mic, cam, sharing, shareAudio, ownAudioExcluded, preset } = this.state;
     // Silenced by the system (phone locked, another app in front): off as far as the other side can tell.
-    this._send(s, { t: 'status', mic: mic && !this.mic.quiet, cam: cam && !this.cam.quiet, camMost: media.camMost(), ...(this.host ? { sharing, shareAudio, ownAudioExcluded, preset, big: this.big } : {}) });
+    this._send(s, { t: 'status', mic: mic && !this.mic.quiet, cam: cam && !this.cam.quiet, camMost: media.camMost(), ...(this.host ? { sharing, shareAudio, ownAudioExcluded, preset, big: true } : {}) });       // big: a guest on the version before 0.6 sends 720p instead of 360p
   }
   _peerStatus(s, m) {
     const patch = { peerMic: !!m.mic, peerCam: !!m.cam };
     if (!this.host) Object.assign(patch, { sharing: !!m.sharing, shareAudio: !!m.shareAudio, ownAudioExcluded: !!m.ownAudioExcluded, preset: Object.hasOwn(PRESETS, m.preset) ? m.preset : this.state.preset });
-    const was = this.state.sharing, { camMost, big } = s;
-    s.camMost = m.camMost === 1080 ? 1080 : 1440; s.big = !this.host && !!m.big;
+    const was = this.state.sharing, { camMost } = s;
+    s.camMost = m.camMost === 1080 ? 1080 : 1440;
     this._set(patch);
-    if (this.state.sharing !== was || s.camMost !== camMost || s.big !== big) this._tuneCam(s);
+    if (this.state.sharing !== was || s.camMost !== camMost) this._tuneCam(s);
     this._wireStreams(s);
   }
   /** Stream objects are made once per connection; null while the other side has that thing switched off. */
@@ -900,9 +962,6 @@ class Room extends EventTarget {
     }
     this._streams({ remoteVoice: s.box.voice, remoteCam: this.state.peerCam ? s.box.cam : null, screen: !this.host && this.state.sharing ? s.box.screen : null });
   }
-
-  /** Host: the guest's camera fills the page or the screen, so it is worth more than a tile's rate even beside a share. */
-  setBig(on) { if (this.host && this.big !== !!on) { this.big = !!on; this._status(); } }
 
   // ---- microphone and camera ----
   /** Works at any time. A camera that is on changes size, or is opened again if it won't. One that is off stays off. */

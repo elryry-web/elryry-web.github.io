@@ -4,6 +4,7 @@ import { codecName } from './media.js';
 export const EMPTY = Object.freeze({
   width: null, height: null, fps: null, mbps: null, codec: null, encoder: null, hardware: null, limitedBy: null, rttMs: null,
   jitterBufferMs: null, encodeMs: null, decodeMs: null, delayMs: null, delayKind: 'estimate', packetLossPct: null, path: null,
+  availableMbps: null, targetMbps: null, capturedFps: null, soundBufferMs: null,
 });
 const NAMES = { av1: 'AV1', h265: 'HEVC', h264: 'H.264', vp9: 'VP9', vp8: 'VP8' };
 const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
@@ -16,10 +17,10 @@ const per = (a, b, scale = 1) => (a === null || !b ? null : (a / b) * scale);
 export class Sampler {
   constructor(role) { this.role = role; this.pc = null; this.was = null; }
 
-  /** pc: the media connection. screen: its screen video transceiver. */
-  async read(pc, screen) {
+  /** pc: the media connection. screen: its screen video transceiver. sound: the one for its sound, if wanted. */
+  async read(pc, screen, sound = null) {
     if (!pc || !screen) return null;
-    if (pc !== this.pc) { this.pc = pc; this.was = null; }
+    if (pc !== this.pc) { this.pc = pc; this.was = this.wasSound = this.wasMade = null; }
     const all = [...(await pc.getStats()).values()];
     const byId = new Map(all.map((s) => [s.id, s]));
     const type = this.role === 'host' ? 'outbound-rtp' : 'inbound-rtp';
@@ -48,6 +49,10 @@ export class Sampler {
     half.mbps = round(per(diff(rtp, was, this.role === 'host' ? 'bytesSent' : 'bytesReceived'), secs, 8e-6), 2);
     if (this.role === 'host') {
       half.targetMbps = round(per(num(rtp?.targetBitrate), 1e6), 2);
+      half.availableMbps = round(per(num(pair?.availableOutgoingBitrate), 1e6), 2);
+      const made = byId.get(rtp?.mediaSourceId) || null;             // what the capture itself delivered, before the encoder
+      half.capturedFps = round(per(diff(made, this.wasMade, 'frames'), per(diff(made, this.wasMade, 'timestamp'), 1000)) ?? num(made?.framesPerSecond));
+      this.wasMade = made;
       half.encodeMs = round(per(diff(rtp, was, 'totalEncodeTime'), frames, 1000));
       half.sendMs = round(per(diff(rtp, was, 'totalPacketSendDelay'), diff(rtp, was, 'packetsSent'), 1000));
       half.encoder = rtp?.encoderImplementation || null;
@@ -58,6 +63,8 @@ export class Sampler {
     } else {
       half.decodeMs = round(per(diff(rtp, was, 'totalDecodeTime'), frames, 1000));
       half.jitterBufferMs = round(per(diff(rtp, was, 'jitterBufferDelay'), diff(rtp, was, 'jitterBufferEmittedCount'), 1000));
+      const heard = sound && all.find((s) => s.type === type && s.mid != null && s.mid === sound.mid);
+      if (heard) { half.soundBufferMs = round(per(diff(heard, this.wasSound, 'jitterBufferDelay'), diff(heard, this.wasSound, 'jitterBufferEmittedCount'), 1000)); this.wasSound = heard; }
       const lost = diff(rtp, was, 'packetsLost'), got = diff(rtp, was, 'packetsReceived');
       half.packetLossPct = got === null ? null : round(per(lost ?? 0, (lost ?? 0) + got, 100) ?? 0, 2);
       const dropped = diff(rtp, was, 'framesDropped'), came = diff(rtp, was, 'framesReceived');
@@ -106,8 +113,8 @@ export function merge(host, guest) {
   const out = { ...EMPTY };
   for (const k of ['width', 'height', 'fps', 'mbps', 'rttMs', 'codec', 'path']) out[k] = pick(k, guest, host);
   if (guest?.path === 'relay' || host?.path === 'relay') out.path = 'relay';      // one end may not recognise the other's relay
-  for (const k of ['jitterBufferMs', 'decodeMs', 'packetLossPct']) out[k] = guest?.[k] ?? null;
-  for (const k of ['encoder', 'hardware', 'limitedBy', 'encodeMs']) out[k] = host?.[k] ?? null;
+  for (const k of ['jitterBufferMs', 'soundBufferMs', 'decodeMs', 'packetLossPct']) out[k] = guest?.[k] ?? null;
+  for (const k of ['encoder', 'hardware', 'limitedBy', 'encodeMs', 'availableMbps', 'targetMbps', 'capturedFps']) out[k] = host?.[k] ?? null;
   if (num(guest?.delayMs) !== null) { out.delayMs = guest.delayMs; out.delayKind = guest.delayKind === 'measured' ? 'measured' : 'estimate'; }
   else out.delayMs = estimateDelay(host, guest);
   return out;
@@ -130,4 +137,32 @@ export function struggling(guest, sentFps) {
   if (!guest || guest.hidden || !(sentFps > 10)) return false;
   if (guest.droppedPct > 25) return true;
   return guest.decodeMs > 0 && guest.decodeMs > 1200 / sentFps && guest.fps < sentFps * 0.75;
+}
+
+/** What this side sends, for sharing out the line: { availableMbps, rttMs, lossPct, screen, cam }. Each of the two: { sent, target, held, short, fps }, or null while it is off. */
+export class RateReader {
+  constructor() { this.pc = null; this.was = {}; }
+  async read(pc, tx) {
+    if (pc !== this.pc) { this.pc = pc; this.was = {}; }
+    const all = [...(await pc.getStats()).values()], byId = new Map(all.map((s) => [s.id, s]));
+    const pair = byId.get(all.find((s) => s.type === 'transport' && s.selectedCandidatePairId)?.selectedCandidatePairId) || all.find((s) => s.type === 'candidate-pair' && s.nominated && s.state === 'succeeded');
+    const lost = all.filter((s) => s.type === 'remote-inbound-rtp' && s.kind === 'video').map((s) => num(s.fractionLost) || 0);
+    const one = (t) => {
+      const r = t.sender.track && all.find((s) => s.type === 'outbound-rtp' && s.mid != null && s.mid === t.mid), was = this.was[t.mid];
+      this.was[t.mid] = r;
+      const secs = per(diff(r, was, 'timestamp'), 1000), sent = per(diff(r, was, 'bytesSent'), secs, 8e-6);
+      if (!r || sent === null) return null;
+      return { sent: round(sent, 2), target: round(per(num(r.targetBitrate), 1e6), 2), held: r.qualityLimitationReason === 'bandwidth', short: r.frameWidth && r.frameHeight ? Math.min(r.frameWidth, r.frameHeight) : null, fps: round(per(diff(r, was, 'framesEncoded'), secs), 0) };
+    };
+    return { availableMbps: round(per(num(pair?.availableOutgoingBitrate), 1e6), 2), rttMs: num(pair?.currentRoundTripTime) === null ? null : round(pair.currentRoundTripTime * 1000, 0), lossPct: lost.length ? round(Math.max(...lost) * 100, 1) : 0, cam: one(tx[1]), screen: one(tx[2]) };
+  }
+}
+
+/** The last minute as text to paste somewhere. Numbers and codec names only: no names, links, keys or addresses. rows: [{ ago, mine, share, peerMbps }] */
+export function detailsText(role, rows) {
+  const v = (x) => (num(x) !== null ? String(x) : typeof x === 'boolean' ? (x ? 'yes' : 'no') : '-'), last = rows.at(-1)?.share || {}, word = (x) => String(x ?? '-').replace(/[^\w .()/+-]/g, '').slice(0, 40);
+  const pic = (x) => (x ? `${v(x.short)}p ${v(x.fps)}fps ${v(x.sent)}/${v(x.target)}${x.held ? ' held' : ''}` : 'off');
+  return [`Front Row details, ${role}, last ${rows.at(0)?.ago ?? 0} s`, `Codec ${word(last.codec)}, encoder ${word(last.encoder)}, hardware ${v(last.hardware)}, path ${word(last.path)}`,
+    'seconds ago | room to send, Mbps | screen sent/target | camera sent/target | round trip ms | loss % | fps captured > shown | picture, sound buffer ms | delay ms | encode, decode ms | their room to send, Mbps',
+    ...rows.map(({ ago, mine: m, share, peerMbps }) => { const s = share || {}; return [ago, v(m.availableMbps), pic(m.screen), pic(m.cam), v(m.rttMs), v(m.lossPct), `${v(s.capturedFps)} > ${v(s.fps)}`, `${v(s.jitterBufferMs)}, ${v(s.soundBufferMs)}`, v(s.delayMs), `${v(s.encodeMs)}, ${v(s.decodeMs)}`, v(peerMbps)].join(' | '); })].join('\n');
 }

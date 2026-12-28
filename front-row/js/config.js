@@ -34,6 +34,7 @@ export const CONFIG = {
     claim: 5000,           // and must do so within this long, or it takes another tap
     muted: 3000,           // a device the system silenced for this long, while the page is showing, counts as lost
     unmute: 1500,          // after coming back to the page, the system gets this long to give a device back
+    steer: 1000,           // how often the line is looked at, see rate.js
     sharpen: 10000,        // least time between two tries at getting full size back, see _sharpen in room.js
     sharpenTrial: 20000,   // small again this soon = wait twice as long before the next try
     raise: 180000,         // after a step down, this much smooth playing earns another try at the bigger size
@@ -44,7 +45,6 @@ export const CONFIG = {
   badProofs: 3,            // in a row, before a guest is told the link is wrong
   // short = pixels on the short side, so it means the same held upright or sideways.
   camMain: { short: 720, fps: 30, bitrate: 2_000_000 },
-  camTile: { short: 360, fps: 24, bitrate: 300_000 },
   screenAudioBitrate: 192_000,
 };
 

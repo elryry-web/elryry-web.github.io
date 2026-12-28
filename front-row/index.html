@@ -89,7 +89,7 @@
     <button id="gDevices" class="quiet" aria-controls="devices">Camera and microphone</button>
     <button id="guestStatsBtn" class="quiet" aria-expanded="false" aria-controls="guestStats">Connection details</button>
   </div>
-  <div id="guestStats" class="panel stats" role="group" aria-label="Connection details" hidden><button class="quiet" id="guestStatsClose">Close</button><dl></dl></div>
+  <div id="guestStats" class="panel stats" role="group" aria-label="Connection details" hidden><button class="quiet" id="guestStatsClose">Close</button><dl></dl><button class="quiet" id="guestStatsCopy">Copy details</button></div>
   <nav id="bar" aria-label="Call controls">
     <button id="gMic"></button>
     <button id="gCam"></button>
@@ -123,7 +123,7 @@
       <label><input type="radio" name="preset" value="4k60"><span><b>4K</b><i>Experimental</i></span></label>
     </fieldset>
     <div class="links"><button id="tipsBtn" class="quiet">Sharing tips</button><button id="hStatsBtn" class="quiet" aria-expanded="false" aria-controls="hStats">Connection details</button></div>
-    <div id="hStats" class="stats" hidden><dl></dl></div>
+    <div id="hStats" class="stats" hidden><dl></dl><button class="quiet" id="hStatsCopy">Copy details</button></div>
   </section>
   <section id="call" aria-label="Your call">
     <div id="faces"><video id="hFace" playsinline autoplay muted hidden></video><video id="hSelf" class="mirror" playsinline autoplay muted hidden></video><p id="facesText"></p><button id="hFull" aria-keyshortcuts="f" title="Press F or double-click the picture" hidden><svg aria-hidden="true"><use href="#i-full"/></svg>Full screen</button></div>
@@ -159,6 +159,7 @@
   <div id="speakerBox"><label for="pickSpeaker">Speaker</label><select id="pickSpeaker"></select></div>
   <div class="level"><span id="voiceLevelName">Them</span><i id="voiceLevel" role="img"><b></b></i></div>
   <p id="voiceHint" class="fine"></p>
+  <button id="dStats" class="quiet">Connection details</button>
 </section>
 <button id="tapSound" class="primary big" hidden><svg><use href="#i-sound"/></svg>Tap for sound</button>
 <audio id="voice" autoplay muted></audio>

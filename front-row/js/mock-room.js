@@ -145,13 +145,13 @@ class MockRoom extends EventTarget {
   async takeOver() {
     const no = this.answer === 'refused', r = await this.ask(() => this.set({ phase: 'waiting', error: null })); if (no) this.set({ phase: 'failed', error: 'stranger' }); if (r.ok) setTimeout(() => this.set({ ...live }), 1200); return r;
   }
-  setBig() {}
   async setCamQuality(camQuality) { this.set({ camQuality }); return { ok: true }; }
   setDevice() { return this.ask(() => {}); }
   // A voice that comes and goes. &silent=1 = a microphone that gives nothing.
   mockLevel(k) { return k === 'mic' && (q.get('silent') === '1' || !this.state.mic) ? 0 : k === 'voice' && !this.state.peerMic ? 0 : 0.15 + 0.14 * Math.sin(performance.now() / 300); }
   async getCamStats() { const c = (on, mbps) => on ? { width: 1920, height: 1080, fps: 30, mbps, codec: 'H.264', hardware: true, rttMs: 21, path: 'direct' } : null; return { sent: c(this.state.cam, 4.4), got: c(this.state.peerCam, 4.1) }; }
   setPreset(preset) { this.set({ preset }); }
+  getLog() { return []; }
   async getStats() {
     const on = this.state.phase === 'connected' && this.state.sharing, j = Math.random();
     return on ? { width: 2560, height: 1440, fps: 59 + Math.round(j), mbps: 18.7 + j, codec: 'AV1', encoder: 'NVENC', hardware: true, limitedBy: null, rttMs: 21 + j * 4, jitterBufferMs: 12.4, encodeMs: 3.1, decodeMs: 4.8, delayMs: 41 + j * 5, delayKind: 'estimate', packetLossPct: 0.02, path: 'direct' }

@@ -1,5 +1,6 @@
 // The interface for both pages. Everything about the call itself lives in room.js.
 import { qrSvg } from './qr.js';
+import { detailsText } from './stats.js';
 import { watchSecret, replaceSaved } from './secret-watch.js';
 import { Level, SilenceWatch, barLength } from './levels.js';
 const $ = id => document.getElementById(id);
@@ -161,7 +162,6 @@ function streams() {
   const big = inCallLayout(), solo = big && soloFace();
   attach($('hFace'), big ? null : s.remoteCam); attach($('hSelf'), big ? null : s.localCam);
   attach(screenEl, s.screen); attach($('self'), big ? s.localCam : null);
-  if (role === 'host') room?.setBig(hostBig);
   attach($('solo'), solo ? s.remoteCam : null); attach($('face'), big && !solo ? s.remoteCam : null);
   render();
 }
@@ -251,25 +251,29 @@ $('lost').onclick = () => silentHost() ? device('mic', true, $('lost')) : restor
 const num = (v, d = 0, unit = '') => Number.isFinite(v) ? v.toFixed(d) + unit : null;
 const LIMIT = { none: 'Nothing', bandwidth: 'Internet speed', cpu: 'Computer speed', other: 'Something else' };
 function statRows(s) {
+  if (!S.sharing) return [['Your camera limited by', S.cam ? s.camLimit == null ? 'Nothing reported' : LIMIT[s.camLimit] || String(s.camLimit) : null], ['Connection can send', num(s.availableMbps, 1, ' Mbps')], ['Round trip', num(s.rttMs, 0, ' ms')], ['Packet loss', num(s.packetLossPct, 2, '%')], ['Path', s.path === 'direct' ? 'Direct' : s.path === 'relay' ? 'Relay' : null]];
   const kind = s.delayKind === 'measured' ? 'measured' : 'estimate';
   return [
     ['Picture', s.width && s.height ? `${s.width} × ${s.height}` : null], ['Frames per second', num(s.fps)],
     ['Delay, ' + kind, num(s.delayMs, 0, ' ms')], ['Data rate', num(s.mbps, 1, ' Mbps')], ['Codec', s.codec], ['Encoder', s.encoder],
-    ['Hardware encoding', s.hardware == null ? null : s.hardware ? 'Yes' : 'No'], ['Limited by', s.limitedBy == null ? (s.fps == null ? null : 'Nothing reported') : LIMIT[s.limitedBy] || String(s.limitedBy)],
-    ['Round trip', num(s.rttMs, 0, ' ms')], ['Jitter buffer', num(s.jitterBufferMs, 0, ' ms')], ['Encode time', num(s.encodeMs, 1, ' ms')],
+    ['Hardware encoding', s.hardware == null ? null : s.hardware ? 'Yes' : 'No'], ['Connection can send', num(s.availableMbps, 1, ' Mbps')], ['Picture may use', num(s.targetMbps, 1, ' Mbps')], ['Captured frames per second', num(s.capturedFps)],
+    ['Limited by', s.limitedBy == null ? (s.fps == null ? null : 'Nothing reported') : LIMIT[s.limitedBy] || String(s.limitedBy)],
+    ['Round trip', num(s.rttMs, 0, ' ms')], ['Picture buffer', num(s.jitterBufferMs, 0, ' ms')], ['Sound buffer', num(s.soundBufferMs, 0, ' ms')], ['Encode time', num(s.encodeMs, 1, ' ms')],
     ['Decode time', num(s.decodeMs, 1, ' ms')], ['Packet loss', num(s.packetLossPct, 2, '%')], ['Path', s.path === 'direct' ? 'Direct' : s.path === 'relay' ? 'Relay' : null],
   ];
 }
 const camRow = c => c && [c.width && c.height ? `${c.width} × ${c.height}` : null, num(c.fps, 0, ' fps'), num(c.mbps, 1, ' Mbps'), c.codec && c.codec + (c.hardware == null ? '' : c.hardware ? ' (hardware)' : ' (software)')].filter(Boolean).join(', ');
 /** Everything at once: the shared screen, and both cameras. Without a share the connection's own numbers come from the cameras. */
 async function readStats(mine) {
-  const [s, { sent, got }] = await Promise.all([mine.getStats(), mine.getCamStats()]), line = got || sent;
-  return { ...s, rttMs: s.rttMs ?? line?.rttMs ?? null, path: s.path ?? line?.path ?? null, camSent: S.cam ? camRow(sent) || null : 'Off', camGot: S.peerCam ? camRow(got) || null : 'Off' };
+  const [s, { sent, got }] = await Promise.all([mine.getStats(), mine.getCamStats()]), line = got || sent, now = mine.getLog().at(-1)?.mine;
+  return { ...s, rttMs: s.rttMs ?? line?.rttMs ?? null, path: s.path ?? line?.path ?? null, availableMbps: s.availableMbps ?? now?.availableMbps ?? null, packetLossPct: s.packetLossPct ?? now?.lossPct ?? null, camLimit: sent?.limitedBy ?? null, camSent: S.cam ? camRow(sent) || null : 'Off', camGot: S.peerCam ? camRow(got) || null : 'Off' };
 }
 function drawStats(dl, s) {
-  [['Your camera, sent', s.camSent], ['Their camera, received', s.camGot], ...statRows(s)].forEach(([k, v], i) => {
+  const rows = [['Your camera, sent', s.camSent], ['Their camera, received', s.camGot], ...statRows(s)].filter(([, v]) => v != null);
+  while (dl.children.length > rows.length * 2) dl.lastChild.remove();
+  rows.forEach(([k, v], i) => {
     if (!dl.children[i * 2]) dl.append(document.createElement('dt'), document.createElement('dd'));
-    text(dl.children[i * 2], k); text(dl.children[i * 2 + 1], v == null ? 'Unknown' : String(v));
+    text(dl.children[i * 2], k); text(dl.children[i * 2 + 1], String(v)); for (const x of [0, 1]) dl.children[i * 2 + x].classList.toggle('wide', i < 2);
   });
 }
 async function pollStats() {
@@ -307,7 +311,7 @@ function renderDevices() {
   if ($('devices').hidden) return;
   const can = core.camChoices(), asked = parseInt(S.camQuality), low = S.cam && S.camGives && S.camGives < asked * 0.95, slow = S.cam && S.camGives && S.camQuality.endsWith('p60') && S.camFps && S.camFps < 45;
   for (const r of document.querySelectorAll('[name=camQuality]')) { show(r.parentElement, can.includes(r.value)); r.checked = r.value === S.camQuality; }
-  text($('camGives'), low ? `Your camera gives ${S.camGives}p.` : slow ? `Your camera gives ${asked}p at ${S.camFps} fps.` : S.cam && S.sharing ? 'Cameras are sent smaller while a screen is shared.' : '');
+  text($('camGives'), S.cam && S.sharing && S.camHeld ? `Sending ${S.camHeld}p for now, because your connection or their device is busy.` : low ? `Your camera gives ${S.camGives}p.` : slow ? `Your camera gives ${asked}p at ${S.camFps} fps.` : '');
   text($('voiceLevelName'), role === 'guest' && hostName || cleanName(S.peerName) || 'Them');
 }
 function setDevices(on, from) {
@@ -812,7 +816,14 @@ $('hStatsBtn').onclick = async () => {
   hostStatsOpen = !hostStatsOpen; show($('hStats'), hostStatsOpen); $('hStatsBtn').setAttribute('aria-expanded', hostStatsOpen);
   if (hostStatsOpen && room) drawStats($('hStats').querySelector('dl'), await readStats(room).catch(() => ({})));
 };
+$('dStats').onclick = () => {
+  setDevices(false);
+  if (inCallLayout()) { if (!guestStatsOpen) $('guestStatsBtn').click(); return; }
+  if (!hostStatsOpen) $('hStatsBtn').click();
+  $('hStats').scrollIntoView({ block: 'nearest' }); $('hStatsBtn').focus({ preventScroll: true });
+};
 $('copy').onclick = () => copyText(guestLink(), $('link'), 'Link copied.');
+for (const [k, who] of [['guestStatsCopy', 'guest'], ['hStatsCopy', 'host']]) $(k).onclick = () => copyText(detailsText(who, room.getLog()), null, 'Details copied. Numbers only, no names or links.');
 $('edgeCopy').onclick = () => copyText(pageAddress, $('edgeAddress'), 'Address copied. Paste it into Edge.');
 $('setupCopy').onclick = () => copyText(pageAddress, $('setupAddress'), 'Address copied. Paste it into Edge.');
 for (const i of document.querySelectorAll('.address')) i.onfocus = () => i.select();

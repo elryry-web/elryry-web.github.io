@@ -102,13 +102,18 @@ export async function resizeCam(track, quality) {
   if (enough > 30 && camRate(track) < enough && !(most?.fps && most.fps < enough)) return false;
   return got >= CAM_SIZES[quality].short * 0.95 || !!most && got >= Math.min(most.w, most.h) * 0.95;
 }
-/** Sender settings for the camera. most = the largest short side worth sending. The rate follows the size that is really there. */
-export function camTuning(track, tile, quality = '720p', most = 1440, encode = null) {
+/**
+ * Sender settings for the camera. most = the largest short side worth sending. The rate follows the size that is really there.
+ * beside = what it gets beside a share: { tight, short } from CamShare in rate.js. The full rate stays allowed; the browser hands out what there is by priority.
+ */
+export function camTuning(track, beside = null, quality = '720p', most = 1440, encode = null) {
   const real = shortSide(track), rate = camRate(track), fps = rate && rate < 45 ? 30 : CAM_SIZES[quality].fps, limit = Math.min(CAM_SIZES[quality].short, most, real || Infinity);
-  const p = tile ? CONFIG.camTile : Object.values(CAM_SIZES).reverse().find((z) => z.short <= limit && z.fps <= fps) || CAM_SIZES['720p'];
+  const p = Object.values(CAM_SIZES).reverse().find((z) => z.short <= limit && z.fps <= fps) || CAM_SIZES['720p'];
   // The graphics card does H.264, which leaves the processor to the game. With no hardware the browser's own choice stands.
   const hw = encode?.h264?.[Math.max(720, p.short) + 'p60'];
-  return { maxBitrate: p.bitrate, maxFramerate: p.fps, scaleResolutionDownBy: real ? Math.max(1, real / p.short) : 1, degradationPreference: 'maintain-framerate',
+  // Chromium encodes anything under 360 lines in software, so 360 is worth holding. Beside a share we pick the size, or the browser would change it at every bump.
+  const short = Math.min(p.short, beside?.short || Infinity);
+  return { maxBitrate: p.bitrate, maxFramerate: p.fps, scaleResolutionDownBy: real ? Math.max(1, real / short) : 1, degradationPreference: beside ? 'maintain-resolution' : 'maintain-framerate', priority: beside?.tight ? 'very-low' : 'high',
     ...(hw?.s && hw.e ? { plan: { codec: 'h264', fmtp: hw.f } } : {}) };
 }
 /** Start rate for a connection that carries a camera and no screen. Below the full rate, so a weak line isn't flooded at once: the voice shares it. */
@@ -327,6 +332,8 @@ export const tuneTheirAnswer = (sdp, startKbps) => addFmtp(
 /** Guest, received offer: the same for the guest's camera. Without it a face opened at 180p and took up to 34 s to
  * reach 720p; with it, 540p and about 10 s (Chromium 156, 2026-12-25). */
 export const tuneTheirOffer = (sdp, startKbps = 2000) => addFmtp(sdp, CODECS, { 'x-google-start-bitrate': Math.round(startKbps) });
+/** The same description with another start rate. The same number again would do nothing, so then it is one more. */
+export const withStart = (sdp, kbps) => sdp.replace(/x-google-start-bitrate=(\d+)/g, (_, was) => `x-google-start-bitrate=${Math.round(kbps) + (Math.round(kbps) === +was)}`);
 export const startKbps = (rung) => Math.min(rung.bitrate * 0.6, 10_000_000) / 1000;
 
 /** Set a description, edited if the browser allows it, untouched if not. */
