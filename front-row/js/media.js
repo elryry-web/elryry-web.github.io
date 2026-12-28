@@ -57,10 +57,11 @@ export function ownAudioIsOut(video, audio) {
 }
 export const micConstraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: { ideal: 1 } } };
 /** No aspect ratio, and no software crop where the browser lets us say so: heads stay in. Phones turn the picture by themselves. */
-export const camConstraints = (facing = 'user', exact = false, quality = '720p', id = '') => ({ video: {
-  ...camSize(quality), ...(id && !exact ? { deviceId: { ideal: id } } : { facingMode: exact ? { exact: facing } : { ideal: facing } }),
+export const camConstraints = (facing = 'user', exact = false, quality = '720p', id = '', only = false) => ({ video: {
+  ...camSize(quality), ...(id && !exact ? { deviceId: only ? { exact: id } : { ideal: id } } : { facingMode: exact ? { exact: facing } : { ideal: facing } }),
 } });
-export const micFrom = (id) => (id ? { audio: { ...micConstraints.audio, deviceId: { ideal: id } } } : micConstraints);
+/** only = that device or none. A mere wish isn't enough: Edge opened another one although the chosen one was there (2026-12-28). */
+export const micFrom = (id, only = false) => (id ? { audio: { ...micConstraints.audio, deviceId: only ? { exact: id } : { ideal: id } } } : micConstraints);
 /** What the person can choose for their own camera, least first. short = pixels on the short side, so upright counts the same. Phones aren't offered 60 or 1440p. */
 export const CAM_SIZES = {
   '720p': { ...CONFIG.camMain, width: 1280, height: 720 },

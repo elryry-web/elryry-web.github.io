@@ -1018,7 +1018,7 @@ class Room extends EventTarget {
     mic.chain = idle.then(async () => {
       if (!needs(mic) || !needs(cam)) return;
       try {
-        const stream = await this.devices.getUserMedia({ ...this._wish(mic), ...this._wish(cam, this.facing) });
+        const stream = await this.devices.getUserMedia({ ...this._wish(mic, null, false, true), ...this._wish(cam, this.facing, false, true) });
         [mic.given] = stream.getAudioTracks(); [cam.given] = stream.getVideoTracks();
       } catch {}
     });
@@ -1051,17 +1051,25 @@ class Room extends EventTarget {
     });
   }
   _drop(d) { const t = d.track; d.track = null; d.quiet = false; t?.stop(); }
-  _wish(d, facing, exact) { return d.kind === 'mic' ? media.micFrom(this.pick.mic) : media.camConstraints(facing, exact, this.state.camQuality, this.pick.cam); }
+  _wish(d, facing, exact, only) { return d.kind === 'mic' ? media.micFrom(this.pick.mic, only) : media.camConstraints(facing, exact, this.state.camQuality, this.pick.cam, only); }
+  /** The chosen device and no other. Only if it isn't there at all, whatever there is. */
+  async _ask(d, facing, exact) {
+    try { return await this.devices.getUserMedia(this._wish(d, facing, exact, true)); }
+    catch (e) {
+      if (!this.pick[d.kind] || exact || !['OverconstrainedError', 'NotFoundError'].includes(e?.name)) throw e;
+      return this.devices.getUserMedia(this._wish(d, facing, exact));
+    }
+  }
   /** Open the device and watch it. Throws what getUserMedia throws. */
   async _acquire(d, facing, exact, given) {
-    const life = this.life, wish = this._wish(d, facing, exact);
+    const life = this.life;
     let stream = null;
-    if (!given) try { stream = await this.devices.getUserMedia(wish); }
+    if (!given) try { stream = await this._ask(d, facing, exact); }
     catch (e) {
       // Android cameras need a moment after the last one was let go (Firefox: "Starting videoinput failed").
       if (d.kind !== 'cam' || !['AbortError', 'NotReadableError'].includes(e?.name) || !d.want) throw e;
       await new Promise((r) => setTimeout(r, 400));
-      stream = await this.devices.getUserMedia(wish);
+      stream = await this._ask(d, facing, exact);
     }
     const track = given || (d.kind === 'mic' ? stream.getAudioTracks()[0] : stream.getVideoTracks()[0]);
     if (!track) throw Object.assign(new Error('no track'), { name: 'NotFoundError' });
